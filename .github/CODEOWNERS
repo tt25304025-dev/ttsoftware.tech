@@ -1,0 +1,8 @@
+# Code Ownership & Protection Rules
+# Protect CI/CD pipelines, Cloudflare configuration, database migrations, and approved frontend assets.
+
+/.github/                     @tt25304025-dev
+/scripts/ci/                  @tt25304025-dev
+/wrangler*.jsonc              @tt25304025-dev
+/migrations/                  @tt25304025-dev
+/src/main/resources/static/   @tt25304025-dev

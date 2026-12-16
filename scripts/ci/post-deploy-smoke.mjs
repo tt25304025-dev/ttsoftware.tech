@@ -1,0 +1,71 @@
+/**
+ * Post-deployment smoke test for Staging and Production Worker URLs.
+ * Verifies health, public HTML, security headers, legacy redirects,
+ * public API JSON, and admin authentication enforcement.
+ */
+
+const baseUrl = process.argv[2] || process.env.DEPLOY_TARGET_URL;
+if (!baseUrl) {
+  console.error('Usage: node scripts/ci/post-deploy-smoke.mjs <https://target-origin>');
+  process.exit(1);
+}
+
+const origin = new URL(baseUrl).origin;
+const failures = [];
+
+async function check(name, path, fn) {
+  try {
+    const res = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+    await fn(res);
+    console.log(`PASS: ${name} (${path} -> ${res.status})`);
+  } catch (err) {
+    failures.push(`${name} (${path}): ${err.message}`);
+    console.error(`FAIL: ${name} (${path}): ${err.message}`);
+  }
+}
+
+await check('Health endpoint', '/health', async res => {
+  if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+  const body = await res.json();
+  if (body.status !== 'ok') throw new Error(`Expected status=ok, got ${JSON.stringify(body)}`);
+});
+
+await check('Home page & security headers', '/', async res => {
+  if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+  if (!res.headers.get('content-security-policy')) throw new Error('Missing Content-Security-Policy header');
+  if (!res.headers.get('x-request-id')) throw new Error('Missing X-Request-Id header');
+});
+
+await check('Solutions page', '/solutions.html', async res => {
+  if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+});
+
+await check('Legacy /services redirect', '/services', async res => {
+  if (res.status !== 301 || res.headers.get('location') !== '/solutions.html#services') {
+    throw new Error(`Unexpected redirect: ${res.status} -> ${res.headers.get('location')}`);
+  }
+});
+
+await check('Legacy /projects redirect', '/projects', async res => {
+  if (res.status !== 301 || res.headers.get('location') !== '/solutions.html#work') {
+    throw new Error(`Unexpected redirect: ${res.status} -> ${res.headers.get('location')}`);
+  }
+});
+
+await check('Public API /api/services', '/api/services', async res => {
+  if (res.status !== 200) throw new Error(`Expected 200, got ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('Expected JSON array');
+});
+
+await check('Admin dashboard auth gate', '/admin/dashboard', async res => {
+  if (res.status !== 302 && res.status !== 401) {
+    throw new Error(`Admin dashboard must not be publicly accessible (got ${res.status})`);
+  }
+});
+
+if (failures.length > 0) {
+  console.error(`\nPost-deploy smoke check FAILED (${failures.length} failures).`);
+  process.exit(1);
+}
+console.log('\nAll post-deploy smoke checks PASSED.');

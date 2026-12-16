@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071126"/>
+      <stop offset="55%" stop-color="#0e1b3d"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="fuji" x1="320" y1="95" x2="320" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="cta" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" fill="url(#bg)"/>
+  <circle cx="490" cy="70" r="90" fill="#a855f7" opacity="0.14"/>
+  <circle cx="130" cy="290" r="110" fill="#06b6d4" opacity="0.12"/>
+  <!-- Browser frame -->
+  <rect x="36" y="28" width="568" height="324" rx="14" fill="#09132a" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="36" y="28" width="568" height="32" rx="14" fill="#0d1b38"/>
+  <circle cx="58" cy="44" r="4.5" fill="#f43f5e" opacity="0.8"/>
+  <circle cx="74" cy="44" r="4.5" fill="#f59e0b" opacity="0.8"/>
+  <circle cx="90" cy="44" r="4.5" fill="#10b981" opacity="0.8"/>
+  <rect x="120" y="37" width="180" height="14" rx="7" fill="#172554"/>
+  <!-- Scenic banner -->
+  <rect x="52" y="74" width="536" height="146" rx="10" fill="#0b1836"/>
+  <path d="M160 220L295 102L335 126L365 102L490 220H160Z" fill="url(#fuji)" opacity="0.85"/>
+  <path d="M295 102L318 136L335 126L350 138L365 102L335 126Z" fill="#f8fafc" opacity="0.9"/>
+  <!-- Pagoda silhouette -->
+  <path d="M495 215V155M480 175H510M484 162H506M488 150H502" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+  <!-- Booking bar -->
+  <rect x="86" y="182" width="468" height="52" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <rect x="102" y="196" width="120" height="24" rx="6" fill="#1e293b"/>
+  <rect x="234" y="196" width="105" height="24" rx="6" fill="#1e293b"/>
+  <rect x="351" y="196" width="95" height="24" rx="6" fill="#1e293b"/>
+  <rect x="458" y="195" width="82" height="26" rx="13" fill="url(#cta)"/>
+  <!-- Tour cards -->
+  <rect x="52" y="252" width="166" height="82" rx="8" fill="#111f3f" stroke="#38bdf8" stroke-opacity="0.2"/>
+  <rect x="64" y="264" width="70" height="8" rx="4" fill="#38bdf8" opacity="0.8"/>
+  <rect x="64" y="280" width="130" height="6" rx="3" fill="#94a3b8" opacity="0.5"/>
+  <rect x="64" y="294" width="105" height="6" rx="3" fill="#94a3b8" opacity="0.35"/>
+  <rect x="237" y="252" width="166" height="82" rx="8" fill="#111f3f" stroke="#a855f7" stroke-opacity="0.25"/>
+  <rect x="249" y="264" width="84" height="8" rx="4" fill="#c084fc" opacity="0.8"/>
+  <rect x="249" y="280" width="130" height="6" rx="3" fill="#94a3b8" opacity="0.5"/>
+  <rect x="249" y="294" width="95" height="6" rx="3" fill="#94a3b8" opacity="0.35"/>
+  <rect x="422" y="252" width="166" height="82" rx="8" fill="#111f3f" stroke="#38bdf8" stroke-opacity="0.2"/>
+  <rect x="434" y="264" width="76" height="8" rx="4" fill="#22d3ee" opacity="0.8"/>
+  <rect x="434" y="280" width="130" height="6" rx="3" fill="#94a3b8" opacity="0.5"/>
+  <rect x="434" y="294" width="110" height="6" rx="3" fill="#94a3b8" opacity="0.35"/>
+  <text x="586" y="343" text-anchor="end" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">UI PREVIEW PLACEHOLDER</text>
+</svg>
