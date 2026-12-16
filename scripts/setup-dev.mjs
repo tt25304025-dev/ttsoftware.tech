@@ -29,7 +29,9 @@ function checkPrerequisites() {
   if (Number.isNaN(majorNode) || majorNode < 24) {
     throw new Error(`Node.js >= 24 is required (detected ${process.versions.node}).`);
   }
-  const gitCheck = spawnSync('git', ['--version'], { stdio: 'pipe', shell: process.platform === 'win32' });
+  const gitCheck = process.platform === 'win32'
+    ? spawnSync('git --version', { stdio: 'pipe', shell: true })
+    : spawnSync('git', ['--version'], { stdio: 'pipe' });
   if (gitCheck.status !== 0) {
     throw new Error('Git is required on PATH.');
   }
@@ -68,7 +70,10 @@ async function setupLocalDatabase() {
   console.log('[setup:dev] Applying D1 migrations to local database...');
   runNode([wrangler, 'd1', 'migrations', 'apply', 'DB', '--local'], 'Local D1 migrations');
 
-  // Verify synthetic seed data is present (migration 0001 seeds baseline catalog/content).
+  console.log('[setup:dev] Ensuring synthetic local development seed data...');
+  runNode([path.join(root, 'scripts', 'seed-dev.mjs')], 'Synthetic local seed');
+
+  // Verify synthetic seed data is present.
   const check = spawnSync(
     process.execPath,
     [

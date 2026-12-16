@@ -9,6 +9,7 @@
   },
   "scripts": {
     "setup:dev": "node scripts/setup-dev.mjs",
+    "seed:dev": "node scripts/seed-dev.mjs",
     "dev": "node scripts/worker-dev.mjs",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:reset:local": "node scripts/setup-dev.mjs --reset-db",
