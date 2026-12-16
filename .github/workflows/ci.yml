@@ -54,6 +54,12 @@ jobs:
       - name: Validate Wrangler environment separation
         run: node scripts/ci/validate-wrangler-env.mjs --config wrangler.cicd.jsonc
 
+      - name: Scan tracked files for secrets and forbidden artifacts
+        run: node scripts/ci/check-secrets.mjs
+
+      - name: Check dependency vulnerabilities (high/critical)
+        run: pnpm audit --audit-level=high
+
       - name: Upload build and limits report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

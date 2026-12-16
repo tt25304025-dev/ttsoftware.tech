@@ -70,6 +70,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy --config wrangler.cicd.jsonc --env staging
 
+      - name: Record deployed staging Worker version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_STAGING }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deployments list --name ttsoftware-cf01-staging --config wrangler.cicd.jsonc --env staging
+
       - name: Post-deployment smoke verification
         env:
           DEPLOY_TARGET_URL: ${{ vars.STAGING_URL }}

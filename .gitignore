@@ -3,6 +3,8 @@ target/
 .dev.vars*
 !.dev.vars.example
 .wrangler/
+.ci-artifacts/
+.mvn/
 node_modules/
 test-results/
 playwright-report/
