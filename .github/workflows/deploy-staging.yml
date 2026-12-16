@@ -1,0 +1,76 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  deploy-staging:
+    name: Deploy to Cloudflare Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate branch, config, and Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_STAGING }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node scripts/ci/validate-wrangler-env.mjs \
+            --config wrangler.cicd.jsonc \
+            --env staging \
+            --branch "${{ github.ref }}" \
+            --strict-ids \
+            --require-credentials
+
+      - name: Pre-deploy typecheck, migrations, and build
+        run: |
+          pnpm run typecheck
+          node scripts/ci/validate-migrations.mjs
+          pnpm run build
+          node scripts/ci/check-cloudflare-limits.mjs
+
+      - name: Apply D1 migrations to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_STAGING }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler d1 migrations apply DB --config wrangler.cicd.jsonc --env staging --remote
+
+      - name: Deploy Worker to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_STAGING }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy --config wrangler.cicd.jsonc --env staging
+
+      - name: Post-deployment smoke verification
+        env:
+          DEPLOY_TARGET_URL: ${{ vars.STAGING_URL }}
+        run: node scripts/ci/post-deploy-smoke.mjs "$DEPLOY_TARGET_URL"

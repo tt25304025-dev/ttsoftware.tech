@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <radialGradient id="petalGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fbcfe8"/>
+      <stop offset="60%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#db2777" stop-opacity="0.8"/>
+    </radialGradient>
+  </defs>
+  <path d="M20 4C25 8 33 15 32 24C31.5 29 26.5 34 20 36C13.5 34 8.5 29 8 24C7 15 15 8 20 4Z" fill="url(#petalGrad)" opacity="0.9"/>
+  <path d="M20 4C18 12 18 24 20 36" stroke="#fdf2f8" stroke-width="0.8" stroke-opacity="0.5"/>
+</svg>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" data-hero-page="contact" data-cms-page="contact">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/tt-boot.js"></script>
+<title>Contact Us | Tech Titans</title>
+<meta name="description" content="Get in touch with Tech Titans for web applications, POS systems, AI automation, and custom software development. Serving Japan, Sri Lanka, and worldwide.">
+<link rel="canonical" href="https://ttsoftware.tech/contact.html" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://ttsoftware.tech/contact.html" />
+<meta property="og:title" content="Contact Us | Tech Titans" />
+<meta property="og:description" content="Get in touch with Tech Titans for web applications, POS systems, AI automation, and custom software development. Serving Japan, Sri Lanka, and worldwide." />
+<meta property="og:site_name" content="Tech Titans — Japanese Precision. Sri Lankan Creativity." />
+<meta property="og:image" content="https://ttsoftware.tech/wp-content/uploads/2026/03/logo2.png" />
+<meta property="og:image:width" content="512" />
+<meta property="og:image:height" content="512" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Contact Us | Tech Titans" />
+<meta name="twitter:description" content="Get in touch with Tech Titans for web applications, POS systems, AI automation, and custom software. Serving Japan, Sri Lanka, worldwide." />
+<meta name="twitter:image" content="https://ttsoftware.tech/wp-content/uploads/2026/03/logo2.png" />
+<link rel="icon" href="wp-content/uploads/2026/03/logo2.png" sizes="32x32">
+<link rel="preload" href="wp-content/uploads/2025/07/InterTight-Light.woff" as="font" type="font/woff" crossorigin="anonymous">
+<link rel="preload" href="wp-content/uploads/2025/07/InterTight-Regular.woff" as="font" type="font/woff" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>
+<style>
+@font-face{font-family:"Inter Tight";font-weight:300;font-display:swap;src:url(wp-content/uploads/2025/07/InterTight-Light.woff) format("woff")}
+@font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(wp-content/uploads/2025/07/InterTight-Regular.woff) format("woff")}
+</style>
+<link rel="stylesheet" href="shared-styles.css">
+<link rel="stylesheet" href="tt-shell.css">
+<link rel="stylesheet" href="tt-mobile.css" media="(max-width: 900px)">
+<link rel="stylesheet" href="contact-styles.css">
+<link rel="stylesheet" href="tt-icons.css">
+</head>
+<body>
+
+<div id="tt-shared-header"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     1. CINEMATIC HERO
+═══════════════════════════════════════════════════ -->
+<section class="ct-hero" id="ct-hero">
+  <div class="ct-hero-bg"></div>
+
+  <!-- Samurai left -->
+  <div class="ct-hero-samurai">
+    <img src="wp-content/uploads/2026/contact/samurai-hero.png" alt="" loading="eager">
+  </div>
+  <!-- Yaka right -->
+  <div class="ct-hero-yaka">
+    <img src="wp-content/uploads/2026/contact/yaka-hero.png" alt="" loading="eager">
+  </div>
+
+  <!-- Atmospheric layers -->
+  <div class="ct-hero-fog"></div>
+  <div class="ct-hero-grid"></div>
+  <div class="ct-hero-particles" id="ct-hero-particles"></div>
+
+  <!-- Glow orbs -->
+  <div class="ct-glow-orb ct-glow-orb--cyan" style="left:-10%;top:20%"></div>
+  <div class="ct-glow-orb ct-glow-orb--purple" style="right:-10%;top:40%"></div>
+  <div class="ct-glow-orb ct-glow-orb--red" style="left:40%;bottom:10%"></div>
+
+  <!-- Japanese vertical text -->
+  <div class="ct-jp-vertical ct-jp-left">共に創る未来</div>
+  <div class="ct-jp-vertical ct-jp-right">技術と芸術</div>
+
+  <!-- Floating lines -->
+  <div class="ct-float-line" style="top:25%;left:5%;width:200px"><span></span></div>
+  <div class="ct-float-line" style="top:65%;right:8%;width:180px"><span></span></div>
+  <div class="ct-float-line" style="bottom:20%;left:15%;width:140px"><span></span></div>
+
+  <!-- Hero content -->
+  <div class="ct-hero-content tt-reveal">
+    <p class="ct-hero-eyebrow" data-i18n="contact.eyebrow">Contact Us</p>
+    <h1 class="ct-hero-title" data-i18n-html="contact.heroTitle">Let's Build Your <span class="tt-grad">Digital Solution</span></h1>
+    <p class="ct-hero-sub" data-i18n="contact.heroSub">Tell us about your project and we'll get back to you with a powerful plan.</p>
+
+    <div id="ct-hero-cta-row" class="ct-hero-cta-row" style="display:none;justify-content:center;flex-wrap:wrap;gap:1.2rem;margin-bottom:2.5rem"></div>
+
+    <div class="ct-hero-features">
+      <div class="ct-hero-feat tt-reveal delay-1">
+        <div class="ct-hero-feat-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-flash"></use></svg>
+        </div>
+        <h4 data-i18n="contact.feat1Title">Quick Response</h4>
+        <p data-i18n="contact.feat1Text">We reply within 24 hours</p>
+      </div>
+      <div class="ct-hero-feat tt-reveal delay-2">
+        <div class="ct-hero-feat-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-security"></use></svg>
+        </div>
+        <h4 data-i18n="contact.feat2Title">Secure Communication</h4>
+        <p data-i18n="contact.feat2Text">Your data is safe with us</p>
+      </div>
+      <div class="ct-hero-feat tt-reveal delay-3">
+        <div class="ct-hero-feat-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-information"></use></svg>
+        </div>
+        <h4 data-i18n="contact.feat3Title">Expert Guidance</h4>
+        <p data-i18n="contact.feat3Text">Solutions tailored for you</p>
+      </div>
+      <div class="ct-hero-feat tt-reveal delay-4">
+        <div class="ct-hero-feat-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-globe"></use></svg>
+        </div>
+        <h4 data-i18n="contact.feat4Title">Global Support</h4>
+        <p data-i18n="contact.feat4Text">Japan · Sri Lanka · Worldwide</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ct-neon-line ct-neon-line--bot"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     2. CONTACT FORM SECTION
+═══════════════════════════════════════════════════ -->
+<section class="ct-section ct-section--alt" id="ct-form-section">
+  <div class="ct-gradient-bg"></div>
+  <div class="tt-grid-bg"></div>
+  <div class="tt-ambient-glow"></div>
+  <div class="ct-energy-lines" id="ct-energy-lines"></div>
+
+  <div class="ct-section-inner">
+    <div class="ct-form-layout">
+
+      <!-- FORM LEFT -->
+      <div class="tt-reveal">
+        <div class="ct-form-header">
+          <span class="ct-section-label" data-i18n="contact.formLabel">Send a Project Request</span>
+          <h2 data-i18n="contact.formHeader">Fill in the details below and our team will review your requirements.</h2>
+        </div>
+
+        <form class="ct-premium-form" id="ct-contact-form" action="/api/contact" method="post">
+          <div class="ct-form-row">
+            <div class="ct-field">
+              <label for="ct-name" data-i18n="contact.labelName">Name *</label>
+              <input type="text" id="ct-name" name="Name" required placeholder="Your full name" data-i18n-placeholder="contact.placeholderName">
+              <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-user"></use></svg></div>
+            </div>
+            <div class="ct-field">
+              <label for="ct-email" data-i18n="contact.labelEmail">Email *</label>
+              <input type="email" id="ct-email" name="Email" required placeholder="your@email.com">
+              <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-email"></use></svg></div>
+            </div>
+          </div>
+          <div class="ct-form-row">
+            <div class="ct-field">
+              <label for="ct-company" data-i18n="contact.labelCompany">Company</label>
+              <input type="text" id="ct-company" name="Company" placeholder="Company name (optional)" data-i18n-placeholder="contact.placeholderCompany">
+              <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-building"></use></svg></div>
+            </div>
+            <div class="ct-field">
+              <label for="ct-project-type" data-i18n="contact.labelProjectType">Project Type *</label>
+              <select id="ct-project-type" name="ProjectType" required>
+                <option value="" disabled selected data-i18n="contact.placeholderProjectType">Select a project type</option>
+                <option value="Web Application Development" data-i18n="contact.optWebApp">Web Application Development</option>
+                <option value="E-commerce Solutions" data-i18n="contact.optEcommerce">E-commerce Solutions</option>
+                <option value="POS &amp; Inventory Systems" data-i18n="contact.optPos">POS &amp; Inventory Systems</option>
+                <option value="AI Automation Solutions" data-i18n="contact.optAi">AI Automation Solutions</option>
+                <option value="SaaS Platform Development" data-i18n="contact.optSaas">SaaS Platform Development</option>
+                <option value="Business Management Systems" data-i18n="contact.optBusiness">Business Management Systems</option>
+                <option value="Cloud Deployment Support" data-i18n="contact.optCloud">Cloud Deployment Support</option>
+                <option value="Other" data-i18n="contact.optOther">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="ct-field">
+            <label for="ct-budget" data-i18n="contact.labelBudget">Budget range</label>
+            <select id="ct-budget" name="Budget">
+              <option value="" disabled selected data-i18n="contact.placeholderBudget">Select budget range</option>
+            </select>
+          </div>
+          <div id="ct-budget-custom-wrap" class="ct-field" style="display:none" hidden>
+            <label for="ct-budget-custom" data-i18n="contact.labelCustomBudget">Your Budget</label>
+            <input type="text" id="ct-budget-custom" name="CustomBudget" placeholder="Example: ¥80,000 or LKR 200,000" autocomplete="off" data-i18n-placeholder="contact.placeholderCustomBudget"/>
+          </div>
+          <div class="ct-field">
+            <label for="ct-message" data-i18n="contact.labelMessage">Message *</label>
+            <textarea id="ct-message" name="Message" required placeholder="Tell us about your project — goals, timeline, features you need..." data-i18n-placeholder="contact.placeholderMessage"></textarea>
+          </div>
+          <div class="ct-form-note">
+            <svg class="tt-icon tt-icon--16 tt-icon--accent" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-information"></use></svg>
+            <span data-i18n="contact.formNote">This form and your email will be sent to the message handler. A ticket will be created and our team will respond shortly.</span>
+          </div>
+          <div class="ct-form-actions">
+            <button type="submit" class="ct-btn-glow">
+              <span data-i18n="contact.submitBtn">Send Project Request</span>
+              <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SIDEBAR RIGHT -->
+      <div class="ct-sidebar tt-reveal delay-2">
+        <div class="tt-glass-card ct-info-card">
+          <h3 data-i18n="contact.sidebarTitle">Contact Details</h3>
+          <div class="ct-info-item">
+            <div class="ct-info-icon" aria-hidden="true">
+              <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-email"></use></svg>
+            </div>
+            <div class="ct-info-text"><h4 data-i18n="contact.emailLabel">Email</h4><p><a href="mailto:rttthushan@gmail.com">rttthushan@gmail.com</a></p></div>
+          </div>
+          <div class="ct-info-item">
+            <div class="ct-info-icon" aria-hidden="true">
+              <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-phone"></use></svg>
+            </div>
+            <div class="ct-info-text"><h4 data-i18n="contact.phoneLabel">Phone</h4><p><a href="tel:07089343253">07089343253</a></p></div>
+          </div>
+          <div class="ct-info-item ct-info-item--wa">
+            <div class="ct-info-icon ct-info-icon--wa" aria-hidden="true">
+              <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chat"></use></svg>
+            </div>
+            <div class="ct-info-text"><h4 data-i18n="contact.waLabel">WhatsApp</h4><p><a href="https://wa.me/message/W6UGJAKHPP27I1" target="_blank" rel="noopener noreferrer" data-i18n="footer.chatWhatsApp">Chat on WhatsApp</a></p></div>
+          </div>
+          <div class="ct-info-item">
+            <div class="ct-info-icon" aria-hidden="true">
+              <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-globe"></use></svg>
+            </div>
+            <div class="ct-info-text"><h4 data-i18n="contact.regionLabel">Region</h4><p data-i18n="contact.regionText">Japan | Sri Lanka | Worldwide</p></div>
+          </div>
+        </div>
+
+        <div class="tt-glass-card ct-wa-card tt-reveal delay-1">
+          <h4 data-i18n="contact.waCardTitle">WhatsApp</h4>
+          <p data-i18n="contact.waCardText">Chat directly with Tech Titans on WhatsApp for quick project discussions.</p>
+          <a href="https://wa.me/message/W6UGJAKHPP27I1" class="ct-btn-wa" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="contact.waCardBtn">Message Us on WhatsApp</span>
+            <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
+          </a>
+        </div>
+
+        <div class="tt-glass-card ct-email-cta">
+          <h4 data-i18n="contact.emailCardTitle">Prefer Email Directly?</h4>
+          <p data-i18n="contact.emailCardText">Send us your project details and we'll get back to you within 24 hours.</p>
+          <a href="mailto:rttthushan@gmail.com?subject=Project%20Inquiry%20-%20Tech%20Titans" class="tt-btn tt-btn--outline">
+            <span data-i18n="contact.emailCardBtn">Email Us Directly</span>
+            <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
+          </a>
+        </div>
+
+        <div class="tt-glass-card ct-next-card">
+          <h4 data-i18n="contact.nextTitle">What Happens Next?</h4>
+          <div class="ct-next-steps">
+            <div class="ct-next-step">
+              <span class="ct-next-num">1</span>
+              <p data-i18n="contact.nextStep1">We review your project details within 24 hours</p>
+            </div>
+            <div class="ct-next-step">
+              <span class="ct-next-num">2</span>
+              <p data-i18n="contact.nextStep2">Schedule a free consultation call</p>
+            </div>
+            <div class="ct-next-step">
+              <span class="ct-next-num">3</span>
+              <p data-i18n="contact.nextStep3">Receive a tailored plan &amp; proposal</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     3. VISUAL BREAK
+═══════════════════════════════════════════════════ -->
+<div class="ct-visual-break">
+  <img src="wp-content/uploads/2026/contact/workspace-visual.png" alt="" loading="lazy">
+  <div class="ct-visual-break-content">
+    <p data-i18n="contact.visualBreakQuote">"Japanese discipline + Sri Lankan energy + modern software engineering."</p>
+  </div>
+  <div class="ct-vb-scan"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     4. WHAT HAPPENS NEXT — PROCESS SECTION
+═══════════════════════════════════════════════════ -->
+<section class="ct-section ct-section--dark" id="ct-process">
+  <div class="ct-gradient-bg"></div>
+  <div class="tt-grid-bg"></div>
+  <div class="tt-ambient-glow"></div>
+
+  <div class="ct-section-inner">
+    <div class="tt-section-header tt-reveal">
+      <span class="tt-section-eyebrow" data-i18n="contact.processEyebrow">Our Process</span>
+      <h2 class="tt-section-title" data-i18n-html="contact.processTitle">What Happens <span class="tt-grad">Next?</span></h2>
+      <div class="tt-divider"></div>
+      <p class="tt-section-sub" data-i18n="contact.processSub">From first contact to launch — here's how we turn your vision into reality.</p>
+    </div>
+
+    <div class="ct-process-grid">
+      <div class="ct-process-card tt-reveal delay-1">
+        <div class="ct-process-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-document"></use></svg>
+        </div>
+        <div class="ct-process-num">1</div>
+        <h4 data-i18n="contact.proc1Title">We Review Your Request</h4>
+        <p data-i18n="contact.proc1Text">Our team carefully analyzes your requirements, goals, and technical needs within 24 hours.</p>
+      </div>
+      <div class="ct-process-card tt-reveal delay-2">
+        <div class="ct-process-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-calendar"></use></svg>
+        </div>
+        <div class="ct-process-num">2</div>
+        <h4 data-i18n="contact.proc2Title">Schedule Consultation</h4>
+        <p data-i18n="contact.proc2Text">We set up a free strategy call to discuss scope, timeline, and the best approach for your project.</p>
+      </div>
+      <div class="ct-process-card tt-reveal delay-3">
+        <div class="ct-process-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-star"></use></svg>
+        </div>
+        <div class="ct-process-num">3</div>
+        <h4 data-i18n="contact.proc3Title">Build Project Roadmap</h4>
+        <p data-i18n="contact.proc3Text">We deliver a detailed proposal with architecture, milestones, timeline, and transparent pricing.</p>
+      </div>
+      <div class="ct-process-card tt-reveal delay-4">
+        <div class="ct-process-icon" aria-hidden="true">
+          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-code"></use></svg>
+        </div>
+        <div class="ct-process-num">4</div>
+        <h4 data-i18n="contact.proc4Title">Begin Development</h4>
+        <p data-i18n="contact.proc4Text">Our engineering team starts building your solution with agile sprints and regular progress updates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     5. FINAL CTA
+═══════════════════════════════════════════════════ -->
+<section class="ct-cta" id="ct-cta">
+  <div class="ct-cta-bg">
+    <img src="wp-content/uploads/2026/contact/city-cta.png" alt="" loading="lazy">
+  </div>
+  <div class="ct-cta-glow"></div>
+  <div class="ct-cta-particles" id="ct-cta-particles"></div>
+
+  <div class="ct-cta-content tt-reveal">
+    <span class="ct-cta-eyebrow" data-i18n="contact.ctaEyebrow">Ready to Start?</span>
+    <h2 data-i18n-html="contact.ctaTitle">Let's turn your idea into <span class="tt-grad">something powerful.</span></h2>
+    <p data-i18n="contact.ctaSub">Our team is ready to help you build, scale, and grow your business.</p>
+    <div class="ct-cta-actions">
+      <a href="#ct-form-section" class="ct-btn-glow">
+        <span data-i18n="common.startProject">Start Your Project</span>
+        <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
+      </a>
+      <a href="mailto:rttthushan@gmail.com?subject=Consultation%20-%20Tech%20Titans" class="tt-btn tt-btn--outline">
+        <span data-i18n="contact.ctaBookBtn">Book a Consultation</span>
+        <svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-calendar"></use></svg>
+      </a>
+      <a href="https://wa.me/message/W6UGJAKHPP27I1" class="ct-btn-wa" target="_blank" rel="noopener noreferrer">
+        <span data-i18n="contact.waCardBtn">Message Us on WhatsApp</span>
+        <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div id="tt-shared-footer"></div>
+<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top"><svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-up"></use></svg></button>
+<script src="i18n.js"></script>
+<script src="shared.js"></script>
+<script src="js/tt-shell.js"></script>
+<script>
+(function(){
+  'use strict';
+  var colors=['#00e5ff','#7b2fff','#00b4ff','#a855f7','#00e5c8'];
+
+  function spawnParticlesIn(id,count){
+    var c=document.getElementById(id);if(!c)return;
+    for(var i=0;i<count;i++){
+      var s=document.createElement('span');
+      var sz=Math.random()*3+1.5;
+      s.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+(50+Math.random()*45)+'%;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-duration:'+(Math.random()*14+8)+'s;animation-delay:'+(Math.random()*8)+'s';
+      c.appendChild(s);
+    }
+  }
+
+  function spawnEnergyLines(id,count){
+    var c=document.getElementById(id);if(!c)return;
+    for(var i=0;i<count;i++){
+      var s=document.createElement('span');
+      var w=Math.random()*300+100;
+      s.style.cssText='width:'+w+'px;top:'+Math.random()*100+'%;left:-'+w+'px;animation-duration:'+(Math.random()*18+10)+'s;animation-delay:'+(Math.random()*10)+'s';
+      c.appendChild(s);
+    }
+  }
+
+  spawnParticlesIn('ct-hero-particles',20);
+  spawnParticlesIn('ct-cta-particles',14);
+  spawnEnergyLines('ct-energy-lines',8);
+})();
+</script>
+<script>
+// API contact form handler
+(function(){
+  var form = document.getElementById('ct-contact-form');
+  if (!form) return;
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var btn = form.querySelector('[type=submit]');
+    var origText = btn.innerHTML;
+    var tFn = function(k, fb) { return (window.TT_I18N && window.TT_I18N.t) ? window.TT_I18N.t(k) : fb; };
+    var isJa = window.TT_I18N && window.TT_I18N.getLang && window.TT_I18N.getLang() === 'ja';
+    btn.disabled = true;
+    btn.innerHTML = tFn('contact.sending', 'Sending…');
+
+    var data = {
+      name: form.querySelector('#ct-name').value,
+      email: form.querySelector('#ct-email').value,
+      phone: '',
+      company: (form.querySelector('#ct-company') ? form.querySelector('#ct-company').value : ''),
+      projectType: (form.querySelector('#ct-project-type') ? form.querySelector('#ct-project-type').value : ''),
+      budget: (form.querySelector('#ct-budget') ? form.querySelector('#ct-budget').value : ''),
+      customBudget: '',
+      subject: '',
+      message: form.querySelector('#ct-message').value
+    };
+    var customIn = document.getElementById('ct-budget-custom');
+    var budgetSel = document.getElementById('ct-budget');
+    var opt = budgetSel && budgetSel.options[budgetSel.selectedIndex];
+    var rt = opt ? (opt.getAttribute('data-range-type') || '') : '';
+    if (rt === 'CUSTOM_REQUEST' && customIn) {
+      data.customBudget = (customIn.value || '').trim();
+    }
+
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.success) {
+        var sTitle = tFn('contact.successTitle', 'Message received');
+        var sMsg = isJa ? tFn('contact.successMsg', 'Your message has been received.') : (res.message || tFn('contact.successMsg', 'Your message has been received.'));
+        form.innerHTML = '<div style="text-align:center;padding:3rem 2rem"><div style="margin-bottom:1rem"><svg class="tt-icon tt-icon--32 tt-icon--success" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg></div><h3 style="font-size:2.2rem;margin-bottom:1rem;color:#00e5c8">' + sTitle + '</h3><p style="color:rgba(250,250,250,.65)" id="ct-success-text"></p></div>';
+        var successText = document.getElementById('ct-success-text');
+        if (successText) successText.textContent = sMsg;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+        alert(tFn('contact.errorGeneric', 'Something went wrong. Please try again.'));
+      }
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+      alert(tFn('contact.errorNetwork', 'Network error. Please try again.'));
+    });
+  });
+})();
+</script>
+<script src="/js/cms-frontend.js?v=18"></script>
+</body>
+</html>
+

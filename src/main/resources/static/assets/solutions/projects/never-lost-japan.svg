@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="bgNlj" x1="0" y1="0" x2="640" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071024"/>
+      <stop offset="100%" stop-color="#1a1236"/>
+    </linearGradient>
+    <linearGradient id="nljGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" fill="url(#bgNlj)"/>
+  <rect x="36" y="28" width="568" height="324" rx="14" fill="#0a142d" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Header -->
+  <rect x="54" y="44" width="532" height="34" rx="8" fill="#101c3d"/>
+  <rect x="70" y="55" width="94" height="12" rx="6" fill="url(#nljGrad)"/>
+  <rect x="440" y="52" width="44" height="18" rx="9" fill="#1e293b"/>
+  <rect x="494" y="52" width="44" height="18" rx="9" fill="#38bdf8" opacity="0.3"/>
+  <!-- Video lesson player -->
+  <rect x="54" y="94" width="320" height="170" rx="12" fill="#0e1b3c" stroke="#38bdf8" stroke-opacity="0.25"/>
+  <circle cx="214" cy="179" r="28" fill="#00e5ff" fill-opacity="0.2" stroke="#00e5ff" stroke-width="2"/>
+  <path d="M207 167L227 179L207 191V167Z" fill="#e0f2fe"/>
+  <!-- JLPT Flashcard -->
+  <rect x="390" y="94" width="196" height="170" rx="12" fill="#111d42" stroke="#c084fc" stroke-opacity="0.3"/>
+  <text x="488" y="172" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="42" font-weight="700">日本語</text>
+  <rect x="438" y="200" width="100" height="10" rx="5" fill="#38bdf8" opacity="0.75"/>
+  <rect x="424" y="220" width="128" height="8" rx="4" fill="#94a3b8" opacity="0.45"/>
+  <!-- JLPT level pills -->
+  <rect x="54" y="280" width="96" height="52" rx="8" fill="#101c3d" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <text x="102" y="311" text-anchor="middle" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">JLPT N5</text>
+  <rect x="163" y="280" width="96" height="52" rx="8" fill="#101c3d"/>
+  <text x="211" y="311" text-anchor="middle" fill="#c084fc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">JLPT N4</text>
+  <rect x="272" y="280" width="96" height="52" rx="8" fill="#101c3d"/>
+  <text x="320" y="311" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">JLPT N3</text>
+  <rect x="381" y="280" width="96" height="52" rx="8" fill="#101c3d"/>
+  <text x="429" y="311" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">JLPT N2</text>
+  <rect x="490" y="280" width="96" height="52" rx="8" fill="#101c3d"/>
+  <text x="538" y="311" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16" font-weight="700">JLPT N1</text>
+  <text x="586" y="344" text-anchor="end" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">UI PREVIEW PLACEHOLDER</text>
+</svg>
