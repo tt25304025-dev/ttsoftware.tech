@@ -4,19 +4,19 @@ The local application runs on Cloudflare Workers with TypeScript and Hono, D1, R
 
 ## Local development
 
-Use Node.js 26 and pnpm 12.23.0. The tracked Wrangler configuration is prepared for loopback use with a placeholder D1 ID. Browser previews and public Workers.dev routes are disabled.
+Use Node.js 24+ (`.node-version`) and pnpm 12.23.0. The tracked Wrangler configuration is prepared for loopback use with a placeholder D1 ID.
 
-```powershell
+```bash
+git clone https://github.com/tt25304025-dev/ttsoftware.tech.git
+cd ttsoftware.tech
 pnpm install --frozen-lockfile
-Copy-Item .dev.vars.example .dev.vars
-pnpm db:local
-node scripts/seed-media.mjs
-pnpm dev
+pnpm run setup:dev
+pnpm run dev
 ```
 
-Set a random token of at least 32 characters in the ignored `.dev.vars` to use the local Admin login. `pnpm dev` binds to loopback and excludes the legacy `.env` from Wrangler. Wrangler prints the local site URL. The Admin login is under `/admin/login`, and the basic readiness probe is `/health`.
+`pnpm run setup:dev` creates `.dev.vars` (with a random local-only `LOCAL_ADMIN_TOKEN` if missing), applies local D1 migrations, seeds deterministic synthetic development data, and seeds local R2 media.
 
-New local databases start with an empty business schema. The protected public page fallbacks are still available. Use Admin to create test content or use a private working copy of the reconciled database to reproduce the migration with local data.
+See [docs/development/QUICK_START.md](docs/development/QUICK_START.md) (English) and [docs/development/QUICK_START_SINHALA.md](docs/development/QUICK_START_SINHALA.md) (Sinhala) for full multi-PC onboarding instructions.
 
 ## Configuration
 
@@ -32,15 +32,27 @@ New local databases start with an empty business schema. The protected public pa
 
 ## Checks
 
-```powershell
-pnpm typecheck
-pnpm build
+```bash
+pnpm run typecheck
+pnpm run build
 pnpm test
-pnpm exec playwright install chromium
-pnpm test:browser
+pnpm run test:browser
+pnpm run check
 ```
 
-`pnpm build` only creates a Wrangler dry-run bundle. The integration and browser suites start disposable Workers and isolated D1/R2 data with synthetic credentials. No provider or Cloudflare account is needed.
+`pnpm run build` only creates a Wrangler dry-run bundle. `pnpm run check` runs all local quality, migration, secret-scan, and Worker test gates.
+
+## Documentation
+
+- [Quick Start (EN)](docs/development/QUICK_START.md)
+- [Quick Start (Sinhala)](docs/development/QUICK_START_SINHALA.md)
+- [New Computer Setup](docs/development/NEW_COMPUTER_SETUP.md)
+- [Daily Git Workflow](docs/development/DAILY_GIT_WORKFLOW.md)
+- [Database Development](docs/development/DATABASE_DEVELOPMENT.md)
+- [CI/CD Guide](docs/development/CI_CD_GUIDE.md)
+- [Staging Deployment](docs/development/STAGING_DEPLOYMENT.md)
+- [Release and Rollback](docs/development/RELEASE_AND_ROLLBACK.md)
+- [Troubleshooting](docs/development/TROUBLESHOOTING.md)
 
 ## Data and recovery
 
