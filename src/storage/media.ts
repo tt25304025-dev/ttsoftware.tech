@@ -54,6 +54,15 @@ for (const [path, mime] of staticVideos) {
   });
 }
 
+for (const path of ['/favicon.png', '/wp-content/uploads/2026/05/favicon.png']) {
+  media.get(path, async c => {
+    const res = await c.env.ASSETS.fetch(new Request(new URL('/wp-content/uploads/2026/03/logo2-96.png', c.req.url), c.req.raw));
+    const headers = new Headers(res.headers);
+    headers.set('Cache-Control', 'public, max-age=86400');
+    return new Response(res.body, { status: res.status, headers });
+  });
+}
+
 media.get('/uploads/cms/:filename', async c => {
   const filename = c.req.param('filename');
   if (!c.env.MEDIA || !/^[a-zA-Z\d_-]{1,100}\.(png|jpe?g|gif|webp|mp4|webm|mov)$/i.test(filename)) return c.notFound();

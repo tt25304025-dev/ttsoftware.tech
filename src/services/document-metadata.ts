@@ -1,6 +1,7 @@
 import { rows } from '../db/repository';
 import { safeUrl } from '../security';
 import { cachedQuery } from './cache';
+import { normalizeWhatsAppNumber } from './public-content';
 
 const editable = ['title', 'description', 'keywords', 'og_image'];
 const PRODUCTION_ORIGIN = 'https://ttsoftware.tech';
@@ -136,7 +137,7 @@ export async function documentMetadata(
     const allSeoKeys = ['Home', 'About', 'Contact', 'Services', 'Projects', 'Solutions', 'Process', 'Privacy-Policy', 'Cookie-Policy', 'Terms-And-Conditions']
       .flatMap(p => editable.map(f => 'seo_' + p.toLowerCase() + '_' + f))
       .concat(editable.map(f => 'seo_' + f))
-      .concat(['ga4_measurement_id']);
+      .concat(['ga4_measurement_id', 'whatsapp_number', 'whatsapp_message']);
     const uniqueKeys = [...new Set([...keys, ...allSeoKeys])];
     const found = await rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
       uniqueKeys.map(() => '?').join(', ') + ')', uniqueKeys).catch(() => []);
@@ -146,7 +147,10 @@ export async function documentMetadata(
   const hasSeoOverrides = editable.some(field => setting(field));
   const rawGa4 = settings.get('ga4_measurement_id') ?? '';
   const ga4Id = isProd && /^G-[A-Z0-9]{6,16}$/.test(rawGa4) ? rawGa4 : '';
-  const needsEnrichment = page !== 'home' || Boolean(ga4Id);
+  const waNormalized = normalizeWhatsAppNumber(settings.get('whatsapp_number') ?? '') ?? '';
+  const waMsg = settings.get('whatsapp_message') || "Hi! I'm interested in your services.";
+  const waUrl = waNormalized ? `https://wa.me/${waNormalized.slice(1)}?text=${encodeURIComponent(waMsg)}` : '';
+  const needsEnrichment = page !== 'home' || Boolean(ga4Id) || !waUrl;
 
   if (!hasSeoOverrides && isProd && !needsEnrichment) return assets.fetch(request);
 
@@ -194,6 +198,29 @@ export async function documentMetadata(
   rewriter.on('script[type="application/ld+json"]', {
     element() { jsonLdCount++; },
   });
+  if (!waUrl) {
+    rewriter.on('a[href*="wa.me"]', {
+      element(el) {
+        el.removeAttribute('href');
+        el.setAttribute('data-tt-wa-hidden', '1');
+        el.setAttribute('hidden', '');
+        el.setAttribute('aria-hidden', 'true');
+        el.setAttribute('style', 'display:none');
+      },
+    });
+    rewriter.on('.ct-wa-card', {
+      element(el) {
+        el.setAttribute('data-tt-wa-hidden', '1');
+        el.setAttribute('hidden', '');
+        el.setAttribute('aria-hidden', 'true');
+        el.setAttribute('style', 'display:none');
+      },
+    });
+  } else {
+    rewriter.on('a[href*="wa.me"]', {
+      element(el) { el.setAttribute('href', waUrl); },
+    });
+  }
 
   if (setting('title')) rewriter.on('title', {
     element(el) { el.setAttribute('data-tt-cms-seo', ''); el.setInnerContent(setting('title')!); },
@@ -250,6 +277,9 @@ export async function documentMetadata(
           if (schema) {
             extra.push(`<script type="application/ld+json">${safeJsonLd(schema)}</script>`);
           }
+        }
+        if (!waUrl) {
+          extra.push('<style>.ct-info-item:has([data-tt-wa-hidden]),li:has([data-tt-wa-hidden]),[data-tt-wa-hidden]{display:none!important}</style>');
         }
         if (ga4Id) {
           extra.push(

@@ -84,10 +84,19 @@ function record(id, name, passed, details) {
   }
 }
 
-// 9. Missing required configuration correctly blocks deployment
+// 9. Missing required configuration correctly blocks deployment (isolated fixture)
 {
-  const res = runCmd(process.execPath, ['scripts/ci/validate-wrangler-env.mjs', '--config', 'wrangler.cicd.jsonc', '--env', 'production', '--strict-ids']);
-  record(9, 'Missing required config blocks deployment', res.status !== 0, `blocked with exit=${res.status}`);
+  const dir = await mkdtemp(path.join(tmpdir(), 'cicd-missing-cfg-'));
+  try {
+    const cfg = JSON.parse((await readFile('wrangler.cicd.jsonc', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''));
+    cfg.env.production.d1_databases[0].database_id = 'REPLACE_WITH_PROD_D1_ID';
+    const tmpCfg = path.join(dir, 'wrangler.missing.jsonc');
+    await writeFile(tmpCfg, JSON.stringify(cfg, null, 2));
+    const res = runCmd(process.execPath, ['scripts/ci/validate-wrangler-env.mjs', '--config', tmpCfg, '--env', 'production', '--strict-ids']);
+    record(9, 'Missing required config blocks deployment', res.status !== 0, `blocked with exit=${res.status}`);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 // 10. Missing deployment credentials fail safely (without leaking secrets)

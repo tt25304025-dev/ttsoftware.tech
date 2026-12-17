@@ -1,0 +1,604 @@
+{
+  "team": [
+    {
+      "id": 1,
+      "name": "Thushan Rathnayaka",
+      "role": "Founder & CEO",
+      "bio": "Founder & CEO of Tech Titans Software Solutions. Passionate full stack developer focused on building modern web applications, business systems, AI-powered solutions, and scalable digital experiences with Japanese precision and Sri Lankan creativity.",
+      "imageUrl": "wp-content/uploads/cms/cc38cb31-3fec-48e4-a361-5d4a34cdc8a6.png",
+      "linkedinUrl": "https://www.linkedin.com/in/thushan-rathnayaka-b82714263/",
+      "twitterUrl": "",
+      "portfolioUrl": null,
+      "department": "leadership"
+    },
+    {
+      "id": 2,
+      "name": "Thulana Sanhinda",
+      "role": "Co-Founder & CTO",
+      "bio": "Co-Founder and Chief Technology Officer at Tech Titans Software Solutions, leading system architecture, cloud infrastructure, scalable backend engineering, and advanced technology innovation.",
+      "imageUrl": "wp-content/uploads/cms/73f54916-dee3-4d61-8c11-7a7a5b93cf7f.png",
+      "linkedinUrl": "",
+      "twitterUrl": "",
+      "portfolioUrl": null,
+      "department": "leadership"
+    }
+  ],
+  "technologies": [
+    {
+      "id": 1,
+      "name": "Java",
+      "logoUrl": "/wp-content/uploads/cms/technologies/java.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 2,
+      "name": "Spring Boot",
+      "logoUrl": "/wp-content/uploads/cms/technologies/spring-boot.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 3,
+      "name": "React",
+      "logoUrl": "/wp-content/uploads/cms/technologies/react.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 4,
+      "name": "Vue.js",
+      "logoUrl": "/wp-content/uploads/cms/technologies/vue-js.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 5,
+      "name": "Next.js",
+      "logoUrl": "/wp-content/uploads/cms/technologies/next-js.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 6,
+      "name": "TypeScript",
+      "logoUrl": "/wp-content/uploads/cms/technologies/typescript.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 7,
+      "name": "JavaScript",
+      "logoUrl": "/wp-content/uploads/cms/technologies/javascript.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 8,
+      "name": "Node.js",
+      "logoUrl": "/wp-content/uploads/cms/technologies/nodejs.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 9,
+      "name": "Express",
+      "logoUrl": "/wp-content/uploads/cms/technologies/express.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 10,
+      "name": "Python",
+      "logoUrl": "/wp-content/uploads/cms/technologies/python.svg",
+      "category": "AI/ML"
+    },
+    {
+      "id": 11,
+      "name": "MySQL",
+      "logoUrl": "/wp-content/uploads/cms/technologies/mysql.svg",
+      "category": "Database"
+    },
+    {
+      "id": 12,
+      "name": "PostgreSQL",
+      "logoUrl": "/wp-content/uploads/cms/technologies/postgresql.svg",
+      "category": "Database"
+    },
+    {
+      "id": 13,
+      "name": "Oracle DB",
+      "logoUrl": "/wp-content/uploads/cms/technologies/oracle-db.svg",
+      "category": "Database"
+    },
+    {
+      "id": 14,
+      "name": "MongoDB",
+      "logoUrl": "/wp-content/uploads/cms/technologies/mongodb.svg",
+      "category": "Database"
+    },
+    {
+      "id": 15,
+      "name": "Docker",
+      "logoUrl": "/wp-content/uploads/cms/technologies/docker.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 16,
+      "name": "Kubernetes",
+      "logoUrl": "/wp-content/uploads/cms/technologies/kubernetes.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 17,
+      "name": "AWS",
+      "logoUrl": "/wp-content/uploads/cms/technologies/aws.svg",
+      "category": "Cloud"
+    },
+    {
+      "id": 18,
+      "name": "Cloudflare",
+      "logoUrl": "/wp-content/uploads/cms/technologies/cloudflare.svg",
+      "category": "Cloud"
+    },
+    {
+      "id": 19,
+      "name": "GitHub",
+      "logoUrl": "/wp-content/uploads/cms/technologies/github.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 20,
+      "name": "Git",
+      "logoUrl": "/wp-content/uploads/cms/technologies/git.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 21,
+      "name": "REST API",
+      "logoUrl": "/wp-content/uploads/cms/technologies/rest-api.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 22,
+      "name": "GraphQL",
+      "logoUrl": "/wp-content/uploads/cms/technologies/graphql.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 23,
+      "name": "Firebase",
+      "logoUrl": "/wp-content/uploads/cms/technologies/firebase.svg",
+      "category": "Mobile"
+    },
+    {
+      "id": 24,
+      "name": "Redis",
+      "logoUrl": "/wp-content/uploads/cms/technologies/redis.svg",
+      "category": "Database"
+    },
+    {
+      "id": 25,
+      "name": "Linux",
+      "logoUrl": "/wp-content/uploads/cms/technologies/linux.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 26,
+      "name": "Nginx",
+      "logoUrl": "/wp-content/uploads/cms/technologies/nginx.svg",
+      "category": "DevOps"
+    },
+    {
+      "id": 27,
+      "name": "Tailwind CSS",
+      "logoUrl": "/wp-content/uploads/cms/technologies/tailwind-css.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 28,
+      "name": "GSAP",
+      "logoUrl": "/wp-content/uploads/cms/technologies/gsap.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 29,
+      "name": "Framer Motion",
+      "logoUrl": "/wp-content/uploads/cms/technologies/framer-motion.svg",
+      "category": "Frontend"
+    },
+    {
+      "id": 30,
+      "name": "AI Automation",
+      "logoUrl": "/wp-content/uploads/cms/technologies/ai-automation.svg",
+      "category": "AI/ML"
+    },
+    {
+      "id": 31,
+      "name": "OpenAI API",
+      "logoUrl": "/wp-content/uploads/cms/technologies/openai.svg",
+      "category": "AI/ML"
+    },
+    {
+      "id": 32,
+      "name": "TensorFlow",
+      "logoUrl": "/wp-content/uploads/cms/technologies/tensorflow.svg",
+      "category": "AI/ML"
+    },
+    {
+      "id": 33,
+      "name": "Java EE",
+      "logoUrl": "/wp-content/uploads/cms/technologies/jakarta-ee.svg",
+      "category": "Backend"
+    },
+    {
+      "id": 34,
+      "name": "Jakarta EE",
+      "logoUrl": "/wp-content/uploads/cms/technologies/jakarta-ee.svg",
+      "category": "Backend"
+    }
+  ],
+  "homeFaqs": [
+    {
+      "id": 1,
+      "question": "What technologies do you specialise in?",
+      "questionJa": null,
+      "answer": "We specialise in Java/Spring Boot, React, Vue.js, Node.js, Python, MySQL, PostgreSQL, Docker, Kubernetes, and cloud platforms like AWS and GCP.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 5,
+      "question": "What is your development process?",
+      "questionJa": null,
+      "answer": "We follow a structured 6-step process: Discovery → Design → Development → Testing → Launch → Support. Each phase has clear deliverables and sign-offs.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 7,
+      "question": "Do you build mobile apps as well?",
+      "questionJa": null,
+      "answer": "Yes — we build cross-platform mobile apps using React Native and Flutter alongside our web application services.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 2,
+      "question": "How long does a typical project take?",
+      "questionJa": null,
+      "answer": "Timelines vary by scope. A standard web application takes 4–8 weeks; complex enterprise systems can take 3–6 months. We always provide detailed project plans upfront.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 6,
+      "question": "How do you handle project communication?",
+      "questionJa": null,
+      "answer": "You'll have a dedicated project manager and direct Slack/WhatsApp access. We hold weekly progress calls and provide live progress dashboards.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 3,
+      "question": "Do you provide post-launch support?",
+      "questionJa": null,
+      "answer": "Yes — all projects include a 30-day bug-fix warranty, and we offer ongoing maintenance and support packages.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    },
+    {
+      "id": 4,
+      "question": "Can you work with our existing codebase?",
+      "questionJa": null,
+      "answer": "Absolutely. We regularly modernise and extend legacy systems, conduct code audits, and migrate applications to modern stacks.",
+      "answerJa": null,
+      "category": "General",
+      "featured": false
+    }
+  ],
+  "processSteps": [
+    {
+      "id": 1,
+      "stepNumber": 1,
+      "title": "Discovery & Planning",
+      "titleJa": null,
+      "description": "We analyse your requirements, map business logic, and define technical architecture.",
+      "descriptionJa": null,
+      "duration": "1-2 weeks",
+      "icon": "🔍",
+      "accentColor": "#00e5ff"
+    },
+    {
+      "id": 2,
+      "stepNumber": 2,
+      "title": "UI/UX Design",
+      "titleJa": null,
+      "description": "Wireframes and high-fidelity prototypes reviewed and approved before any code is written.",
+      "descriptionJa": null,
+      "duration": "1-2 weeks",
+      "icon": "🎨",
+      "accentColor": "#7b2fff"
+    },
+    {
+      "id": 3,
+      "stepNumber": 3,
+      "title": "Development",
+      "titleJa": null,
+      "description": "Agile sprints with weekly demos. Clean, documented, and test-covered code.",
+      "descriptionJa": null,
+      "duration": "4-12 weeks",
+      "icon": "⚙️",
+      "accentColor": "#00b4ff"
+    },
+    {
+      "id": 4,
+      "stepNumber": 4,
+      "title": "Quality Assurance",
+      "titleJa": null,
+      "description": "Manual and automated testing across all devices and browsers.",
+      "descriptionJa": null,
+      "duration": "1-2 weeks",
+      "icon": "🧪",
+      "accentColor": "#a855f7"
+    },
+    {
+      "id": 5,
+      "stepNumber": 5,
+      "title": "Launch & Deployment",
+      "titleJa": null,
+      "description": "Zero-downtime deployment to your preferred cloud or server.",
+      "descriptionJa": null,
+      "duration": "1 week",
+      "icon": "🚀",
+      "accentColor": "#00e5c8"
+    },
+    {
+      "id": 6,
+      "stepNumber": 6,
+      "title": "Support & Maintenance",
+      "titleJa": null,
+      "description": "30-day warranty plus ongoing monitoring, updates, and feature additions.",
+      "descriptionJa": null,
+      "duration": "Ongoing",
+      "icon": "🛡️",
+      "accentColor": "#fc5778"
+    }
+  ],
+  "budgetRanges": [
+    {
+      "id": 1,
+      "label": "Under ¥50,000 (LKR 105,000)",
+      "rangeType": "STANDARD",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    },
+    {
+      "id": 2,
+      "label": "¥50,000 – ¥150,000 (LKR 105,000 – LKR 315,000)",
+      "rangeType": "STANDARD",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    },
+    {
+      "id": 3,
+      "label": "¥150,000 – ¥500,000 (LKR 315,000 – LKR 1,050,000)",
+      "rangeType": "STANDARD",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    },
+    {
+      "id": 4,
+      "label": "¥500,000+ (LKR 1,050,000+)",
+      "rangeType": "STANDARD",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    },
+    {
+      "id": 5,
+      "label": "Not sure yet",
+      "rangeType": "NOT_SURE",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    },
+    {
+      "id": 6,
+      "label": "Request custom price",
+      "rangeType": "CUSTOM_REQUEST",
+      "minPrice": null,
+      "maxPrice": null,
+      "currency": "JPY"
+    }
+  ],
+  "successStories": [
+    {
+      "id": 1,
+      "title": "Dragon Sha",
+      "subtitle": "Restaurant POS System",
+      "clientName": "Dragon Sha Restaurant",
+      "industry": "Food & Restaurant",
+      "serviceName": "POS System Development",
+      "websiteUrl": "https://dragonshaa.lk/",
+      "statusBadge": "POS System Successfully Delivered Website Launch Coming Soon",
+      "testimonialQuote": "Tech Titans built our restaurant POS system and future website with precision and creativity. Their attention to detail, modern design, and reliable support exceeded our expectations. Now our daily operations run smoothly and our brand looks every bit premium.",
+      "mainImageUrl": "wp-content/uploads/cms/e09caace-709a-4102-a880-618b990d227a.png",
+      "logoImageUrl": "wp-content/uploads/cms/10d2e9b8-a13a-49dc-86ac-a80a932ff519.jpeg",
+      "buttonText": "",
+      "buttonLink": "https://dragonshaa.lk/",
+      "highlights": [
+        {
+          "text": "Restaurant POS System",
+          "dotColor": null
+        },
+        {
+          "text": "Modern Dashboard",
+          "dotColor": "#ff6b00"
+        },
+        {
+          "text": "Mobile Management",
+          "dotColor": "#ffaa00"
+        },
+        {
+          "text": "Upcoming Website",
+          "dotColor": "#ff4500"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Nijo Tours",
+      "subtitle": "Travel & Tour Guide Web App",
+      "clientName": "Nijo Tours",
+      "industry": "Travel & Tourism",
+      "serviceName": "Travel Web Application Development",
+      "websiteUrl": "https://nijotours.com",
+      "statusBadge": "Live Project",
+      "testimonialQuote": "Tech Titans built our travel web application with strong attention to detail, modern design, and reliable functionality. Their work helped us present Japan tours professionally and create a better experience for our travelers.",
+      "mainImageUrl": "wp-content/uploads/cms/b6c561fc-16f5-477b-8a53-4e6893d1f486.png",
+      "logoImageUrl": "wp-content/uploads/cms/cb1812de-58af-4720-9c8b-f499b70e76fb.png",
+      "buttonText": "Visit Website",
+      "buttonLink": "https://nijotours.com",
+      "highlights": [
+        {
+          "text": "Travel Booking Platform",
+          "dotColor": null
+        },
+        {
+          "text": "Modern UI/UX",
+          "dotColor": "#0066ff"
+        },
+        {
+          "text": "Responsive Design",
+          "dotColor": "#00aaff"
+        },
+        {
+          "text": "Japan Tour Showcase",
+          "dotColor": "#3399ff"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "footer_about_text": "Tech Titans is a premium software engineering company connecting innovation between Japan and Sri Lanka.",
+    "footer_services_title": "Services",
+    "footer_company_title": "Company",
+    "footer_contact_title": "Contact",
+    "footer_newsletter_text": "Subscribe for updates",
+    "whatsapp_number": "",
+    "whatsapp_message": "Hi! I'm interested in your services.",
+    "google_analytics_id": "",
+    "facebook_pixel_id": "",
+    "logo_url": "wp-content/uploads/2026/03/logo2.png",
+    "logo_dark_url": "wp-content/uploads/2026/03/logo2.png",
+    "favicon_url": "wp-content/uploads/2026/03/logo2-96.png",
+    "social_github": "",
+    "social_youtube": "",
+    "social_facebook": "https://www.facebook.com/people/Tech-Titans-Software-Solutions/61589328164055/",
+    "social_tiktok": "https://www.tiktok.com/@.tech.titans.soft?_r=1&_t=ZS-96Jd5BJ0l7A",
+    "social_tiktok_enabled": "true",
+    "cta_primary_text": "Start Your Project",
+    "cta_primary_url": "contact.html",
+    "cta_secondary_text": "Book a Consultation",
+    "cta_secondary_url": "process.html",
+    "jpy_lkr_rate": "2.1"
+  },
+  "projects": [
+    {
+      "key": "nijo-tours",
+      "title": "Nijo Tours Japan",
+      "titleJa": "Nijo Tours Japan",
+      "shortDescription": "Travel & tourism booking platform for the Japanese market.",
+      "shortDescriptionJa": "日本市場向けの旅行・観光予約プラットフォーム。",
+      "description": "Travel & tourism booking platform for the Japanese market.",
+      "descriptionJa": "日本市場向けの旅行・観光予約プラットフォーム。",
+      "category": "Web Application Development",
+      "projectType": "CLIENT",
+      "imageUrl": "wp-content/uploads/2026/projects/project-nijo.png",
+      "liveUrl": "https://www.nijotours.com/",
+      "isLive": true,
+      "technologies": "Web Platform, Booking System, Bilingual UI",
+      "developmentStatus": "COMPLETED",
+      "publicationStatus": "PUBLISHED",
+      "solutionsVisible": true,
+      "isPreviewIllustration": false
+    },
+    {
+      "key": "dragon-sha-pos",
+      "title": "Dragon Sha POS",
+      "titleJa": "Dragon Sha POS",
+      "shortDescription": "Advanced restaurant POS system for billing & inventory.",
+      "shortDescriptionJa": "会計・在庫管理のための高機能レストランPOSシステム。",
+      "description": "Advanced restaurant POS system for billing & inventory.",
+      "descriptionJa": "会計・在庫管理のための高機能レストランPOSシステム。",
+      "category": "POS & Inventory Systems",
+      "projectType": "CLIENT",
+      "imageUrl": "wp-content/uploads/2026/projects/project-dragon.png",
+      "liveUrl": "https://dragonshaa.lk/",
+      "isLive": true,
+      "technologies": "POS, Inventory, Cloud Billing",
+      "developmentStatus": "COMPLETED",
+      "publicationStatus": "PUBLISHED",
+      "solutionsVisible": true,
+      "isPreviewIllustration": false
+    },
+    {
+      "key": "tron-ai",
+      "title": "TRON AI",
+      "titleJa": "TRON AI",
+      "shortDescription": "Internal AI assistant and automation product by Tech Titans Software.",
+      "shortDescriptionJa": "Tech Titans Softwareによる社内向けAIアシスタント・自動化プロダクト。",
+      "description": "Internal AI assistant and automation product by Tech Titans Software.",
+      "descriptionJa": "Tech Titans Softwareによる社内向けAIアシスタント・自動化プロダクト。",
+      "category": "AI Platform",
+      "projectType": "INTERNAL_PRODUCT",
+      "imageUrl": "assets/solutions/projects/tron-ai.svg",
+      "liveUrl": null,
+      "isLive": false,
+      "technologies": "AI, Automation",
+      "developmentStatus": "IN_DEVELOPMENT",
+      "publicationStatus": "DRAFT",
+      "solutionsVisible": false,
+      "isPreviewIllustration": true
+    },
+    {
+      "key": "never-lost-japan",
+      "title": "Never Lost Japan",
+      "titleJa": "Never Lost Japan",
+      "shortDescription": "Internal travel companion product for visitors in Japan.",
+      "shortDescriptionJa": "訪日旅行者向けの社内開発トラベルコンパニオンプロダクト。",
+      "description": "Internal travel companion product for visitors in Japan.",
+      "descriptionJa": "訪日旅行者向けの社内開発トラベルコンパニオンプロダクト。",
+      "category": "Travel & Navigation",
+      "projectType": "INTERNAL_PRODUCT",
+      "imageUrl": "assets/solutions/projects/never-lost-japan.svg",
+      "liveUrl": null,
+      "isLive": false,
+      "technologies": "Mobile, Navigation, Japan Travel",
+      "developmentStatus": "IN_DEVELOPMENT",
+      "publicationStatus": "DRAFT",
+      "solutionsVisible": false,
+      "isPreviewIllustration": true
+    },
+    {
+      "key": "sakura-todo",
+      "title": "Sakura Todo",
+      "titleJa": "Sakura Todo",
+      "shortDescription": "Internal bilingual productivity application by Tech Titans Software.",
+      "shortDescriptionJa": "Tech Titans Softwareによる社内開発バイリンガル生産性向上アプリ。",
+      "description": "Internal bilingual productivity application by Tech Titans Software.",
+      "descriptionJa": "Tech Titans Softwareによる社内開発バイリンガル生産性向上アプリ。",
+      "category": "Productivity",
+      "projectType": "INTERNAL_PRODUCT",
+      "imageUrl": "assets/solutions/projects/sakura-todo.svg",
+      "liveUrl": null,
+      "isLive": false,
+      "technologies": "Productivity, Bilingual UI",
+      "developmentStatus": "IN_DEVELOPMENT",
+      "publicationStatus": "DRAFT",
+      "solutionsVisible": false,
+      "isPreviewIllustration": true
+    }
+  ]
+}

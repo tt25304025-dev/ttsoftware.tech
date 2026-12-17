@@ -6,7 +6,7 @@ import { requireAdmin } from '../auth/admin';
 import { safeUrl, sameOrigin } from '../security';
 import { emailMode, reply, sendEmail } from '../services/email';
 import { invalidatePublicCache } from '../services/cache';
-import { publicSettings } from '../services/public-content';
+import { normalizeWhatsAppNumber, publicSettings } from '../services/public-content';
 import { upload, uploadMax } from '../storage/upload';
 import type { AppEnv } from '../types';
 import { adminModule, booleans, fieldDefault, modules, moveContent, multiline, numbers, options,
@@ -235,7 +235,15 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
         (key.startsWith('seo_') && !key.endsWith('og_image') && /[<>]/.test(value))))) {
         return failure(c, 'Invalid setting: ' + key, 400);
       }
-      changes.push([key, value.trim(), category]);
+      let stored = value.trim();
+      if (key === 'whatsapp_number') {
+        const normalized = normalizeWhatsAppNumber(value);
+        if (normalized === null) {
+          return failure(c, 'Invalid setting: ' + key, 400);
+        }
+        stored = normalized;
+      }
+      changes.push([key, stored, category]);
     }
     if (changes.length) {
       const statements = [];

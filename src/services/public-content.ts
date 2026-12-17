@@ -65,8 +65,22 @@ export const publicSettings = [
     .flatMap(page => ['title', 'description', 'keywords', 'og_image', 'title_ja', 'description_ja'].map(field => `seo_${page}_${field}`)),
 ];
 
+export function normalizeWhatsAppNumber(raw: unknown): string | null {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const compact = trimmed.replace(/[\s\-().]/g, '');
+  const digits = compact.startsWith('+') ? compact.slice(1) : compact.startsWith('00') ? compact.slice(2) : compact;
+  if (!/^[1-9][0-9]{7,14}$/.test(digits)) return null;
+  if (digits === '94771234567') return null;
+  return '+' + digits;
+}
+
 export function settingValue(key: string, value: unknown): string {
   const text = typeof value === 'string' ? value : '';
+  if (key === 'whatsapp_number') {
+    return normalizeWhatsAppNumber(text) ?? '';
+  }
   if ((key.startsWith('social_') && key !== 'social_tiktok_enabled') || key.endsWith('og_image')) {
     return safeUrl(text, { relative: key.endsWith('og_image') }) ?? '';
   }
