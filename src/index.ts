@@ -9,6 +9,15 @@ import { documentMetadata, isProductionOrigin } from './services/document-metada
 import type { AppEnv } from './types';
 
 const app = new Hono<AppEnv>({ strict: false });
+app.use('*', async (c, next) => {
+  const url = new URL(c.req.url);
+  if (c.env.APP_ORIGIN === 'https://ttsoftware.tech' && url.hostname === 'www.ttsoftware.tech') {
+    url.protocol = 'https:';
+    url.hostname = 'ttsoftware.tech';
+    return c.redirect(url.toString(), 301);
+  }
+  await next();
+});
 app.use('*', secureHeaders({
   crossOriginEmbedderPolicy: false,
   crossOriginResourcePolicy: 'same-origin',
