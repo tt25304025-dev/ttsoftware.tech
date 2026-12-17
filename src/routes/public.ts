@@ -5,16 +5,22 @@ import { query, rows, timestamp } from '../db/repository';
 import { allowAttempt } from '../services/rate-limit';
 import { sendEmail } from '../services/email';
 import { solutionsCatalogue } from '../services/solutions-catalogue';
+import { cachedQuery } from '../services/cache';
 import { budgets, companyStatistics, defaultHero, hero, pageKey, publicList, publicListNames,
   publicSettings, settingValue, stories } from '../services/public-content';
 import type { AppEnv } from '../types';
 
 export const publicApi = new Hono<AppEnv>();
-publicApi.get('/solutions-catalogue', async c => c.json(await solutionsCatalogue(c.env.DB)));
+const PUBLIC_CACHE_TTL_MS = 15_000;
+publicApi.get('/solutions-catalogue', async c =>
+  c.json(await cachedQuery(c.env.DB, 'api:solutions-catalogue', PUBLIC_CACHE_TTL_MS, () => solutionsCatalogue(c.env.DB))));
 const pageFilter = (value?: string) => value?.trim().toLowerCase().slice(0, 80);
 for (const name of publicListNames) {
-  publicApi.get('/' + name, async c => c.json(await publicList(c.env.DB, name,
-    pageFilter(name === 'stats' ? c.req.query('group') : name === 'faq' ? c.req.query('page') : undefined))));
+  publicApi.get('/' + name, async c => {
+    const filter = pageFilter(name === 'stats' ? c.req.query('group') : name === 'faq' ? c.req.query('page') : undefined);
+    return c.json(await cachedQuery(c.env.DB, `api:list:${name}:${filter ?? ''}`, PUBLIC_CACHE_TTL_MS,
+      () => publicList(c.env.DB, name, filter)));
+  });
 }
 
 publicApi.get('/team/:id', async c => {
@@ -26,7 +32,8 @@ publicApi.get('/team/:id', async c => {
 
 publicApi.get('/hero/:page', async c => {
   const page = pageKey(c.req.param('page'));
-  return c.json(await hero(c.env.DB, page) ?? defaultHero(page));
+  return c.json(await cachedQuery(c.env.DB, `api:hero:${page}`, PUBLIC_CACHE_TTL_MS,
+    async () => await hero(c.env.DB, page) ?? defaultHero(page)));
 });
 
 publicApi.get('/pages/:slug', async c => {
@@ -42,14 +49,20 @@ publicApi.get('/pages/:slug', async c => {
   return c.json({ slug, hero: content, sections: { services, stats, processSteps, team, technologies, testimonials } });
 });
 
-publicApi.get('/home/success-stories', async c => c.json(await stories(c.env.DB)));
-publicApi.get('/company-statistics', async c => c.json(await companyStatistics(c.env.DB)));
-publicApi.get('/budget-ranges', async c => c.json(await budgets(c.env.DB)));
+publicApi.get('/home/success-stories', async c =>
+  c.json(await cachedQuery(c.env.DB, 'api:stories', PUBLIC_CACHE_TTL_MS, () => stories(c.env.DB))));
+publicApi.get('/company-statistics', async c =>
+  c.json(await cachedQuery(c.env.DB, 'api:company-statistics', PUBLIC_CACHE_TTL_MS, () => companyStatistics(c.env.DB))));
+publicApi.get('/budget-ranges', async c =>
+  c.json(await cachedQuery(c.env.DB, 'api:budget-ranges', PUBLIC_CACHE_TTL_MS, () => budgets(c.env.DB))));
 
 publicApi.get('/settings', async c => {
-  const settings = await rows(c.env.DB, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
-    publicSettings.map(() => '?').join(', ') + ')', publicSettings);
-  return c.json(Object.fromEntries(settings.map(row => [row.setting_key, settingValue(String(row.setting_key), row.setting_value)])));
+  const data = await cachedQuery(c.env.DB, 'api:settings', PUBLIC_CACHE_TTL_MS, async () => {
+    const settings = await rows(c.env.DB, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
+      publicSettings.map(() => '?').join(', ') + ')', publicSettings);
+    return Object.fromEntries(settings.map(row => [row.setting_key, settingValue(String(row.setting_key), row.setting_value)]));
+  });
+  return c.json(data);
 });
 
 publicApi.get('/settings/:key', async c => {

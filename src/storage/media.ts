@@ -49,7 +49,7 @@ export async function deliver(bucket: R2Bucket, request: Request, key: string, m
 
 for (const [path, mime] of staticVideos) {
   media.get(path, async c => {
-    const stored = c.env.MEDIA && await deliver(c.env.MEDIA, c.req.raw, 'static' + path, mime, 'public, max-age=3600');
+    const stored = c.env.MEDIA && await deliver(c.env.MEDIA, c.req.raw, 'static' + path, mime, 'public, max-age=86400, stale-while-revalidate=604800');
     return stored || c.env.ASSETS.fetch(c.req.raw);
   });
 }

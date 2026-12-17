@@ -5,6 +5,7 @@ import { query, rows, timestamp, type Row } from '../db/repository';
 import { requireAdmin } from '../auth/admin';
 import { safeUrl, sameOrigin } from '../security';
 import { emailMode, reply, sendEmail } from '../services/email';
+import { invalidatePublicCache } from '../services/cache';
 import { publicSettings } from '../services/public-content';
 import { upload, uploadMax } from '../storage/upload';
 import type { AppEnv } from '../types';
@@ -156,14 +157,16 @@ for (const [key, config] of Object.entries(modules)) {
     const id = typeof form.id === 'string' && form.id ? parseId(form.id) : null;
     if (form.id && !id) return failure(c, 'Record not found.', 404);
     const saved = await saveContent(c.env.DB, config, form, id);
-    return saved.record ? c.redirect('/admin/' + key, 303) : failure(c, saved.error, saved.status);
+    if (saved.record) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key, 303); }
+    return failure(c, saved.error, saved.status);
   });
   pages.post('/' + key + '/delete/:id', async c => {
     const id = parseId(c.req.param('id'));
     if (!id) return failure(c, 'Record not found.', 404);
     try {
       const result = await query(c.env.DB, `DELETE FROM ${config.table} WHERE id = ?`, [id]).run();
-      return result.meta.changes ? c.redirect('/admin/' + key, 303) : failure(c, 'Record not found.', 404);
+      if (result.meta.changes) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key, 303); }
+      return failure(c, 'Record not found.', 404);
     } catch (error) {
       if (String(error).includes('FOREIGN KEY constraint failed')) return failure(c, 'This record is referenced by other content.', 409);
       throw error;
@@ -175,6 +178,7 @@ for (const [key, config] of Object.entries(modules)) {
         const id = parseId(c.req.param('id'));
         if (!id) return failure(c, 'Record not found.', 404);
         await moveContent(c.env.DB, config, id, direction);
+        invalidatePublicCache(c.env.DB);
         return c.redirect('/admin/' + key, 303);
       });
     }
@@ -203,7 +207,7 @@ pages.post('/services/related/:id', async c => {
     if (String(error).includes('FOREIGN KEY constraint failed')) return failure(c, 'A selected project no longer exists.', 409);
     throw error;
   }
-  return c.redirect('/admin/services/edit/' + id, 303);
+  return invalidatePublicCache(c.env.DB), c.redirect('/admin/services/edit/' + id, 303);
 });
 
 for (const category of ['settings', 'footer', 'seo'] as const) {
@@ -241,6 +245,7 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
           WHERE site_settings.setting_value IS NOT excluded.setting_value`, group.flat()));
       }
       await c.env.DB.batch(statements);
+      invalidatePublicCache(c.env.DB);
     }
     return c.redirect('/admin/' + category, 303);
   });
@@ -410,12 +415,13 @@ rest.on(['POST', 'PUT'], ['/budget-ranges', '/budget-ranges/:id'], async c => {
   const result = await saveContent(c.env.DB, budget, { label: data.label, range_type: data.rangeType,
     min_price: data.minPrice, max_price: data.maxPrice, currency: data.currency,
     display_order: id && data.displayOrder === 0 ? undefined : data.displayOrder, active: data.active }, id);
-  return result.record ? c.json(budgetResponse(result.record)) : c.json({ message: result.error }, result.status);
+  return result.record ? (invalidatePublicCache(c.env.DB), c.json(budgetResponse(result.record))) : c.json({ message: result.error }, result.status);
 });
 rest.delete('/budget-ranges/:id', async c => {
   const id = parseId(c.req.param('id'));
   if (!id) return c.body(null, 404);
   await query(c.env.DB, 'DELETE FROM budget_ranges WHERE id = ?', [id]).run();
+  invalidatePublicCache(c.env.DB);
   return c.body(null, 204);
 });
 
