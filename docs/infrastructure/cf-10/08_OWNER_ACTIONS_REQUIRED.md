@@ -2,11 +2,13 @@
 
 All GitHub CI/CD, branch protection, staging Worker/D1, staging R2 media, and Cloudflare Access setup tasks are complete. The following items remain gated on explicit owner approval or external credentials:
 
-## 1. Resend Email Domain Verification & API Key
+## 1. Complete Resend Domain Verification & Rotate Staging Key
 - **Action**:
-  1. Add `ttsoftware.tech` in Resend Dashboard and obtain the DKIM/SPF DNS records.
-  2. Add those records in Cloudflare DNS for `ttsoftware.tech` (preserving existing Google verification TXT and Cloudflare Tunnel CNAME records).
-  3. Set `EMAIL_API_KEY` via `wrangler secret put EMAIL_API_KEY --env staging` and configure test recipient `EMAIL_NOTIFY_TO` for staging verification.
+  1. Add the two missing DNS Only `CNAME` records for `ttsoftware.tech` in Cloudflare DNS (preserving existing Google verification TXT and Cloudflare Tunnel CNAME records):
+     - `rsend` -> `rsend-apne1.forge.rmta.net`
+     - `send` -> `send.forge.rmta.net`
+  2. Confirm `ttsoftware.tech` transitions from `Pending` to `Verified` in Resend Dashboard (`resend._domainkey` is already `Verified`).
+  3. Rotate the `TechTitans-Staging` Resend API key and update `EMAIL_API_KEY` via `wrangler secret put EMAIL_API_KEY --env staging`.
 
 ## 2. Production Provisioning (Only When Ready to Launch)
 - Provision `ttsoftware-cf01-prod-db` (D1), `ttsoftware-cf01-prod-media` (R2), and a production Cloudflare Access application.

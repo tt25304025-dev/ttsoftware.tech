@@ -16,7 +16,7 @@ Mission CF-10 completed the GitHub CI/CD, Cloudflare Workers, D1, Cloudflare Acc
 | D1 Integrity | **VERIFIED** | `ttsoftware-cf01-staging-db` (`034ab7cc-09ed-4af9-9f22-018f5d2e82de`): 3 migrations, 27 tables, 274,432 bytes, synthetic data |
 | Cloudflare R2 | **VERIFIED** | `ttsoftware-cf01-staging-media` bound as `MEDIA`; 4 static videos uploaded; HTTP 206 seeking & Admin PNG upload/delete verified |
 | Admin Authentication (Access) | **VERIFIED** | Self-hosted Access app `Tech Titans Staging Admin` (`royal-night-4983.cloudflareaccess.com`) intercepts `/admin` & `/api/admin`; `owner` login & `/admin/media` verified |
-| Resend Email Delivery | **BLOCKED (Owner DNS & API Key)** | Code verified (`src/services/email.ts`); `ttsoftware.tech` has 0 MX/SPF/DKIM/DMARC records; no API key configured |
+| Resend Email Delivery | **PARTIALLY_COMPLETED** | Staging `EMAIL_MODE=resend`, `EMAIL_API_KEY`, & `workerd` `redirect: 'manual'` fix deployed (`49967052786`); `resend._domainkey` Verified, awaiting owner CNAMEs `rsend` & `send` in DNS |
 | Unauthorized Frontend Changes | **ZERO** | `git diff --stat --ignore-cr-at-eol 706a7d9 HEAD -- src/main/resources/static` = empty |
 | Secret Exposure | **ZERO** | `scripts/ci/check-secrets.mjs` PASS (455 tracked files); `pnpm audit --audit-level=high` PASS; no secrets committed |
 | Production Deployment | **NOT EXECUTED** | Production remains gated by manual `workflow_dispatch`, `production` environment reviewer (`tt25304025-dev`), and `REPLACE_WITH_*` IDs |
