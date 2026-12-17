@@ -1,12 +1,13 @@
 # 19 — CF-14 Production Handover
 
-## 1. Pre-Production Checklist
+## 1. Pre-Production Checklist (Verified on `main` `882f424ca8717bbf1fe42c3b50219d9e2908bb1d`)
 
 - [x] Staging remains non-indexable (`robots.txt` `Disallow: /`, `X-Robots-Tag: noindex, nofollow`, `<meta name="robots" content="noindex, nofollow">`).
 - [x] Staging GA4 analytics remain disabled (`!isProductionOrigin(APP_ORIGIN)`).
 - [x] All `8` public pages emit valid canonicals, OG/Twitter metadata, and valid Schema.org JSON-LD.
 - [x] Protected frontend (`298/298` files) verified byte-for-byte identical.
-- [x] Production deployment NOT executed during CF-13.
+- [x] Staging deployment (`49991198419`) and rollback readiness (`c6366ff` prior `main` commit) verified.
+- [x] Production deployment NOT executed during CF-13 / CF-13B.
 
 ## 2. Controlled CF-14 Launch Sequence
 
