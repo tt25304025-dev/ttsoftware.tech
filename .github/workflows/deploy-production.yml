@@ -116,4 +116,6 @@ jobs:
       - name: Post-deployment smoke verification
         env:
           DEPLOY_TARGET_URL: ${{ vars.PRODUCTION_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/ci/post-deploy-smoke.mjs "$DEPLOY_TARGET_URL"

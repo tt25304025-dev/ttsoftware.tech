@@ -65,4 +65,6 @@ jobs:
       - name: Verify post-rollback health
         env:
           DEPLOY_TARGET_URL: ${{ inputs.environment == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/ci/post-deploy-smoke.mjs "$DEPLOY_TARGET_URL"
