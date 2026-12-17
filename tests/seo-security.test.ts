@@ -68,8 +68,9 @@ describe('SEO, GEO, and security regression checks', () => {
       expect(res.status).toBe(200);
       const html = await res.text();
       expect(html).toContain(`<link rel="canonical" href="${canonical}"`);
-      expect(html).toContain('property="og:title"');
-      expect(html).toContain('name="twitter:card"');
+      expect(html.match(/<link[^>]*rel=["']canonical["']/gi)?.length).toBe(1);
+      expect(html.match(/<meta[^>]*property=["']og:title["']/gi)?.length).toBe(1);
+      expect(html.match(/<meta[^>]*name=["']twitter:card["']/gi)?.length).toBe(1);
       const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
       expect(blocks.length).toBeGreaterThan(0);
       const parsed = blocks.map(b => JSON.parse(b[1]));
@@ -80,7 +81,7 @@ describe('SEO, GEO, and security regression checks', () => {
     }
   });
 
-  test('Admin SEO validation blocks injection/invalid GA4 and keeps GA4 disabled on non-prod', async () => {
+  test('Admin SEO validation blocks injection/invalid GA4, propagates updates, and keeps GA4 disabled on non-prod', async () => {
     const cookie = await adminCookie();
     expect(cookie).toBeTruthy();
 
@@ -91,6 +92,38 @@ describe('SEO, GEO, and security regression checks', () => {
       redirect: 'manual',
     });
     expect(badSeo.status).toBe(400);
+
+    const badOgImg = await fetch(origin + '/admin/seo/save', {
+      method: 'POST',
+      headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ seo_og_image: 'javascript:alert(1)' }),
+      redirect: 'manual',
+    });
+    expect(badOgImg.status).toBe(400);
+
+    const saveSeo = await fetch(origin + '/admin/seo/save', {
+      method: 'POST',
+      headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        seo_about_title: 'CF13B About Title',
+        seo_about_description: 'CF13B About Description',
+        seo_about_title_ja: 'テックタイタンズについて',
+      }),
+      redirect: 'manual',
+    });
+    expect(saveSeo.status).toBe(303);
+
+    const updatedAbout = await (await fetch(origin + '/about.html')).text();
+    expect(updatedAbout).toContain('<title data-tt-cms-seo="">CF13B About Title</title>');
+    expect(updatedAbout).toContain('content="CF13B About Description"');
+
+    // Restore SEO overrides
+    await fetch(origin + '/admin/seo/save', {
+      method: 'POST',
+      headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ seo_about_title: '', seo_about_description: '', seo_about_title_ja: '' }),
+      redirect: 'manual',
+    });
 
     const badGa4 = await fetch(origin + '/admin/settings/save', {
       method: 'POST',
