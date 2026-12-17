@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="bgPos" x1="0" y1="0" x2="640" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#19132b"/>
+    </linearGradient>
+    <linearGradient id="accentPos" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" fill="url(#bgPos)"/>
+  <rect x="32" y="26" width="576" height="328" rx="14" fill="#0d1324" stroke="#f97316" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Left sidebar -->
+  <rect x="46" y="42" width="54" height="296" rx="10" fill="#131b33"/>
+  <circle cx="73" cy="68" r="12" fill="url(#accentPos)" opacity="0.9"/>
+  <rect x="61" y="98" width="24" height="24" rx="6" fill="#1e293b"/>
+  <rect x="61" y="134" width="24" height="24" rx="6" fill="#1e293b"/>
+  <rect x="61" y="170" width="24" height="24" rx="6" fill="#1e293b"/>
+  <!-- Menu grid -->
+  <rect x="114" y="42" width="318" height="44" rx="8" fill="#131b33"/>
+  <rect x="126" y="54" width="72" height="20" rx="10" fill="url(#accentPos)" opacity="0.9"/>
+  <rect x="208" y="54" width="66" height="20" rx="10" fill="#1e293b"/>
+  <rect x="284" y="54" width="66" height="20" rx="10" fill="#1e293b"/>
+  <!-- Item cards -->
+  <rect x="114" y="98" width="98" height="72" rx="8" fill="#141e38" stroke="#38bdf8" stroke-opacity="0.22"/>
+  <rect x="124" y="110" width="78" height="26" rx="4" fill="#1e293b"/>
+  <rect x="124" y="144" width="52" height="8" rx="4" fill="#f8fafc" opacity="0.75"/>
+  <rect x="224" y="98" width="98" height="72" rx="8" fill="#141e38" stroke="#38bdf8" stroke-opacity="0.22"/>
+  <rect x="234" y="110" width="78" height="26" rx="4" fill="#1e293b"/>
+  <rect x="234" y="144" width="60" height="8" rx="4" fill="#f8fafc" opacity="0.75"/>
+  <rect x="334" y="98" width="98" height="72" rx="8" fill="#141e38" stroke="#f97316" stroke-opacity="0.35"/>
+  <rect x="344" y="110" width="78" height="26" rx="4" fill="#1e293b"/>
+  <rect x="344" y="144" width="48" height="8" rx="4" fill="#fb923c" opacity="0.85"/>
+  <rect x="114" y="182" width="98" height="72" rx="8" fill="#141e38" stroke="#38bdf8" stroke-opacity="0.22"/>
+  <rect x="224" y="182" width="98" height="72" rx="8" fill="#141e38" stroke="#38bdf8" stroke-opacity="0.22"/>
+  <rect x="334" y="182" width="98" height="72" rx="8" fill="#141e38" stroke="#38bdf8" stroke-opacity="0.22"/>
+  <!-- Order receipt panel -->
+  <rect x="446" y="42" width="146" height="296" rx="10" fill="#11182c" stroke="#f97316" stroke-opacity="0.22"/>
+  <rect x="460" y="58" width="84" height="10" rx="5" fill="#f8fafc" opacity="0.8"/>
+  <rect x="460" y="84" width="118" height="28" rx="6" fill="#1e293b"/>
+  <rect x="460" y="120" width="118" height="28" rx="6" fill="#1e293b"/>
+  <rect x="460" y="156" width="118" height="28" rx="6" fill="#1e293b"/>
+  <rect x="460" y="286" width="118" height="34" rx="17" fill="url(#accentPos)"/>
+  <!-- Bottom stats -->
+  <rect x="114" y="268" width="318" height="70" rx="8" fill="#111a31"/>
+  <rect x="130" y="284" width="86" height="38" rx="6" fill="#172554"/>
+  <rect x="228" y="284" width="86" height="38" rx="6" fill="#172554"/>
+  <rect x="326" y="284" width="86" height="38" rx="6" fill="#172554"/>
+  <text x="586" y="345" text-anchor="end" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">UI PREVIEW PLACEHOLDER</text>
+</svg>

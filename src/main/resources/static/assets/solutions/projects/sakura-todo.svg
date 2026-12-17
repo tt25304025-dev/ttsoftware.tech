@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="bgSakura" x1="0" y1="0" x2="640" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#130f26"/>
+      <stop offset="100%" stop-color="#271436"/>
+    </linearGradient>
+    <linearGradient id="sakuraGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" fill="url(#bgSakura)"/>
+  <circle cx="520" cy="60" r="95" fill="#f472b6" opacity="0.16"/>
+  <circle cx="110" cy="310" r="85" fill="#a855f7" opacity="0.14"/>
+  <!-- Two mobile/PWA cards side-by-side -->
+  <rect x="92" y="34" width="210" height="312" rx="18" fill="#13172e" stroke="#f472b6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="110" y="54" width="174" height="32" rx="8" fill="url(#sakuraGrad)" opacity="0.85"/>
+  <rect x="110" y="102" width="174" height="44" rx="8" fill="#1c2242"/>
+  <circle cx="130" cy="124" r="8" stroke="#f472b6" stroke-width="2"/>
+  <rect x="148" y="119" width="110" height="10" rx="5" fill="#e2e8f0" opacity="0.8"/>
+  <rect x="110" y="158" width="174" height="44" rx="8" fill="#1c2242"/>
+  <circle cx="130" cy="180" r="8" fill="#f472b6" opacity="0.9"/>
+  <rect x="148" y="175" width="96" height="10" rx="5" fill="#94a3b8" opacity="0.6"/>
+  <rect x="110" y="214" width="174" height="44" rx="8" fill="#1c2242"/>
+  <circle cx="130" cy="236" r="8" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="148" y="231" width="118" height="10" rx="5" fill="#e2e8f0" opacity="0.8"/>
+  <rect x="110" y="286" width="174" height="38" rx="19" fill="#1f294d" stroke="#f472b6" stroke-opacity="0.4"/>
+
+  <rect x="338" y="34" width="210" height="312" rx="18" fill="#13172e" stroke="#a855f7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="356" y="54" width="110" height="14" rx="7" fill="#fbcfe8" opacity="0.85"/>
+  <rect x="356" y="84" width="174" height="72" rx="10" fill="#1c2242"/>
+  <rect x="372" y="102" width="90" height="10" rx="5" fill="#f472b6" opacity="0.8"/>
+  <rect x="372" y="122" width="136" height="8" rx="4" fill="#94a3b8" opacity="0.5"/>
+  <rect x="356" y="172" width="174" height="72" rx="10" fill="#1c2242"/>
+  <rect x="372" y="190" width="108" height="10" rx="5" fill="#38bdf8" opacity="0.8"/>
+  <rect x="372" y="210" width="124" height="8" rx="4" fill="#94a3b8" opacity="0.5"/>
+  <rect x="356" y="260" width="174" height="64" rx="10" fill="#1c2242"/>
+  <text x="586" y="362" text-anchor="end" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">UI PREVIEW PLACEHOLDER</text>
+</svg>

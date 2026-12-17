@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master, 'feature/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  quality-and-build:
+    name: Typecheck, Build & Cloudflare Limits
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: pnpm run typecheck
+
+      - name: Wrangler dry-run build
+        run: pnpm run build
+
+      - name: Check Cloudflare free-tier & platform limits
+        run: node scripts/ci/check-cloudflare-limits.mjs
+
+      - name: Validate media & static asset routing
+        run: node scripts/ci/validate-media.mjs
+
+      - name: Validate Wrangler environment separation
+        run: node scripts/ci/validate-wrangler-env.mjs --config wrangler.cicd.jsonc
+
+      - name: Scan tracked files for secrets and forbidden artifacts
+        run: node scripts/ci/check-secrets.mjs
+
+      - name: Check dependency vulnerabilities (high/critical)
+        run: pnpm audit --audit-level=high
+
+      - name: Upload build and limits report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-build-and-limits
+          retention-days: 7
+          path: |
+            .wrangler/build/
+            .ci-artifacts/
+
+  worker-tests:
+    name: Worker Unit & Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Vitest Worker runtime suite
+        run: pnpm test
+
+  migration-validation:
+    name: D1 Migration Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate D1 migrations (order, safety, idempotency)
+        run: node scripts/ci/validate-migrations.mjs
+
+  browser-smoke:
+    name: Playwright Browser Smoke Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright browser suite
+        run: pnpm run test:browser
+
+      - name: Upload Playwright test results on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-failure-artifacts
+          retention-days: 7
+          path: |
+            test-results/
+            playwright-report/
+
+  ci-gate:
+    name: Required CI Gate
+    runs-on: ubuntu-latest
+    needs: [quality-and-build, worker-tests, migration-validation, browser-smoke]
+    if: always()
+    steps:
+      - name: Verify all required CI jobs succeeded
+        run: |
+          if [ "${{ needs.quality-and-build.result }}" != "success" ] || \
+             [ "${{ needs.worker-tests.result }}" != "success" ] || \
+             [ "${{ needs.migration-validation.result }}" != "success" ] || \
+             [ "${{ needs.browser-smoke.result }}" != "success" ]; then
+            echo "One or more required CI jobs failed."
+            exit 1
+          fi
+          echo "All required CI checks passed."

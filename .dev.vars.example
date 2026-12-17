@@ -1,0 +1,9 @@
+# Local development configuration for Tech Titans Software (Cloudflare Workers)
+# Copy this file to `.dev.vars` (or run `pnpm run setup:dev` to generate it automatically).
+# NEVER commit `.dev.vars` or real production secrets to Git.
+
+APP_ENV=local
+
+# Random >= 32-character token used ONLY for loopback (127.0.0.1 / localhost) Admin login.
+# Ignored in deployed production/staging environments.
+LOCAL_ADMIN_TOKEN=replace-with-a-unique-random-token-of-at-least-32-chars

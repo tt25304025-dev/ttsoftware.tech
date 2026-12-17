@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="bgTron" x1="0" y1="0" x2="640" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050b1c"/>
+      <stop offset="100%" stop-color="#140c2e"/>
+    </linearGradient>
+    <linearGradient id="aiWave" x1="160" y1="180" x2="480" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" fill="url(#bgTron)"/>
+  <rect x="36" y="28" width="568" height="324" rx="14" fill="#091126" stroke="#a855f7" stroke-opacity="0.32" stroke-width="1.5"/>
+  <!-- Top bar -->
+  <rect x="54" y="44" width="532" height="32" rx="8" fill="#0e1736"/>
+  <circle cx="72" cy="60" r="6" fill="#00e5ff"/>
+  <rect x="88" y="55" width="76" height="10" rx="5" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="498" y="51" width="74" height="18" rx="9" fill="#a855f7" opacity="0.35"/>
+  <!-- Center AI orb & waveform -->
+  <rect x="54" y="90" width="340" height="176" rx="12" fill="#0c1530" stroke="#38bdf8" stroke-opacity="0.2"/>
+  <circle cx="224" cy="178" r="56" stroke="url(#aiWave)" stroke-width="2" stroke-opacity="0.5"/>
+  <circle cx="224" cy="178" r="38" stroke="url(#aiWave)" stroke-width="2.5" stroke-opacity="0.8"/>
+  <path d="M134 178C160 150 185 205 210 178C235 150 260 205 285 178C300 162 312 178 320 178" stroke="url(#aiWave)" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Right evaluation panel -->
+  <rect x="408" y="90" width="178" height="244" rx="12" fill="#0d1736" stroke="#a855f7" stroke-opacity="0.25"/>
+  <rect x="424" y="108" width="90" height="10" rx="5" fill="#c084fc" opacity="0.85"/>
+  <rect x="424" y="134" width="146" height="10" rx="5" fill="#1e293b"/>
+  <rect x="424" y="134" width="122" height="10" rx="5" fill="#00e5ff" opacity="0.8"/>
+  <rect x="424" y="160" width="146" height="10" rx="5" fill="#1e293b"/>
+  <rect x="424" y="160" width="106" height="10" rx="5" fill="#3b82f6" opacity="0.85"/>
+  <rect x="424" y="186" width="146" height="10" rx="5" fill="#1e293b"/>
+  <rect x="424" y="186" width="132" height="10" rx="5" fill="#a855f7" opacity="0.85"/>
+  <rect x="424" y="286" width="146" height="30" rx="15" fill="url(#aiWave)" opacity="0.9"/>
+  <!-- Bottom transcript bar -->
+  <rect x="54" y="280" width="340" height="54" rx="10" fill="#0d1736"/>
+  <rect x="70" y="294" width="220" height="8" rx="4" fill="#94a3b8" opacity="0.5"/>
+  <rect x="70" y="310" width="160" height="8" rx="4" fill="#94a3b8" opacity="0.35"/>
+  <text x="586" y="344" text-anchor="end" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">UI PREVIEW PLACEHOLDER</text>
+</svg>

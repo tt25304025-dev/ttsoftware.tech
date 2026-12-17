@@ -1,0 +1,119 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: 'Release tag or main branch SHA to deploy (e.g., v1.0.0)'
+        required: true
+        type: string
+      d1_backup_confirmed:
+        description: 'Confirm D1 production backup / Time Travel bookmark recorded (true/false)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  deployments: write
+  actions: read
+  checks: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  deploy-production:
+    name: Manual Production Release
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - name: Verify backup confirmation gate
+        if: ${{ inputs.d1_backup_confirmed != true }}
+        run: |
+          echo "Production deployment blocked: D1 backup confirmation is required."
+          exit 1
+
+      - name: Checkout approved release ref
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.release_ref }}
+          fetch-depth: 0
+
+      - name: Verify release ref is on main and passed Required CI Gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COMMIT_SHA=$(git rev-parse --verify HEAD)
+          git fetch origin main --depth=100
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+            echo "Blocked: release_ref '${{ inputs.release_ref }}' ($COMMIT_SHA) is not an approved commit on main."
+            exit 1
+          fi
+          CI_GATE_CONCLUSION=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/check-runs" \
+            --jq '[.check_runs[] | select(.name == "Required CI Gate" and .status == "completed")] | last | .conclusion // ""')
+          if [ "$CI_GATE_CONCLUSION" != "success" ]; then
+            echo "Blocked: Required CI Gate has not passed for commit $COMMIT_SHA (conclusion='$CI_GATE_CONCLUSION')."
+            exit 1
+          fi
+          echo "Verified: release commit $COMMIT_SHA is on main and passed Required CI Gate."
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate config and production credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node scripts/ci/validate-wrangler-env.mjs \
+            --config wrangler.cicd.jsonc \
+            --env production \
+            --strict-ids \
+            --require-credentials
+
+      - name: Pre-release validation (typecheck, tests, migrations, limits)
+        run: |
+          pnpm run typecheck
+          pnpm test
+          node scripts/ci/validate-migrations.mjs
+          pnpm run build
+          node scripts/ci/check-cloudflare-limits.mjs
+
+      - name: Record pre-deploy D1 Time Travel bookmark
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler d1 time-travel info DB --config wrangler.cicd.jsonc --env production
+
+      - name: Apply D1 migrations to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler d1 migrations apply DB --config wrangler.cicd.jsonc --env production --remote
+
+      - name: Deploy Worker to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy --config wrangler.cicd.jsonc --env production
+
+      - name: Post-deployment smoke verification
+        env:
+          DEPLOY_TARGET_URL: ${{ vars.PRODUCTION_URL }}
+        run: node scripts/ci/post-deploy-smoke.mjs "$DEPLOY_TARGET_URL"

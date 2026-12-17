@@ -1,0 +1,220 @@
+/* ==========================================================================
+   TECH TITANS SOFTWARE — UNIFIED ENTERPRISE ICON SYSTEM (IBM CARBON)
+   Scoped icon tokens, sizing, restrained color states, and container polish.
+   Does NOT target brand logos, national flags, tech logos, or artwork.
+   ========================================================================== */
+
+:root {
+  --tt-icon-default: rgba(248, 250, 252, 0.92);
+  --tt-icon-secondary: rgba(148, 163, 184, 0.85);
+  --tt-icon-active: #00e5ff;
+  --tt-icon-hover: #ffffff;
+  --tt-icon-disabled: rgba(148, 163, 184, 0.4);
+  --tt-icon-success: #34d399;
+  --tt-icon-warning: #fbbf24;
+  --tt-icon-error: #f87171;
+  --tt-icon-surface: rgba(255, 255, 255, 0.04);
+  --tt-icon-border: rgba(255, 255, 255, 0.12);
+}
+
+/* Base Carbon SVG Icon */
+.tt-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: currentColor;
+  stroke: none;
+  vertical-align: middle;
+  transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.tt-icon--16 { width: 16px; height: 16px; }
+.tt-icon--20 { width: 20px; height: 20px; }
+.tt-icon--24 { width: 24px; height: 24px; }
+.tt-icon--28 { width: 28px; height: 28px; }
+.tt-icon--32 { width: 32px; height: 32px; }
+
+/* Semantic color utilities */
+.tt-icon--muted   { color: var(--tt-icon-secondary); }
+.tt-icon--accent  { color: var(--tt-icon-active); }
+.tt-icon--success { color: var(--tt-icon-success); }
+.tt-icon--warning { color: var(--tt-icon-warning); }
+.tt-icon--error   { color: var(--tt-icon-error); }
+
+/* Restrained container refinements (Enterprise Visual Polish)
+   Removes rainbow gradients, oversized bubbles, and neon glow */
+
+/* Solutions page service cards & value props & benefit cards */
+.tt-sol-service-card__icon,
+.tt-sol-service-card__icon--blue,
+.tt-sol-service-card__icon--purple,
+.tt-sol-prop-item__icon,
+.tt-sol-prop-item__icon--blue,
+.tt-sol-prop-item__icon--purple,
+.tt-sol-benefit-card__icon {
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 8px !important;
+  color: var(--tt-icon-active) !important;
+  box-shadow: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.tt-sol-service-card__icon .tt-icon,
+.tt-sol-prop-item__icon .tt-icon,
+.tt-sol-benefit-card__icon .tt-icon {
+  color: var(--tt-icon-active);
+}
+
+.tt-sol-flag-card__media--globe {
+  color: var(--tt-icon-active) !important;
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+/* Process page timeline & why-our-process icons */
+.pr-tl-icon,
+.pr-why-icon {
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 8px !important;
+  color: var(--tt-icon-active) !important;
+  box-shadow: none !important;
+  width: 42px !important;
+  height: 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.pr-tl-icon svg,
+.pr-why-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* About page feature, mission/vision/values, and stat icons */
+.ab-feature-icon,
+.ab-stat-icon,
+.ab-mvv-icon {
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 8px !important;
+  color: var(--tt-icon-active) !important;
+  box-shadow: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ab-feature-icon svg,
+.ab-stat-icon svg,
+.ab-mvv-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* Contact page hero, form, info, and process icons */
+.ct-hero-feat-icon,
+.ct-info-icon,
+.ct-info-icon--wa,
+.ct-process-icon {
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 8px !important;
+  color: var(--tt-icon-active) !important;
+  box-shadow: none !important;
+}
+
+.ct-hero-feat-icon svg,
+.ct-info-icon svg,
+.ct-process-icon svg,
+.ct-field-icon svg,
+.ct-form-note svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* Homepage Work / Project info icons */
+.tw-proj-icon,
+.tw-info-icon {
+  background: var(--tt-icon-surface) !important;
+  border: 1px solid var(--tt-icon-border) !important;
+  border-radius: 8px !important;
+  color: var(--tt-icon-active) !important;
+  box-shadow: none !important;
+}
+
+.tw-proj-icon svg,
+.tw-info-icon svg,
+.tw-slider-arrow svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* Homepage FAQ accordion Carbon icon */
+.accordion-title .tt-faq-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--tt-icon-secondary);
+  transition: transform 0.25s ease, color 0.2s ease;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.accordion-item.active .accordion-title .tt-faq-chevron,
+.accordion-title-wrapper[aria-expanded="true"] .tt-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--tt-icon-active);
+}
+
+/* Mobile bottom navigation Carbon icons */
+.tt-bottom-nav__icon .tt-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.tt-bottom-nav__item {
+  color: var(--tt-icon-secondary);
+}
+
+.tt-bottom-nav__item.is-active,
+.tt-bottom-nav__item[aria-current="page"] {
+  color: var(--tt-icon-active);
+}
+
+/* Subtle button arrow hover */
+.tt-btn:hover .tt-icon--arrow,
+.tt-sol-btn:hover .tt-icon--arrow,
+.ts-link:hover .tt-icon--arrow,
+.tw-btn:hover .tt-icon--arrow {
+  transform: translateX(3px);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tt-icon,
+  .accordion-title .tt-faq-chevron {
+    transition: none !important;
+  }
+  .tt-btn:hover .tt-icon--arrow,
+  .tt-sol-btn:hover .tt-icon--arrow,
+  .ts-link:hover .tt-icon--arrow,
+  .tw-btn:hover .tt-icon--arrow {
+    transform: none !important;
+  }
+}
