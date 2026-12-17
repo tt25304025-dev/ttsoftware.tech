@@ -19,7 +19,7 @@ Two confirmed defects (`BUG-CF11-001` and `BUG-CF11-002`) were identified, fixed
 | Actual staging email delivery verified | **PASS** (from CF-10) | Verified in CF-10 (`05_EMAIL_CONFIGURATION.md`) to `rttthushan2@gmail.com`; fault injection & idempotency verified in CF-11 ([11_EMAIL_QA.md](./11_EMAIL_QA.md)) |
 | Media & animation behavior preserved | **PASS** | HTTP 206 seeking on all 4 videos, GSAP/ScrollTrigger active, reduced-motion verified ([10_MEDIA_ANIMATION_QA.md](./10_MEDIA_ANIMATION_QA.md)) |
 | Known flaky CI test fixed & verified | **PASS** | `editorial.spec.ts:153` root cause fixed in `cms-frontend.js` ([14_CICD_RELIABILITY.md](./14_CICD_RELIABILITY.md)) |
-| Required CI Gate & Automated staging deployment | **PARTIAL** | Local CI gates & `15/15` CI/CD scenarios PASS; GitHub Actions CI + automated staging deploy will trigger upon opening/merging PR from `feature/cf-11-full-qa` |
+| Required CI Gate & Automated staging deployment | **PASS** | PR #15 merged to `main` (`7b98c6f`); `CI` run `49981871579` (5/5 jobs) & `Deploy Staging` run `49982037552` (49s) deployed Worker version `0f5864c8-23f5-4d05-8140-a33c6f512c7d`; rollback-ready previous version `a62d49c8-b7c1-4139-9587-faf871a71e70` |
 | Backup & recovery verified | **PASS** | External `git bundle` + `git archive` + SHA-256 manifest verified at `backups/cf-11-baseline/` |
 | Synthetic test data cleaned up | **PASS** | All test records cleaned up; staging untouched by synthetic writes |
 
