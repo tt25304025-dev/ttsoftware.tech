@@ -18,6 +18,42 @@ const accessHeaders = cfAccessId && cfAccessSecret
   : {};
 const failures = [];
 
+async function waitForReady() {
+  const delays = [2000, 4000, 6000, 8000, 10000];
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    try {
+      const res = await fetch(origin + '/health', {
+        redirect: 'manual',
+        headers: accessHeaders,
+        signal: AbortSignal.timeout(15_000),
+      });
+      const loc = res.headers.get('location') || '';
+      if (res.status === 302 && loc.includes('cloudflareaccess.com')) {
+        throw new Error(`Blocked by Cloudflare Access redirect (${loc}); configure CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET for protected candidates`);
+      }
+      if (res.status === 200) {
+        if (attempt > 0) console.log(`Readiness confirmed after ${attempt} retry(ies).`);
+        return;
+      }
+      if ((res.status === 404 || res.status === 502 || res.status === 503) && attempt < delays.length) {
+        console.log(`Waiting for edge propagation (/health -> ${res.status}), retrying in ${delays[attempt]}ms...`);
+        await new Promise(r => setTimeout(r, delays[attempt]));
+        continue;
+      }
+      return;
+    } catch (err) {
+      if (err.message.includes('Cloudflare Access redirect')) throw err;
+      if (attempt < delays.length) {
+        console.log(`Transient readiness error (${err.message}), retrying in ${delays[attempt]}ms...`);
+        await new Promise(r => setTimeout(r, delays[attempt]));
+        continue;
+      }
+    }
+  }
+}
+
+await waitForReady();
+
 async function check(name, path, fn, { useAccess = true } = {}) {
   try {
     const res = await fetch(origin + path, {

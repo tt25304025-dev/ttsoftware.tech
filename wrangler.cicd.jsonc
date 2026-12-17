@@ -62,11 +62,15 @@
     },
     "production": {
       "name": "ttsoftware-cf01-prod",
-      "workers_dev": true,
+      "workers_dev": false,
       "preview_urls": false,
+      "routes": [
+        { "pattern": "ttsoftware.tech/*", "zone_name": "ttsoftware.tech" },
+        { "pattern": "www.ttsoftware.tech/*", "zone_name": "ttsoftware.tech" }
+      ],
       "vars": {
         "APP_ENV": "production",
-        "APP_ORIGIN": "https://ttsoftware-cf01-prod.rttthushan2.workers.dev",
+        "APP_ORIGIN": "https://ttsoftware.tech",
         "ACCESS_TEAM": "royal-night-4983",
         "ACCESS_AUDIENCE": "c21531cc653aa02616f4410162a4a456b63d4cd6259c6042957bec5be5370004",
         "EMAIL_MODE": "resend",
