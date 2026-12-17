@@ -61,5 +61,5 @@ try {
       await once(worker, 'exit');
     }
   }
-  await rm(state, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
+  await rm(state, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch(() => {});
 }

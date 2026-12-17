@@ -72,6 +72,33 @@ function field(name: string, value: string | number | null) {
   return html`<div class="form-group"><label for="${name}">${label}</label>${input}</div>`;
 }
 
+const placementHints: Record<string, string> = {
+  services: 'Public placement: Home (Services grid) & Solutions (Our Services). Only PUBLISHED & Active records appear.',
+  projects: 'Public placement: Solutions (Our Work). Client projects & internal products appear when PUBLISHED & Active.',
+  team: 'Public placement: About page (Leadership grid) when Active & Public visible.',
+  testimonials: 'Public placement: Home (Client Feedback section) when Active. Section hides automatically if none are active.',
+  technologies: 'Public placement: Home (Technologies marquee) when Active.',
+  stats: 'Public placement: Statistics cards on Home, About, and Solutions/Legacy pages when Active.',
+  hero: 'Public placement: Hero banner on Home, About, Contact, and Solutions/Services pages when Active.',
+  faq: 'Public placement: Home (#brxe-dmjelm), Solutions, or Process depending on the "page" field when PUBLISHED & Active.',
+  process: 'Public placement: Process page timeline when Active.',
+  navbar: 'Public placement: Top navigation & mobile navigation labels/URLs by menu_slot when Active.',
+  'budget-ranges': 'Public placement: Contact page budget dropdown when Active.',
+  'home-success-stories': 'Public placement: Home (Client Work & Success Stories slider) when Active.',
+  clients: 'Private management records only. Only aggregate verified counts appear in Company Statistics.',
+  'social-profiles': 'Public placement: Footer & Contact social links when Enabled.',
+};
+
+function statusBanner(c: AdminContext) {
+  const saved = c.req.query('saved');
+  const deleted = c.req.query('deleted');
+  const reordered = c.req.query('reordered');
+  const msg = saved === '1' ? 'Changes saved and verified in D1.' :
+    deleted === '1' ? 'Record deleted from D1.' :
+    reordered === '1' ? 'Display order updated in D1.' : '';
+  return msg ? html`<div class="ad-card" role="status" style="border-left:3px solid #10b981">${msg}</div>` : '';
+}
+
 async function contentPage(c: AdminContext, key: string, edit?: number) {
   const config = adminModule(key);
   if (!config) return failure(c, 'Page not found.', 404);
@@ -112,7 +139,8 @@ async function contentPage(c: AdminContext, key: string, edit?: number) {
       html`<tr><td colspan="3">${q ? 'No records match the current filter.' : 'No records found.'}</td></tr>`}</tbody></table></div>
     ${cursor ? html`<a class="btn btn-outline" href="?after=${Math.max(0, offset - 100)}${q ? '&q=' + encodeURIComponent(q) : ''}">Previous page</a>` : ''}
     ${!q && allFound.length > 100 ? html`<a class="btn btn-outline" href="?after=${offset + 100}">Next page</a>` : ''}</div>`;
-  return page(c, config.title, html`${editMode ? '' : list}<div class="ad-card">
+  const placement = placementHints[key];
+  return page(c, config.title, html`${statusBanner(c)}${placement ? html`<div class="ad-card" style="font-size:.92rem;opacity:.85">${placement}</div>` : ''}${editMode ? '' : list}<div class="ad-card">
     <h2 class="ad-card-title">${editMode ? 'Edit record' : 'Add record'}</h2>
     <form class="ad-form" action="/admin/${key}/save" method="post">
     ${editMode ? html`<input type="hidden" name="id" value="${record?.id}">` : ''}
@@ -157,7 +185,7 @@ for (const [key, config] of Object.entries(modules)) {
     const id = typeof form.id === 'string' && form.id ? parseId(form.id) : null;
     if (form.id && !id) return failure(c, 'Record not found.', 404);
     const saved = await saveContent(c.env.DB, config, form, id);
-    if (saved.record) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key, 303); }
+    if (saved.record) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key + '?saved=1', 303); }
     return failure(c, saved.error, saved.status);
   });
   pages.post('/' + key + '/delete/:id', async c => {
@@ -165,7 +193,7 @@ for (const [key, config] of Object.entries(modules)) {
     if (!id) return failure(c, 'Record not found.', 404);
     try {
       const result = await query(c.env.DB, `DELETE FROM ${config.table} WHERE id = ?`, [id]).run();
-      if (result.meta.changes) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key, 303); }
+      if (result.meta.changes) { invalidatePublicCache(c.env.DB); return c.redirect('/admin/' + key + '?deleted=1', 303); }
       return failure(c, 'Record not found.', 404);
     } catch (error) {
       if (String(error).includes('FOREIGN KEY constraint failed')) return failure(c, 'This record is referenced by other content.', 409);
@@ -179,7 +207,7 @@ for (const [key, config] of Object.entries(modules)) {
         if (!id) return failure(c, 'Record not found.', 404);
         await moveContent(c.env.DB, config, id, direction);
         invalidatePublicCache(c.env.DB);
-        return c.redirect('/admin/' + key, 303);
+        return c.redirect('/admin/' + key + '?reordered=1', 303);
       });
     }
   }
@@ -219,7 +247,7 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
     const found = await rows(c.env.DB, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
       keys.map(() => '?').join(', ') + ')', keys);
     const settings = new Map(found.map(item => [item.setting_key, item.setting_value]));
-    return page(c, title, html`<div class="ad-card"><form class="ad-form" method="post" action="/admin/${category}/save">
+    return page(c, title, html`${statusBanner(c)}<div class="ad-card"><form class="ad-form" method="post" action="/admin/${category}/save">
       ${keys.map(key => field(key, settings.get(key) ?? ''))}<button class="btn btn-primary">Save</button></form></div>`);
   });
   pages.post('/' + category + '/save', async c => {
@@ -257,7 +285,7 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
       await c.env.DB.batch(statements);
       invalidatePublicCache(c.env.DB);
     }
-    return c.redirect('/admin/' + category, 303);
+    return c.redirect('/admin/' + category + '?saved=1', 303);
   });
 }
 

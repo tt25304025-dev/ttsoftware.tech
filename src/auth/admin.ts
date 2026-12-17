@@ -72,15 +72,24 @@ login.get('/admin/login', async c => {
 login.post('/admin/login', sameOrigin, bodyLimit({ maxSize: 4096 }), async c => {
   const secret = c.env.LOCAL_ADMIN_TOKEN;
   if (c.env.APP_ENV !== 'local' || !loopback(c.req.url) || !secret || secret.length < 32) return c.notFound();
-  if (!await allowAttempt(c.env.DB, 'login', 'loopback', 5, 900)) return c.text('Too many sign-in attempts.', 429);
+  const bucket = 'login:' + await digest('loopback');
+  const existingRate = await query(c.env.DB, 'SELECT attempts, expires FROM worker_rate_limits WHERE bucket = ?', [bucket])
+    .first<{ attempts: number; expires: number }>();
+  if (existingRate && existingRate.expires > now() && existingRate.attempts >= 5) {
+    return c.text('Too many sign-in attempts.', 429);
+  }
   const form = await c.req.parseBody();
   const submitted = form.token;
-  if (typeof submitted !== 'string' || submitted.length > 512) return c.redirect('/admin/login?error=true', 303);
+  if (typeof submitted !== 'string' || submitted.length > 512) {
+    await allowAttempt(c.env.DB, 'login', 'loopback', 5, 900);
+    return c.redirect('/admin/login?error=true', 303);
+  }
   const expected = await digest(secret);
   const received = await digest(submitted);
   let difference = 0;
   for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ received.charCodeAt(i);
   if (difference !== 0) {
+    await allowAttempt(c.env.DB, 'login', 'loopback', 5, 900);
     return c.redirect('/admin/login?error=true', 303);
   }
   const token = crypto.randomUUID() + crypto.randomUUID();

@@ -55,21 +55,34 @@ async function waitForReady() {
 await waitForReady();
 
 async function check(name, path, fn, { useAccess = true } = {}) {
-  try {
-    const res = await fetch(origin + path, {
-      redirect: 'manual',
-      headers: useAccess ? accessHeaders : {},
-      signal: AbortSignal.timeout(15_000),
-    });
-    const loc = res.headers.get('location') || '';
-    if (res.status === 302 && loc.includes('cloudflareaccess.com') && path !== '/admin/dashboard') {
-      throw new Error(`Blocked by Cloudflare Access redirect (${loc}); configure CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET for protected candidates`);
+  const retryDelays = [1500, 3000, 5000];
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+    try {
+      const res = await fetch(origin + path, {
+        redirect: 'manual',
+        headers: useAccess ? accessHeaders : {},
+        signal: AbortSignal.timeout(15_000),
+      });
+      const loc = res.headers.get('location') || '';
+      if (res.status === 302 && loc.includes('cloudflareaccess.com') && path !== '/admin/dashboard') {
+        throw new Error(`Blocked by Cloudflare Access redirect (${loc}); configure CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET for protected candidates`);
+      }
+      if ((res.status === 404 || res.status === 502 || res.status === 503) && attempt < retryDelays.length) {
+        console.log(`Transient edge status on ${path} (${res.status}), retrying in ${retryDelays[attempt]}ms...`);
+        await new Promise(r => setTimeout(r, retryDelays[attempt]));
+        continue;
+      }
+      await fn(res);
+      console.log(`PASS: ${name} (${path} -> ${res.status})`);
+      return;
+    } catch (err) {
+      if (err.message.includes('Cloudflare Access redirect') || attempt >= retryDelays.length) {
+        failures.push(`${name} (${path}): ${err.message}`);
+        console.error(`FAIL: ${name} (${path}): ${err.message}`);
+        return;
+      }
+      await new Promise(r => setTimeout(r, retryDelays[attempt]));
     }
-    await fn(res);
-    console.log(`PASS: ${name} (${path} -> ${res.status})`);
-  } catch (err) {
-    failures.push(`${name} (${path}): ${err.message}`);
-    console.error(`FAIL: ${name} (${path}): ${err.message}`);
   }
 }
 

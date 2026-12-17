@@ -137,7 +137,6 @@ html {scroll-behavior: auto}:root {--border-full: 999999px;--icon-box-size-defau
 
 <meta property="og:url" content="https://ttsoftware.tech/" />
 <meta property="og:site_name" content="Tech Titans — Japanese Precision. Sri Lankan Creativity." />
-<meta property="og:title" content="Tech Titans — Premium Software Solutions" />
 <meta property="og:image" content="wp-content/uploads/2026/03/logo2.png" />
 <meta property="og:type" content="website" />
 
@@ -1499,7 +1498,7 @@ img,video{max-width:100%;height:auto;}
     </header>
 
     <!-- CARDS -->
-    <div class="ts-grid" id="ts-grid" data-service-catalogue="shared"></div>
+    <div class="ts-grid" id="ts-grid"></div>
     <template id="ts-card-template">
       <article class="ts-card">
         <div class="ts-card-media"><img width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
@@ -1542,7 +1541,6 @@ img,video{max-width:100%;height:auto;}
   </div><!-- /ts-inner -->
 </section>
 
-<script src="js/tt-service-catalogue.js?v=mission-04-img"></script>
 <script id="tt-services-script">
 (function(){
   'use strict';
@@ -1560,48 +1558,13 @@ img,video{max-width:100%;height:auto;}
     });
   },{threshold:0.1});
 
-  function renderCatalogue(){
-    var grid = document.getElementById('ts-grid');
-    var template = document.getElementById('ts-card-template');
-    var cards = window.ttServiceCatalogue.map(function(service, index){
-      var card = template.content.firstElementChild.cloneNode(true);
-      card.dataset.c = service.homeAccent;
-      card.dataset.d = (index % 4) * 85;
-      var image = card.querySelector('img');
-      image.addEventListener('error', function(){ image.hidden = true; }, { once: true });
-      image.src = service.homeImage;
-      card.querySelector('.ts-link').href = 'solutions.html#' + service.id;
-      grid.appendChild(card);
-      return { node: card, service: service };
-    });
-    function translateCards(){
-      var lang = document.documentElement.lang === 'ja' ? 'ja' : 'en';
-      cards.forEach(function(entry){
-        var copy = entry.service[lang];
-        entry.node.querySelector('.ts-card-title').textContent = copy.title;
-        entry.node.querySelector('.ts-card-desc').textContent = copy.shortDescription;
-        var features = copy.capabilities.slice(0, 3).map(function(capability){
-          var item = document.createElement('li');
-          item.textContent = capability;
-          return item;
-        });
-        entry.node.querySelector('.ts-feats').replaceChildren(...features);
-      });
-    }
-    translateCards();
-    new MutationObserver(translateCards).observe(document.documentElement, {
-      attributes: true, attributeFilter: ['lang']
-    });
-  }
-
   function init(){
-    renderCatalogue();
     ['ts-header','ts-cta'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) io.observe(el);
     });
-    document.querySelectorAll('#ts-grid .ts-card').forEach(function(c){ io.observe(c); });
-    initMobileCarousel();
+    window.__ttServicesIo = io;
+    window.__ttInitServicesCarousel = initMobileCarousel;
   }
 
   function initMobileCarousel(){
@@ -2655,15 +2618,34 @@ html[lang="ja"] #text-reveal-container .tt-cv-heading{
   }
 })();
 </script>
-</div></section><section id="brxe-ibzzry" class="brxe-section section-gaps"><div id="brxe-wxlbtg" class="brxe-container container-gaps"><div id="brxe-guppzq" class="brxe-block u-gap-50"><div id="brxe-yehczj" class="brxe-block u-gap-20"><h2 id="brxe-uerufm" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.faqTitle">FAQs About Our Software Development Services </h2><div id="brxe-fttjmy" class="brxe-text u-text-grey u-width-50rem bricks-type-lead"><p data-i18n="home.faqSub"><span style="font-weight: 400;">Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.</span></p>
-</div></div><div id="brxe-ykwtlp" class="brxe-block u-pad-40 u-border--primary"><ul id="brxe-dmjelm" data-script-id="dmjelm" class="brxe-accordion" role="presentation"><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-0" aria-expanded="false" id="accordion-dmjelm-0" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq1Q">What distinguishes Tech Titans as a global software company rooted in Japan &amp; Sri Lanka?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-0" id="panel-accordion-dmjelm-0"><p data-i18n="home.faq1A">Through our innovation, expertise in technology, and industry experience, we create scalable, tested software development solutions for clients in Japan, Sri Lanka, and worldwide — keeping you ahead of the competition.</p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-1" aria-expanded="false" id="accordion-dmjelm-1" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq2Q">Do you offer custom software development solutions for any business size?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-1" id="panel-accordion-dmjelm-1"><p data-i18n="home.faq2A"><span style="font-weight: 400;">Yes. As a modern software engineering team spanning Japan, Sri Lanka, and worldwide, we provide custom software development solutions to startups, SMEs, and enterprises that meet their needs and growth objectives. </span></p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-2" aria-expanded="false" id="accordion-dmjelm-2" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq3Q">How do you guarantee the quality of your software development services?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-2" id="panel-accordion-dmjelm-2"><p data-i18n="home.faq3A">By utilizing agile methodologies, robust testing, and customer feedback throughout the development process, our team guarantees efficient, secure solutions and ranks among the leading software engineering teams for global delivery.</p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-3" aria-expanded="false" id="accordion-dmjelm-3" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq4Q">Can your software development organization integrate new systems into existing systems?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-3" id="panel-accordion-dmjelm-3"><p data-i18n="home.faq4A">Absolutely. We specialize in developing and integrating custom applications with existing tools, platforms and third-party systems to ensure operational efficiency.</p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-4" aria-expanded="false" id="accordion-dmjelm-4" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq5Q">Do you provide software consulting and development services in Japan, Sri Lanka, and worldwide?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-4" id="panel-accordion-dmjelm-4"><p data-i18n="home.faq5A"><span style="font-weight: 400;">Yes. In addition to full-cycle development, we also offer software consulting and development services globally to help businesses choose the right technology stack and implementation strategy. </span></p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-5" aria-expanded="false" id="accordion-dmjelm-5" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq6Q">What kind of industries has your service for a software development company covered?</h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-5" id="panel-accordion-dmjelm-5"><p data-i18n="home.faq6A"><span style="font-weight: 400;">Our custom software development services have covered clients across multiple industries such as </span><span style="font-weight: 400;">finance</span><span style="font-weight: 400;">, </span><span style="font-weight: 400;">healthcare</span><span style="font-weight: 400;">, retail, </span><span style="font-weight: 400;">field service management</span><span style="font-weight: 400;">, </span><span style="font-weight: 400;">construction</span><span style="font-weight: 400;">, etc., worldwide with strong roots in Japan &amp; Sri Lanka.</span></p>
-</div></li><li class="accordion-item"><div class="accordion-title-wrapper" aria-controls="panel-accordion-dmjelm-6" aria-expanded="false" id="accordion-dmjelm-6" role="button" tabindex="0"><div class="accordion-title icon-left"><h3 class="title" data-i18n="home.faq7Q">How much does it cost to hire Tech Titans for software development? </h3><svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg></div></div><div class="accordion-content-wrapper" role="region" aria-labelledby="accordion-dmjelm-6" id="panel-accordion-dmjelm-6"><p data-i18n="home.faq7A"><span style="font-weight: 400;">The cost of software development varies based on the scope of your project and the requirements. Being an end-to-end custom software development company, we offer different engagement options for you to choose from based on your budget and development needs. </span><a href="contact.html"><span style="font-weight: 400;">Contact us</span></a><span style="font-weight: 400;"> now to get a free quote.</span></p>
-</div></li></ul><script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What distinguishes Tech Titans as a global software company rooted in Japan &amp; Sri Lanka?","acceptedAnswer":{"@type":"Answer","text":"Through our innovation, expertise in technology, and industry experience, we create scalable, tested software development solutions for clients in Japan, Sri Lanka, and worldwide — keeping you ahead of the competition.\n"}},{"@type":"Question","name":"Do you offer custom software development solutions for any business size?","acceptedAnswer":{"@type":"Answer","text":"Yes. As a modern software engineering team spanning Japan, Sri Lanka, and worldwide, we provide custom software development solutions to startups, SMEs, and enterprises that meet their needs and growth objectives. \n"}},{"@type":"Question","name":"How do you guarantee the quality of your software development services?","acceptedAnswer":{"@type":"Answer","text":"By utilizing agile methodologies, robust testing, and customer feedback throughout the development process, our team guarantees efficient, secure solutions and ranks among the leading software engineering teams for global delivery.\n"}},{"@type":"Question","name":"Can your software development organization integrate new systems into existing systems?","acceptedAnswer":{"@type":"Answer","text":"Absolutely. We specialize in developing and integrating custom applications with existing tools, platforms and third-party systems to ensure operational efficiency.\n"}},{"@type":"Question","name":"Do you provide software consulting and development services in Japan, Sri Lanka, and worldwide?","acceptedAnswer":{"@type":"Answer","text":"Yes. In addition to full-cycle development, we also offer software consulting and development services globally to help businesses choose the right technology stack and implementation strategy. \n"}},{"@type":"Question","name":"What kind of industries has your service for a software development company covered?","acceptedAnswer":{"@type":"Answer","text":"Our custom software development services have covered clients across multiple industries such as finance, healthcare, retail, field service management, construction, etc., worldwide with strong roots in Japan &amp; Sri Lanka.\n"}},{"@type":"Question","name":"How much does it cost to hire Tech Titans for software development? ","acceptedAnswer":{"@type":"Answer","text":"The cost of software development varies based on the scope of your project and the requirements. Being an end-to-end custom software development company, we offer different engagement options for you to choose from based on your budget and development needs. Contact us now to get a free quote.\n"}}]}</script></div></div></div></section>
+</div></section><style id="tt-testimonials-styles">
+#tt-testimonials-section{padding:8rem 3.2rem;position:relative;background:rgba(10,12,24,.7)}
+#tt-testimonials-section .tt-testi-inner{max-width:1280px;margin:0 auto}
+#tt-testimonials-section .tt-testi-head{text-align:center;max-width:680px;margin:0 auto 4.8rem}
+#tt-testimonials-section .tt-testi-eyebrow{font-size:1.25rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#00e5ff;margin:0 0 1rem}
+#tt-testimonials-section .tt-testi-title{font-size:clamp(2.8rem,4vw,4.4rem);font-weight:700;color:#fff;margin:0 0 1.2rem;line-height:1.15}
+#tt-testimonials-section .tt-testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:2.4rem}
+.tt-testi-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:2.8rem;display:flex;flex-direction:column;gap:1.8rem;backdrop-filter:blur(12px)}
+.tt-testi-stars{color:#fbbf24;font-size:1.6rem;letter-spacing:.15em}
+.tt-testi-quote{color:rgba(245,245,245,.86);font-size:1.55rem;line-height:1.7;margin:0;flex:1}
+.tt-testi-author{display:flex;align-items:center;gap:1.4rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1.6rem}
+.tt-testi-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,229,255,.35);flex-shrink:0}
+.tt-testi-avatar--initials{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(123,47,255,.25));color:#00e5ff;font-weight:700;font-size:1.5rem}
+.tt-testi-name{font-size:1.5rem;font-weight:700;color:#fff;margin:0}
+.tt-testi-role{font-size:1.3rem;color:rgba(245,245,245,.58);margin:.2rem 0 0}
+@media(max-width:640px){#tt-testimonials-section{padding:5.5rem 1.8rem}}
+</style>
+<section id="tt-testimonials-section" class="tt-testimonials-section" aria-labelledby="tt-testimonials-title" hidden>
+  <div class="tt-testi-inner">
+    <div class="tt-testi-head">
+      <p class="tt-testi-eyebrow" data-i18n="home.testimonialsEyebrow">Client Feedback</p>
+      <h2 id="tt-testimonials-title" class="tt-testi-title" data-i18n="home.testimonialsTitle">Trusted by Growing Businesses</h2>
+    </div>
+    <div class="tt-testi-grid" id="tt-testimonials-grid"></div>
+  </div>
+</section>
+<section id="brxe-ibzzry" class="brxe-section section-gaps"><div id="brxe-wxlbtg" class="brxe-container container-gaps"><div id="brxe-guppzq" class="brxe-block u-gap-50"><div id="brxe-yehczj" class="brxe-block u-gap-20"><h2 id="brxe-uerufm" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.faqTitle">FAQs About Our Software Development Services </h2><div id="brxe-fttjmy" class="brxe-text u-text-grey u-width-50rem bricks-type-lead"><p data-i18n="home.faqSub"><span style="font-weight: 400;">Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.</span></p>
+</div></div><div id="brxe-ykwtlp" class="brxe-block u-pad-40 u-border--primary"><ul id="brxe-dmjelm" class="brxe-accordion" data-tt-cms-faq="home" role="presentation"></ul></div></div></div></section>
 </main><button id="brxe-rmpfgw" class="brxe-back-to-top up"><i id="brxe-lcsnly" class="ion-ios-arrow-round-up brxe-icon"></i></button><div id="brxe-wxspty" class="brxe-template"><section id="brxe-frnire" class="brxe-section has-bg-video" data-interactions="[{&quot;id&quot;:&quot;dcntrc&quot;,&quot;trigger&quot;:&quot;enterView&quot;,&quot;action&quot;:&quot;startAnimation&quot;,&quot;animationType&quot;:&quot;fadeIn&quot;,&quot;animationDuration&quot;:&quot;.5s&quot;,&quot;runOnce&quot;:&quot;1&quot;}]" data-interaction-id="35e359" data-interaction-hidden-on-load="1"><div class="bricks-background-video-wrapper tt-footer-partnership-bg" style="position:absolute;inset:0;width:100%;height:100%;background-image:url(wp-content/uploads/2026/05/home/footer-partnership-hero.webp);background-size:cover;background-position:center center;background-repeat:no-repeat;"></div><div id="brxe-jqyqze" class="brxe-container"><div id="brxe-tzryhh" class="brxe-container"><div id="brxe-loqrpk" class="brxe-block"><div id="brxe-xahuhw" class="brxe-block"><span id="brxe-dxnvik" class="brxe-heading eyebrow" data-i18n="home.footerCtaEyebrow">Discuss your project</span><div id="brxe-zeyzky" class="brxe-block"><h2 id="brxe-abvepu" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.footerCtaTitle">Let’s build something amazing together!</h2></div></div><div id="brxe-iuuuog" class="brxe-block"><div id="brxe-qsnmpj" class="brxe-block"><div id="brxe-kfxpmx" class="brxe-text"><p data-i18n="home.footerCtaDesc">Take your business to the next level by partnering with Tech Titans — a modern software company connecting Japan, Sri Lanka, and worldwide. </p>
 </div><a id="brxe-zuysvf" class="brxe-button get-in-touch-btn bricks-button bricks-background-primary" href="contact.html"><span data-i18n="home.footerCtaBtn">Get in Touch</span><i class="ti-arrow-right"></i></a></div></div></div></div></div></section></div><div id="tt-shared-footer"></div><script type="speculationrules">
 {"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/bricks-child/*","/wp-content/themes/bricks/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}

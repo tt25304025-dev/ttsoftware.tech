@@ -127,12 +127,35 @@
         });
       }
 
-      /* WhatsApp links */
-      if (waUrl) {
-        document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) {
-          a.href = waUrl;
-        });
-      }
+      /* WhatsApp links & Contact WA card */
+      document.querySelectorAll('a[href*="wa.me"], [data-tt-wa-hidden]').forEach(function (a) {
+        if (waUrl) {
+          a.setAttribute('href', waUrl);
+          a.removeAttribute('data-tt-wa-hidden');
+          a.removeAttribute('hidden');
+          a.removeAttribute('aria-hidden');
+          a.style.removeProperty('display');
+        } else {
+          a.removeAttribute('href');
+          a.setAttribute('data-tt-wa-hidden', '1');
+          a.setAttribute('hidden', '');
+          a.setAttribute('aria-hidden', 'true');
+          a.style.display = 'none';
+        }
+      });
+      document.querySelectorAll('.ct-wa-card').forEach(function (card) {
+        if (waUrl) {
+          card.removeAttribute('data-tt-wa-hidden');
+          card.removeAttribute('hidden');
+          card.removeAttribute('aria-hidden');
+          card.style.removeProperty('display');
+        } else {
+          card.setAttribute('data-tt-wa-hidden', '1');
+          card.setAttribute('hidden', '');
+          card.setAttribute('aria-hidden', 'true');
+          card.style.display = 'none';
+        }
+      });
 
       /* ── Footer copyright ───────────────────────────────── */
       var copy = (s.footer_copyright || '').trim();
@@ -859,7 +882,7 @@
       if (!data || typeof data !== 'object') return;
       var yearsVal = (data.years_of_service && data.years_of_service.visible && data.years_of_service.value)
         ? String(data.years_of_service.value) + '+'
-        : '2+';
+        : null;
       var map = {
         years_experience: yearsVal,
         years_of_service: yearsVal,
@@ -904,31 +927,50 @@
       return;
     }
 
-    // The shared public catalogue owns this grid until the CMS supplies its seven bilingual slugs.
-    if (grid.dataset.serviceCatalogue === 'shared') return;
-
-    api('/api/services').then(function (services) {
-      if (!services || !services.length) return;
+    editorialData('/api/services').then(function (services) {
+      if (!Array.isArray(services)) return;
+      var section = document.getElementById('tt-services-section') || grid.closest('section');
+      if (services.length === 0) {
+        grid.innerHTML = '';
+        if (section) {
+          section.hidden = true;
+          section.style.display = 'none';
+        }
+        return;
+      }
+      if (section) {
+        section.hidden = false;
+        section.style.removeProperty('display');
+      }
       cmsDbg('API /api/services count:', services.length);
-      var colors = ['blue', 'cyan', 'purple', 'yellow', 'pink', 'teal'];
+      var ja = isJa();
+      var colors = ['blue', 'teal', 'cyan', 'purple', 'pink', 'blue', 'yellow'];
       var html = services.map(function (s, i) {
-        var feats = (s.features || '').split('\n')
+        var title = (ja && s.titleJa) ? s.titleJa : (s.title || '');
+        var summary = (ja && (s.cardSummaryJa || s.descriptionJa))
+          ? (s.cardSummaryJa || s.descriptionJa)
+          : (s.cardSummary || s.description || '');
+        var feats = (s.features || '').split(/\r?\n/)
           .map(function (f) { return f.replace(/^[-*•]\s*/, '').trim(); })
           .filter(Boolean);
-        var featHtml = feats.slice(0, 4).map(function (f) {
+        var featHtml = feats.slice(0, 3).map(function (f) {
           return '<li>' + esc(f) + '</li>';
         }).join('');
-        var imgHtml = s.imageUrl
-          ? '<div class="ts-card-media"><img src="' + esc(s.imageUrl) + '" alt="' + esc(s.title) + '" loading="lazy"/></div>'
+        var accent = (s.accentColor && /^[a-z]+$/i.test(s.accentColor)) ? s.accentColor.toLowerCase() : colors[i % colors.length];
+        var targetSlug = s.solutionKey || s.slug || ('service-' + s.id);
+        var imgUrl = (s.imageUrl || '').trim();
+        var imgHtml = imgUrl
+          ? '<div class="ts-card-media"><img width="1600" height="900" src="' + escAttr(showcaseAssetUrl(imgUrl)) + '" alt="' + escAttr(title) + '" loading="lazy" decoding="async" onerror="this.hidden=true"/></div>'
           : '';
+        var linkText = (window.TT_I18N && window.TT_I18N.t('home.svcLink')) || 'Explore Service';
         return (
-          '<article class="ts-card" data-c="' + colors[i % colors.length] + '" data-d="' + (i * 100) + '">' +
+          '<article class="ts-card ts-in" data-c="' + escAttr(accent) + '" data-d="' + ((i % 4) * 85) + '">' +
             imgHtml +
-            '<h3 class="ts-card-title">' + esc(s.title) + '</h3>' +
-            '<p class="ts-card-desc">' + esc(s.description || '') + '</p>' +
-            '<hr class="ts-sep"/>' +
+            '<h3 class="ts-card-title">' + esc(title) + '</h3>' +
+            '<p class="ts-card-desc">' + esc(summary) + '</p>' +
+            '<div class="ts-sep"></div>' +
             (featHtml ? '<ul class="ts-feats">' + featHtml + '</ul>' : '') +
-            '<a href="solutions.html#our-services" class="ts-link">Explore Service ' +
+            '<a href="solutions.html#' + escAttr(targetSlug) + '" class="ts-link"><span data-i18n="home.svcLink">' + esc(linkText) + '</span> ' +
               '<svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">' +
                 '<use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use>' +
               '</svg>' +
@@ -937,10 +979,12 @@
         );
       }).join('');
       grid.innerHTML = html;
-      /* Trigger card entrance animation */
-      setTimeout(function () {
-        grid.querySelectorAll('.ts-card').forEach(function (c) { c.classList.add('ts-in'); });
-      }, 60);
+      if (window.__ttServicesIo) {
+        grid.querySelectorAll('.ts-card').forEach(function (c) { window.__ttServicesIo.observe(c); });
+      }
+      if (typeof window.__ttInitServicesCarousel === 'function') {
+        window.__ttInitServicesCarousel();
+      }
       cmsDbg('CMS data loaded: services-home');
     }).catch(function (e) { console.warn('CMS services-home failed:', e.message); });
   }
@@ -991,8 +1035,22 @@
     var tr2 = document.getElementById('tt-tr2');
     if (!tr1 && !tr2) return;
 
-    api('/api/technologies').then(function (techs) {
+    editorialData('/api/technologies').then(function (techs) {
       if (!Array.isArray(techs)) return;
+      var sec = (tr1 || tr2).closest('section');
+      if (techs.length === 0) {
+        if (tr1) tr1.innerHTML = '';
+        if (tr2) tr2.innerHTML = '';
+        if (sec) {
+          sec.hidden = true;
+          sec.style.display = 'none';
+        }
+        return;
+      }
+      if (sec) {
+        sec.hidden = false;
+        sec.style.removeProperty('display');
+      }
       var half = Math.ceil(techs.length / 2);
       var row1 = techs.slice(0, half);
       var row2 = techs.slice(half);
@@ -1018,19 +1076,47 @@
 
   /* ─── 6. PROCESS STEPS — process.html ─────────────────────── */
   function loadProcessSteps() {
-    var stepEls = document.querySelectorAll('.pr-timeline-wrap .pr-tl-step');
-    if (!stepEls.length) return;
+    var wrap = document.querySelector('.pr-timeline-wrap');
+    if (!wrap) return;
+    if (!wrap._ttStepTemplate) {
+      var firstStep = wrap.querySelector('.pr-tl-step');
+      if (!firstStep) return;
+      wrap._ttStepTemplate = firstStep.cloneNode(true);
+    }
 
     editorialData('/api/process-steps').then(function (steps) {
-      if (!steps || !steps.length) return;
+      if (!Array.isArray(steps)) return;
+      var section = wrap.closest('section');
+      if (steps.length === 0) {
+        wrap.querySelectorAll('.pr-tl-step').forEach(function (n) { n.remove(); });
+        if (section) {
+          section.hidden = true;
+          section.style.display = 'none';
+        }
+        return;
+      }
+      if (section) {
+        section.hidden = false;
+        section.style.removeProperty('display');
+      }
       var ja = isJa();
+      var existing = Array.prototype.slice.call(wrap.querySelectorAll('.pr-tl-step'));
 
-      /* Update existing step elements in-place (preserves SVG icons + layout) */
+      while (existing.length > steps.length) {
+        var extra = existing.pop();
+        if (extra) extra.remove();
+      }
+      while (existing.length < steps.length) {
+        var cloned = wrap._ttStepTemplate.cloneNode(true);
+        wrap.appendChild(cloned);
+        existing.push(cloned);
+      }
+
       steps.forEach(function (s, i) {
-        var el = stepEls[i];
+        var el = existing[i];
         if (!el) return;
-
-        var numStr = s.stepNumber < 10 ? '0' + s.stepNumber : '' + s.stepNumber;
+        var num = s.stepNumber != null ? s.stepNumber : (i + 1);
+        var numStr = num < 10 ? '0' + num : '' + num;
         var card = el.querySelector('.pr-tl-card');
         if (!card) return;
 
@@ -1038,38 +1124,37 @@
         var h3    = card.querySelector('h3');
         var numEl = el.querySelector('.pr-tl-num');
 
-        /* Find the main description p — the first p NOT inside .pr-tl-details */
         var mainP = null;
         var allPs = card.querySelectorAll('p');
         for (var k = 0; k < allPs.length; k++) {
           if (!allPs[k].closest('.pr-tl-details')) { mainP = allPs[k]; break; }
         }
 
-        if (label && !ja) setEditorialText(label, 'Step ' + numStr);
-        if (h3 && (ja ? s.titleJa : s.title)) setEditorialText(h3, ja ? s.titleJa : s.title);
-        if (mainP && (ja ? s.descriptionJa : s.description)) setEditorialText(mainP, ja ? s.descriptionJa : s.description);
-        if (numEl) numEl.textContent = s.stepNumber;
+        if (label) setEditorialText(label, (ja ? 'ステップ ' : 'Step ') + numStr);
+        var titleVal = (ja && s.titleJa) ? s.titleJa : (s.title || '');
+        var descVal = (ja && s.descriptionJa) ? s.descriptionJa : (s.description || '');
+        if (h3 && titleVal) setEditorialText(h3, titleVal);
+        if (mainP && descVal) setEditorialText(mainP, descVal);
+        if (numEl) numEl.textContent = String(num);
 
-        /* Update duration in the details block (first detail value) */
-        var priorDuration = el.querySelector('.pr-tl-duration');
-        if (priorDuration) priorDuration.hidden = ja || !s.duration;
-        if (s.duration && !ja) {
-          var detailPs = card.querySelectorAll('.pr-tl-detail p');
-          /* Typically: What Happens / Your Involvement / Deliverables
-             We append a duration note to the first detail */
-          if (detailPs.length) {
-            var durationNote = el.querySelector('.pr-tl-duration');
-            if (!durationNote) {
-              durationNote = document.createElement('div');
-              durationNote.className = 'pr-tl-duration';
-              durationNote.style.cssText = 'margin-top:.8rem;font-size:1.2rem;color:var(--tt-cyan,#00e5ff);font-weight:600;display:inline-flex;align-items:center;gap:.4rem';
-              card.appendChild(durationNote);
-            }
-            durationNote.innerHTML = '<svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-time"></use></svg> <span>' + esc(s.duration) + '</span>';
+        var durationNote = el.querySelector('.pr-tl-duration');
+        if (s.duration) {
+          if (!durationNote) {
+            durationNote = document.createElement('div');
+            durationNote.className = 'pr-tl-duration';
+            durationNote.style.cssText = 'margin-top:.8rem;font-size:1.2rem;color:var(--tt-cyan,#00e5ff);font-weight:600;display:inline-flex;align-items:center;gap:.4rem';
+            card.appendChild(durationNote);
           }
+          durationNote.hidden = false;
+          durationNote.innerHTML = '<svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-time"></use></svg> <span>' + esc(s.duration) + '</span>';
+        } else if (durationNote) {
+          durationNote.hidden = true;
         }
       });
 
+      if (typeof window.__ttRefreshProcessTimeline === 'function') {
+        window.__ttRefreshProcessTimeline();
+      }
       cmsDbg('CMS data loaded: process-steps');
     }).catch(function (e) { console.warn('CMS process-steps failed:', e.message); });
   }
@@ -1104,39 +1189,42 @@
 
     editorialData('/api/team').then(function (members) {
       if (!Array.isArray(members)) return;
+      var section = grid.closest('section');
+      if (members.length === 0) {
+        grid.innerHTML = '';
+        if (section) {
+          section.hidden = true;
+          section.style.display = 'none';
+        }
+        return;
+      }
+      if (section) {
+        section.hidden = false;
+        section.style.removeProperty('display');
+      }
       var roleColors = ['ab-founder-role--cyan', 'ab-founder-role--purple', 'ab-founder-role--cyan', 'ab-founder-role--purple'];
       var glowColors = ['rgba(0,229,255,.15)', 'rgba(123,47,255,.15)', 'rgba(0,229,255,.15)', 'rgba(123,47,255,.15)'];
 
       var html = members.map(function (m, i) {
         var imgHtml = m.imageUrl
-          ? '<img src="' + esc(m.imageUrl) + '" alt="' + esc(m.name) + '" loading="lazy"/>'
+          ? '<img src="' + escAttr(showcaseAssetUrl(m.imageUrl)) + '" alt="' + escAttr(m.name) + '" loading="lazy"/>'
           : '<div style="width:100%;height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);color:rgba(0,229,255,.85)"><svg class="tt-icon tt-icon--32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-user"></use></svg></div>';
         var socialLinks = '';
-        if (m.linkedinUrl) socialLinks += '<a href="' + esc(m.linkedinUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--tt-cyan,#00e5ff);font-size:1.3rem;margin-top:.8rem;display:inline-block">LinkedIn →</a>';
-        if (m.twitterUrl) socialLinks += ' <a href="' + esc(m.twitterUrl) + '" target="_blank" rel="noopener noreferrer" style="color:rgba(250,250,250,.45);font-size:1.3rem;margin-left:.8rem">𝕏</a>';
-        var pfHref = teamPortfolioClickUrl(m.portfolioUrl);
+        if (m.linkedinUrl) socialLinks += '<a href="' + escAttr(m.linkedinUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--tt-cyan,#00e5ff);font-size:1.3rem;margin-top:.8rem;display:inline-block">LinkedIn →</a>';
+        if (m.twitterUrl) socialLinks += ' <a href="' + escAttr(m.twitterUrl) + '" target="_blank" rel="noopener noreferrer" style="color:rgba(250,250,250,.45);font-size:1.3rem;margin-left:.8rem">𝕏</a>';
+        var pfHref = teamPortfolioClickUrl(m.portfolioUrl || m.professionalUrl);
         var ja = isJa();
-        var roleLabel = m.role || '';
-        if (ja && m.roleJa) roleLabel = m.roleJa;
-        else if (ja) {
-          if (/Founder\s*&\s*CEO/i.test(roleLabel)) roleLabel = '創業者・代表取締役 (CEO)';
-          else if (/Co-Founder\s*&\s*CTO/i.test(roleLabel)) roleLabel = '共同創業者・最高技術責任者 (CTO)';
-        }
-        var bioText = ja ? (m.bioJa || '') : (m.bio || '');
-        if (ja && !bioText && m.bio) {
-          if (/12\+\s*years/i.test(m.bio)) {
-            bioText = '戦略ビジョンの策定とクライアントとのパートナーシップを統括。ソフトウェアエンジニアリング分野で豊富な実務経験を有しています。';
-          } else if (/architect/i.test(m.bio) || /technical/i.test(m.bio)) {
-            bioText = 'システムアーキテクチャ設計と開発体制の統括を担当し、品質と拡張性を重視した技術基盤を推進しています。';
-          }
-        }
+        var roleLabel = (ja && m.roleJa) ? m.roleJa : (m.role || '');
+        var bioText = (ja && m.bioJa) ? m.bioJa : (m.bio || '');
+        var metaLine = [m.department, m.expertise].filter(Boolean).join(' · ');
         var portfolioLabel = ja ? 'ポートフォリオを見る' : 'View Portfolio';
         var portfolioHint = pfHref
           ? '<p class="ab-founder-portfolio-hint" style="margin-top:1rem;margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:.45rem;font-size:1.2rem;color:rgba(0,229,255,.72)"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-launch"></use></svg> ' + portfolioLabel + '</p>'
           : '';
+        var delayClass = i < 4 ? ' delay-' + (i + 1) : '';
         var cardOpen = pfHref
-          ? '<div class="ab-founder-card ab-founder-card--portfolio tt-reveal delay-' + (i + 1) + '" data-portfolio-url="' + escAttr(pfHref) + '" role="link" tabindex="0" aria-label="Open portfolio website for ' + escAttr(m.name) + '">'
-          : '<div class="ab-founder-card tt-reveal delay-' + (i + 1) + '">';
+          ? '<div class="ab-founder-card ab-founder-card--portfolio tt-reveal' + delayClass + '" data-portfolio-url="' + escAttr(pfHref) + '" role="link" tabindex="0" aria-label="Open portfolio website for ' + escAttr(m.name) + '">'
+          : '<div class="ab-founder-card tt-reveal' + delayClass + '">';
 
         return (
           cardOpen +
@@ -1144,6 +1232,7 @@
             '<div class="ab-founder-info">' +
               '<h3 class="ab-founder-name">' + esc(m.name) + '</h3>' +
               '<span class="ab-founder-role ' + roleColors[i % roleColors.length] + '">' + esc(roleLabel) + '</span>' +
+              (metaLine ? '<p style="margin-top:.5rem;font-size:1.2rem;color:rgba(0,229,255,.75)">' + esc(metaLine) + '</p>' : '') +
               (bioText ? '<p style="margin-top:.8rem;font-size:1.35rem;color:rgba(250,250,250,.5);line-height:1.65">' + esc(bioText) + '</p>' : '') +
               socialLinks +
               portfolioHint +
@@ -1205,35 +1294,198 @@
     }).catch(function (e) { console.warn('CMS navbar failed:', e.message); });
   }
 
-  /* ─── 9. FAQ ── (only when a visible FAQ accordion container exists) ─ */
+  /* ─── 9. FAQ & TESTIMONIALS ────────────────────────────────── */
+  function syncHomeFaqJsonLd(items) {
+    var existing = document.getElementById('tt-faq-jsonld');
+    if (!items || !items.length) {
+      if (existing) existing.remove();
+      return;
+    }
+    var ja = isJa();
+    var schema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: items.map(function (item) {
+        var q = (ja && item.questionJa) ? item.questionJa : (item.question || '');
+        var a = (ja && item.answerJa) ? item.answerJa : (item.answer || '');
+        return {
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a }
+        };
+      })
+    };
+    if (!existing) {
+      existing = document.createElement('script');
+      existing.type = 'application/ld+json';
+      existing.id = 'tt-faq-jsonld';
+      document.head.appendChild(existing);
+    }
+    existing.textContent = JSON.stringify(schema);
+  }
+
+  function toggleBricksFaqItem(trigger) {
+    var item = trigger.closest('.accordion-item');
+    if (!item) return;
+    var isOpen = item.classList.toggle('brx-open');
+    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
   function loadFaq(page) {
-    var container = document.querySelector('#tt-faq-accordion, .tt-faq-list, .cms-faq-container');
+    var container = page === 'home'
+      ? document.getElementById('brxe-dmjelm')
+      : page === 'process'
+        ? document.getElementById('tt-process-faq-list')
+        : document.querySelector('#tt-faq-accordion, .tt-faq-list, .cms-faq-container');
     if (!container) return;
 
     editorialData('/api/faq?page=' + encodeURIComponent(page)).then(function (items) {
       if (!Array.isArray(items)) return;
-      var ja = isJa();
-      if (ja && !items.some(function (it) { return it.questionJa && it.answerJa; })) {
-        /* Keep localized static FAQ accordion when backend records lack questionJa/answerJa */
-        if (window.TT_I18N) window.TT_I18N.apply();
+      var section = page === 'home'
+        ? document.getElementById('brxe-ibzzry')
+        : page === 'process'
+          ? document.getElementById('tt-process-faq-section')
+          : container.closest('section');
+
+      if (items.length === 0) {
+        container.innerHTML = '';
+        if (section) {
+          section.hidden = true;
+          section.style.display = 'none';
+        }
+        if (page === 'home') syncHomeFaqJsonLd([]);
         return;
       }
-      var html = items.map(function (item) {
-        var q = (ja && item.questionJa) ? item.questionJa : item.question;
-        var a = (ja && item.answerJa) ? item.answerJa : item.answer;
-        return (
-          '<div class="tt-faq-item">' +
-            '<button class="tt-faq-q" onclick="this.parentElement.classList.toggle(\'open\')" type="button">' +
-              esc(q) +
-              '<span class="tt-faq-icon">+</span>' +
-            '</button>' +
-            '<div class="tt-faq-a"><p>' + esc(a) + '</p></div>' +
-          '</div>'
-        );
-      }).join('');
-      container.innerHTML = html;
+
+      if (section) {
+        section.hidden = false;
+        section.style.removeProperty('display');
+      }
+
+      var ja = isJa();
+      var isBricks = container.id === 'brxe-dmjelm';
+      var openIds = new Set();
+      container.querySelectorAll('.accordion-item.brx-open, .tt-faq-item.open').forEach(function (el) {
+        var fid = el.getAttribute('data-faq-id');
+        if (fid) openIds.add(fid);
+      });
+
+      if (isBricks) {
+        container.removeAttribute('data-script-id');
+        container.setAttribute('data-tt-cms-faq', page);
+        if (!container.dataset.ttFaqBound) {
+          container.dataset.ttFaqBound = '1';
+          container.addEventListener('click', function (e) {
+            var trigger = e.target.closest('.accordion-title-wrapper');
+            if (!trigger || !container.contains(trigger)) return;
+            toggleBricksFaqItem(trigger);
+          });
+          container.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            var trigger = e.target.closest('.accordion-title-wrapper');
+            if (!trigger || !container.contains(trigger)) return;
+            e.preventDefault();
+            toggleBricksFaqItem(trigger);
+          });
+        }
+
+        container.innerHTML = items.map(function (item, idx) {
+          var q = (ja && item.questionJa) ? item.questionJa : (item.question || '');
+          var a = (ja && item.answerJa) ? item.answerJa : (item.answer || '');
+          var fid = String(item.id != null ? item.id : idx);
+          var isOpen = openIds.has(fid);
+          var panelId = 'panel-accordion-dmjelm-' + idx;
+          var btnId = 'accordion-dmjelm-' + idx;
+          return (
+            '<li class="accordion-item' + (isOpen ? ' brx-open' : '') + '" data-faq-id="' + escAttr(fid) + '">' +
+              '<div class="accordion-title-wrapper" aria-controls="' + escAttr(panelId) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" id="' + escAttr(btnId) + '" role="button" tabindex="0">' +
+                '<div class="accordion-title icon-left">' +
+                  '<h3 class="title">' + esc(q) + '</h3>' +
+                  '<svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg>' +
+                '</div>' +
+              '</div>' +
+              '<div class="accordion-content-wrapper" role="region" aria-labelledby="' + escAttr(btnId) + '" id="' + escAttr(panelId) + '">' +
+                '<p>' + esc(a).replace(/\r?\n/g, '<br>') + '</p>' +
+              '</div>' +
+            '</li>'
+          );
+        }).join('');
+        if (page === 'home') syncHomeFaqJsonLd(items);
+      } else {
+        container.setAttribute('data-tt-cms-faq', page);
+        if (!container.dataset.ttFaqBound) {
+          container.dataset.ttFaqBound = '1';
+          container.addEventListener('click', function (e) {
+            var btn = e.target.closest('.tt-faq-q');
+            if (!btn || !container.contains(btn)) return;
+            var itemEl = btn.closest('.tt-faq-item');
+            if (!itemEl) return;
+            var open = itemEl.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+        container.innerHTML = items.map(function (item, idx) {
+          var q = (ja && item.questionJa) ? item.questionJa : (item.question || '');
+          var a = (ja && item.answerJa) ? item.answerJa : (item.answer || '');
+          var fid = String(item.id != null ? item.id : idx);
+          var isOpen = openIds.has(fid);
+          return (
+            '<div class="tt-faq-item' + (isOpen ? ' open' : '') + '" data-faq-id="' + escAttr(fid) + '">' +
+              '<button class="tt-faq-q" type="button" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                '<span>' + esc(q) + '</span>' +
+                '<span class="tt-faq-icon" aria-hidden="true">+</span>' +
+              '</button>' +
+              '<div class="tt-faq-a"><p>' + esc(a).replace(/\r?\n/g, '<br>') + '</p></div>' +
+            '</div>'
+          );
+        }).join('');
+      }
       cmsDbg('CMS data loaded: faq-' + page);
     }).catch(function (e) { console.warn('CMS faq failed:', e.message); });
+  }
+
+  function loadTestimonials() {
+    var section = document.getElementById('tt-testimonials-section');
+    var grid = document.getElementById('tt-testimonials-grid');
+    if (!section || !grid) return;
+
+    editorialData('/api/testimonials').then(function (items) {
+      if (!Array.isArray(items) || items.length === 0) {
+        grid.innerHTML = '';
+        section.hidden = true;
+        section.style.display = 'none';
+        return;
+      }
+      section.hidden = false;
+      section.style.removeProperty('display');
+      grid.innerHTML = items.map(function (t) {
+        var name = t.clientName || '';
+        var roleParts = [t.clientTitle, t.clientCompany].filter(Boolean).join(' · ');
+        var rating = Number(t.rating);
+        var starsHtml = (Number.isInteger(rating) && rating >= 1 && rating <= 5)
+          ? '<div class="tt-testi-stars" aria-label="' + rating + ' out of 5 stars">' + '★'.repeat(rating) + '☆'.repeat(5 - rating) + '</div>'
+          : '';
+        var avatarSrc = (t.avatarUrl || '').trim();
+        var initials = name.trim().slice(0, 2).toUpperCase() || 'TT';
+        var avatarHtml = avatarSrc
+          ? '<img class="tt-testi-avatar" src="' + escAttr(showcaseAssetUrl(avatarSrc)) + '" alt="' + escAttr(name) + '" loading="lazy" onerror="this.style.display=\'none\'"/>'
+          : '<div class="tt-testi-avatar tt-testi-avatar--initials" aria-hidden="true">' + esc(initials) + '</div>';
+        return (
+          '<article class="tt-testi-card">' +
+            starsHtml +
+            '<blockquote class="tt-testi-quote">\u201c' + esc(t.content || '') + '\u201d</blockquote>' +
+            '<div class="tt-testi-author">' +
+              avatarHtml +
+              '<div>' +
+                '<p class="tt-testi-name">' + esc(name) + '</p>' +
+                (roleParts ? '<p class="tt-testi-role">' + esc(roleParts) + '</p>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+      cmsDbg('CMS data loaded: testimonials');
+    }).catch(function (e) { console.warn('CMS testimonials failed:', e.message); });
   }
 
   /* ─── Home: Client Work & Success Stories (dynamic slides) ─── */
@@ -1567,9 +1819,8 @@
 
   function editorialData(path) {
     if (!editorialRequests[path]) {
-      editorialRequests[path] = api(path).catch(function (error) {
+      editorialRequests[path] = api(path).finally(function () {
         delete editorialRequests[path];
-        throw error;
       });
     }
     return editorialRequests[path];
@@ -1678,6 +1929,7 @@
         loadHomeHero();
         loadServicesHome();
         loadTechnologies();
+        loadTestimonials();
         loadFaq('home');
         break;
       case 'services':
@@ -1729,11 +1981,22 @@
     if (window.TT_SHELL) loadEditorialNavigation();
     if (page === 'home') {
       loadHomeHero();
+      loadServicesHome();
+      loadTestimonials();
       loadFaq('home');
     } else if (page === 'process') {
       loadProcessSteps();
       loadFaq('process');
     }
+  });
+
+  /* ─── Refresh open tabs on return without polling ─── */
+  var __ttLastVisibilityRefresh = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - __ttLastVisibilityRefresh < 30000) return;
+    __ttLastVisibilityRefresh = Date.now();
+    loadPageContent();
   });
 
   /* ─── Public API ────────────────────────────────────────────── */
@@ -1744,6 +2007,7 @@
     loadStats:        loadGlobalStats,
     loadNavbar:       loadNavbar,
     loadTeam:         loadTeam,
+    loadTestimonials: loadTestimonials,
     loadProcessSteps: loadProcessSteps,
     loadFaq:          loadFaq,
     loadServicesHome: loadServicesHome,
