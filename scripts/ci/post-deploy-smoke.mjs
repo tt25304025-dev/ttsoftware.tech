@@ -11,11 +11,24 @@ if (!baseUrl) {
 }
 
 const origin = new URL(baseUrl).origin;
+const cfAccessId = (process.env.CF_ACCESS_CLIENT_ID || '').trim();
+const cfAccessSecret = (process.env.CF_ACCESS_CLIENT_SECRET || '').trim();
+const accessHeaders = cfAccessId && cfAccessSecret
+  ? { 'CF-Access-Client-Id': cfAccessId, 'CF-Access-Client-Secret': cfAccessSecret }
+  : {};
 const failures = [];
 
-async function check(name, path, fn) {
+async function check(name, path, fn, { useAccess = true } = {}) {
   try {
-    const res = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(origin + path, {
+      redirect: 'manual',
+      headers: useAccess ? accessHeaders : {},
+      signal: AbortSignal.timeout(15_000),
+    });
+    const loc = res.headers.get('location') || '';
+    if (res.status === 302 && loc.includes('cloudflareaccess.com') && path !== '/admin/dashboard') {
+      throw new Error(`Blocked by Cloudflare Access redirect (${loc}); configure CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET for protected candidates`);
+    }
     await fn(res);
     console.log(`PASS: ${name} (${path} -> ${res.status})`);
   } catch (err) {
@@ -62,7 +75,7 @@ await check('Admin dashboard auth gate', '/admin/dashboard', async res => {
   if (res.status !== 302 && res.status !== 401) {
     throw new Error(`Admin dashboard must not be publicly accessible (got ${res.status})`);
   }
-});
+}, { useAccess: false });
 
 if (failures.length > 0) {
   console.error(`\nPost-deploy smoke check FAILED (${failures.length} failures).`);

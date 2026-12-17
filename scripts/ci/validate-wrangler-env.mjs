@@ -88,11 +88,24 @@ if (branch) {
 }
 
 if (requireCredentials) {
-  if (!process.env.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN.trim().length < 16) {
-    errors.push('Missing or invalid CLOUDFLARE_API_TOKEN environment variable.');
-  }
-  if (!process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID.trim().length < 16) {
-    errors.push('Missing or invalid CLOUDFLARE_ACCOUNT_ID environment variable.');
+  const credChecks = [
+    ['CLOUDFLARE_API_TOKEN', process.env.CLOUDFLARE_API_TOKEN],
+    ['CLOUDFLARE_ACCOUNT_ID', process.env.CLOUDFLARE_ACCOUNT_ID],
+  ];
+  for (const [name, raw] of credChecks) {
+    if (!raw || raw.trim().length < 16) {
+      errors.push(`Missing or invalid ${name} environment variable.`);
+      continue;
+    }
+    if (raw.includes('\uFEFF')) {
+      errors.push(`${name} contains a UTF-8 BOM (U+FEFF) character. Recreate or re-save the secret as plain UTF-8 without BOM.`);
+    }
+    if (raw !== raw.trim()) {
+      errors.push(`${name} contains leading or trailing whitespace/newlines.`);
+    }
+    if (!/^[\x21-\x7E]+$/.test(raw.trim())) {
+      errors.push(`${name} contains invalid HTTP header or non-ASCII characters.`);
+    }
   }
 }
 
