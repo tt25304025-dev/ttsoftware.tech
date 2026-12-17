@@ -45,6 +45,7 @@ describe('CF-14B production seed & favicon fallback', () => {
         'never-lost-japan',
         'sakura-todo',
       ]);
+      expect(report.whatsappNumber).toBe('');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

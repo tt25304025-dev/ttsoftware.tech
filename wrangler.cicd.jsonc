@@ -62,13 +62,13 @@
     },
     "production": {
       "name": "ttsoftware-cf01-prod",
-      "workers_dev": false,
+      "workers_dev": true,
       "preview_urls": false,
       "vars": {
         "APP_ENV": "production",
-        "APP_ORIGIN": "https://ttsoftware.tech",
+        "APP_ORIGIN": "https://ttsoftware-cf01-prod.rttthushan2.workers.dev",
         "ACCESS_TEAM": "royal-night-4983",
-        "ACCESS_AUDIENCE": "REPLACE_WITH_PROD_ACCESS_AUDIENCE",
+        "ACCESS_AUDIENCE": "c21531cc653aa02616f4410162a4a456b63d4cd6259c6042957bec5be5370004",
         "EMAIL_MODE": "resend",
         "EMAIL_FROM": "noreply@ttsoftware.tech",
         "EMAIL_NOTIFY_TO": "rttthushan2@gmail.com"
@@ -77,7 +77,7 @@
         {
           "binding": "DB",
           "database_name": "ttsoftware-cf01-prod-db",
-          "database_id": "REPLACE_WITH_PROD_D1_ID"
+          "database_id": "cfa90349-9266-47e8-b60b-24f8134ce7ec"
         }
       ],
       "r2_buckets": [

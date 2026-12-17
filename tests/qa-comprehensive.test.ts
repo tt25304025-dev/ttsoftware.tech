@@ -228,4 +228,42 @@ describe('Comprehensive QA: Admin modules, Media, Inquiries, Security & Rate Lim
       await form('/admin/messages/delete/' + m[1], {}, cookie);
     }
   });
+
+  test('Dynamic WhatsApp management: empty, invalid, valid, and removed states without redeploy', async () => {
+    const initialSettings = await (await get('/api/settings')).json() as Record<string, string>;
+    const originalWa = initialSettings.whatsapp_number ?? '';
+    try {
+      const clearRes = await form('/admin/settings/save', { whatsapp_number: '' }, cookie);
+      expect(clearRes.status).toBe(303);
+      const emptyApi = await (await get('/api/settings')).json() as Record<string, string>;
+      expect(emptyApi.whatsapp_number ?? '').toBe('');
+      const emptyHtml = await (await get('/contact.html')).text();
+      expect(emptyHtml).not.toContain('href="https://wa.me/');
+      expect(emptyHtml).toContain('data-tt-wa-hidden="1"');
+
+      for (const bad of ['+94771234567', '94771234567', 'not-a-number', '123']) {
+        const badRes = await form('/admin/settings/save', { whatsapp_number: bad }, cookie);
+        expect(badRes.status, `expected 400 for ${bad}`).toBe(400);
+      }
+
+      const validRes = await form('/admin/settings/save', {
+        whatsapp_number: '+81 90 0000 0000',
+        whatsapp_message: 'Hello Tech Titans',
+      }, cookie);
+      expect(validRes.status).toBe(303);
+      const validApi = await (await get('/api/settings')).json() as Record<string, string>;
+      expect(validApi.whatsapp_number).toBe('+819000000000');
+      const validHtml = await (await get('/contact.html')).text();
+      expect(validHtml).toContain('href="https://wa.me/819000000000?text=Hello%20Tech%20Titans"');
+      expect(validHtml).not.toContain('data-tt-wa-hidden="1"');
+
+      const removeRes = await form('/admin/settings/save', { whatsapp_number: '' }, cookie);
+      expect(removeRes.status).toBe(303);
+      const removedHtml = await (await get('/contact.html')).text();
+      expect(removedHtml).not.toContain('href="https://wa.me/');
+      expect(removedHtml).toContain('data-tt-wa-hidden="1"');
+    } finally {
+      await form('/admin/settings/save', { whatsapp_number: originalWa }, cookie);
+    }
+  });
 });

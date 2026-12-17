@@ -175,11 +175,12 @@ for (const [idx, ss] of (seedData.successStories || []).entries()) {
   );
 }
 
-// 10. Site Settings (non-sensitive approved settings; excludes _migration_* flags)
+// 10. Site Settings (non-sensitive approved settings; excludes _migration_* flags and fake whatsapp_number)
 for (const [k, v] of Object.entries(seedData.settings || {})) {
   if (k.startsWith('_migration_')) continue;
+  const safeValue = k === 'whatsapp_number' && String(v).replace(/[^0-9]/g, '') === '94771234567' ? '' : v;
   stmts.push(
-    `INSERT INTO site_settings (setting_key, setting_value) VALUES (${sqlVal(k)}, ${sqlVal(v)}) ON CONFLICT(setting_key) DO NOTHING;`,
+    `INSERT INTO site_settings (setting_key, setting_value) VALUES (${sqlVal(k)}, ${sqlVal(safeValue)}) ON CONFLICT(setting_key) DO NOTHING;`,
   );
 }
 
@@ -228,6 +229,7 @@ if (sqlitePath) {
     const counts = Object.fromEntries(tables.map((t) => [t, db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get().c]));
     const draftProjects = db.prepare("SELECT solution_key, title, publication_status FROM projects WHERE project_type = 'INTERNAL_PRODUCT' ORDER BY id").all();
     const publishedProjects = db.prepare("SELECT solution_key, title, publication_status FROM projects WHERE project_type = 'CLIENT' ORDER BY id").all();
+    const waRow = db.prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'whatsapp_number'").get();
 
     console.log(JSON.stringify({
       mode: 'sqlite-isolated',
@@ -238,6 +240,7 @@ if (sqlitePath) {
       counts,
       publishedProjects,
       draftProjects,
+      whatsappNumber: waRow?.setting_value ?? '',
     }, null, 2));
   } finally {
     db.close();
