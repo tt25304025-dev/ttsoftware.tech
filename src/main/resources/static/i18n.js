@@ -575,6 +575,8 @@
         techEyebrow: 'Our Tech Stack',
         techTitle: 'Technologies We Use',
         techSub: 'We build reliable, scalable, and high-performance digital solutions using modern enterprise technologies.',
+        testimonialsEyebrow: 'Client Feedback',
+        testimonialsTitle: 'Trusted by Growing Businesses',
         faqTitle: 'FAQs About Our Software Development Services',
         faqSub: 'Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.',
         faq1Q: 'What distinguishes Tech Titans as a global software company rooted in Japan & Sri Lanka?',
@@ -1248,6 +1250,8 @@
         techEyebrow: '使用技術',
         techTitle: '主な使用技術',
         techSub: '実績あるモダンな技術スタックを組み合わせ、安全性・保守性・拡張性に優れたシステムを構築します。',
+        testimonialsEyebrow: 'お客様の声',
+        testimonialsTitle: '導入企業からの評価',
         faqTitle: 'よくあるご質問',
         faqSub: 'システム開発のご相談・ご依頼にあたってよくいただくご質問をまとめました。',
         faq1Q: '日本とスリランカのチーム体制にはどのような特徴がありますか？',
@@ -1386,11 +1390,13 @@
   function apply() {
     /* textContent translations */
     document.querySelectorAll('[data-i18n]:not([data-tt-editorial])').forEach(function (el) {
+      if (el.closest('[data-tt-cms-faq]')) return;
       var v = get(el.getAttribute('data-i18n'));
       if (v) el.textContent = v;
     });
     /* innerHTML translations (for nodes containing <span> etc.) */
     document.querySelectorAll('[data-i18n-html]:not([data-tt-editorial])').forEach(function (el) {
+      if (el.closest('[data-tt-cms-faq]')) return;
       var v = get(el.getAttribute('data-i18n-html'));
       if (v) el.innerHTML = v;
     });

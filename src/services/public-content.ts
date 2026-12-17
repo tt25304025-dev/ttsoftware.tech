@@ -24,9 +24,9 @@ function dto(row: Row, columns: string) {
 
 const publicLists = {
   services: ['services', "publication_status = 'PUBLISHED'",
-    'id title title_ja slug description description_ja category_code category_label features customer_problems target_customers business_benefits typical_deliverables image_url icon_svg accent_color featured publication_status seo_title seo_description active display_order'],
+    'id solution_key title title_ja slug card_summary card_summary_ja description description_ja category_code category_label features customer_problems target_customers business_benefits typical_deliverables image_url icon_svg accent_color featured solutions_visible publication_status seo_title seo_description active display_order'],
   projects: ['projects', "publication_status = 'PUBLISHED'",
-    'id title title_ja slug description description_ja category project_type industry country development_status publication_status featured image_url live_url demo_url is_live technologies business_problem our_solution main_features verified_outcomes seo_title seo_description active display_order'],
+    'id solution_key title title_ja slug card_summary card_summary_ja description description_ja category project_type industry country development_status solutions_visible publication_status featured image_url live_url demo_url is_live technologies business_problem our_solution main_features verified_outcomes seo_title seo_description active display_order'],
   testimonials: ['testimonials', '1', 'id client_name client_title client_company content avatar_url rating active display_order'],
   technologies: ['technologies', '1', 'id name logo_url category active display_order'],
   stats: ['global_stats', '1', 'id stat_key stat_value suffix label description icon accent_color page_group active display_order'],

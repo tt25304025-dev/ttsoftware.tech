@@ -1,7 +1,6 @@
 import { rows } from '../db/repository';
 import { safeUrl } from '../security';
-import { cachedQuery } from './cache';
-import { normalizeWhatsAppNumber } from './public-content';
+import { normalizeWhatsAppNumber, publicList } from './public-content';
 
 const editable = ['title', 'description', 'keywords', 'og_image'];
 const PRODUCTION_ORIGIN = 'https://ttsoftware.tech';
@@ -124,6 +123,41 @@ function buildPageSchema(page: string, canonicalUrl: string, title: string, desc
   };
 }
 
+function buildHomeFaqItemHtml(item: Record<string, unknown>, index: number) {
+  const q = escapeHtml(String(item.question ?? ''));
+  const a = escapeHtml(String(item.answer ?? '')).replace(/\r?\n/g, '<br>');
+  const panelId = `panel-accordion-dmjelm-${index}`;
+  const btnId = `accordion-dmjelm-${index}`;
+  return (
+    `<li class="accordion-item" data-faq-id="${Number(item.id) || index}">` +
+      `<div class="accordion-title-wrapper" aria-controls="${panelId}" aria-expanded="false" id="${btnId}" role="button" tabindex="0">` +
+        `<div class="accordion-title icon-left">` +
+          `<h3 class="title">${q}</h3>` +
+          `<svg class="tt-icon tt-icon--20 tt-faq-chevron" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-down"></use></svg>` +
+        `</div>` +
+      `</div>` +
+      `<div class="accordion-content-wrapper" role="region" aria-labelledby="${btnId}" id="${panelId}">` +
+        `<p>${a}</p>` +
+      `</div>` +
+    `</li>`
+  );
+}
+
+function buildHomeFaqSchema(faqs: Record<string, unknown>[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(item => ({
+      '@type': 'Question',
+      name: String(item.question ?? ''),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: String(item.answer ?? ''),
+      },
+    })),
+  };
+}
+
 export async function documentMetadata(
   request: Request,
   assets: Fetcher,
@@ -132,17 +166,17 @@ export async function documentMetadata(
   appOrigin?: string,
 ) {
   const isProd = isProductionOrigin(appOrigin);
-  const settings = await cachedQuery(db, 'seo:all', 30_000, async () => {
-    const keys = editable.flatMap(field => ['seo_' + page + '_' + field, 'seo_' + field]);
-    const allSeoKeys = ['Home', 'About', 'Contact', 'Services', 'Projects', 'Solutions', 'Process', 'Privacy-Policy', 'Cookie-Policy', 'Terms-And-Conditions']
-      .flatMap(p => editable.map(f => 'seo_' + p.toLowerCase() + '_' + f))
-      .concat(editable.map(f => 'seo_' + f))
-      .concat(['ga4_measurement_id', 'whatsapp_number', 'whatsapp_message']);
-    const uniqueKeys = [...new Set([...keys, ...allSeoKeys])];
-    const found = await rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
-      uniqueKeys.map(() => '?').join(', ') + ')', uniqueKeys).catch(() => []);
-    return new Map(found.map(row => [row.setting_key, String(row.setting_value ?? '').trim()]));
-  });
+  const allSeoKeys = ['Home', 'About', 'Contact', 'Services', 'Projects', 'Solutions', 'Process', 'Privacy-Policy', 'Cookie-Policy', 'Terms-And-Conditions']
+    .flatMap(p => editable.map(f => 'seo_' + p.toLowerCase() + '_' + f))
+    .concat(editable.map(f => 'seo_' + f))
+    .concat(['ga4_measurement_id', 'whatsapp_number', 'whatsapp_message']);
+  const uniqueKeys = [...new Set(allSeoKeys)];
+  const [foundSettings, homeFaqs] = await Promise.all([
+    rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
+      uniqueKeys.map(() => '?').join(', ') + ')', uniqueKeys).catch(() => []),
+    page === 'home' ? publicList(db, 'faq', 'home').catch(() => []) : Promise.resolve([]),
+  ]);
+  const settings = new Map(foundSettings.map(row => [row.setting_key, String(row.setting_value ?? '').trim()]));
   const setting = (field: string) => settings.get('seo_' + page + '_' + field) || settings.get('seo_' + field);
   const hasSeoOverrides = editable.some(field => setting(field));
   const rawGa4 = settings.get('ga4_measurement_id') ?? '';
@@ -150,7 +184,7 @@ export async function documentMetadata(
   const waNormalized = normalizeWhatsAppNumber(settings.get('whatsapp_number') ?? '') ?? '';
   const waMsg = settings.get('whatsapp_message') || "Hi! I'm interested in your services.";
   const waUrl = waNormalized ? `https://wa.me/${waNormalized.slice(1)}?text=${encodeURIComponent(waMsg)}` : '';
-  const needsEnrichment = page !== 'home' || Boolean(ga4Id) || !waUrl;
+  const needsEnrichment = true;
 
   if (!hasSeoOverrides && isProd && !needsEnrichment) return assets.fetch(request);
 
@@ -198,6 +232,25 @@ export async function documentMetadata(
   rewriter.on('script[type="application/ld+json"]', {
     element() { jsonLdCount++; },
   });
+  if (page === 'home') {
+    if (homeFaqs.length === 0) {
+      rewriter.on('#brxe-ibzzry', {
+        element(el) {
+          el.setAttribute('hidden', '');
+          el.setAttribute('style', 'display:none');
+        },
+      });
+    } else {
+      const faqHtml = homeFaqs.map((item, idx) => buildHomeFaqItemHtml(item, idx)).join('');
+      rewriter.on('#brxe-dmjelm', {
+        element(el) {
+          el.removeAttribute('data-script-id');
+          el.setAttribute('data-tt-cms-faq', 'home');
+          el.setInnerContent(faqHtml, { html: true });
+        },
+      });
+    }
+  }
   if (!waUrl) {
     rewriter.on('a[href*="wa.me"]', {
       element(el) {
@@ -277,6 +330,9 @@ export async function documentMetadata(
           if (schema) {
             extra.push(`<script type="application/ld+json">${safeJsonLd(schema)}</script>`);
           }
+        }
+        if (page === 'home' && homeFaqs.length > 0) {
+          extra.push(`<script type="application/ld+json" id="tt-faq-jsonld">${safeJsonLd(buildHomeFaqSchema(homeFaqs))}</script>`);
         }
         if (!waUrl) {
           extra.push('<style>.ct-info-item:has([data-tt-wa-hidden]),li:has([data-tt-wa-hidden]),[data-tt-wa-hidden]{display:none!important}</style>');

@@ -240,6 +240,13 @@
     initGsapAnimations();
 
     window.addEventListener('tt:langchange', syncMediaLabels);
+    document.addEventListener('tt:langchange', syncMediaLabels);
+    window.__ttRefreshProcessTimeline = function () {
+      syncMediaLabels();
+      if (!prefersReducedMotion() && window.ScrollTrigger) {
+        window.ScrollTrigger.refresh();
+      }
+    };
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-lang-toggle], .tt-lang-btn, [data-set-lang]')) {
         setTimeout(syncMediaLabels, 30);

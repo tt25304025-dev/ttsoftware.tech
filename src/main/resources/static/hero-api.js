@@ -115,22 +115,32 @@
     }
   }
 
+  function setHeroText(el, val, useBreaks) {
+    if (!el || !val) return;
+    el.setAttribute('data-tt-editorial', '');
+    if (useBreaks) el.innerHTML = nl2br(val);
+    else el.textContent = val;
+  }
+
+  function pick(ja, jaVal, enVal) {
+    return (ja && jaVal && String(jaVal).trim()) ? String(jaVal) : (enVal ? String(enVal) : '');
+  }
+
   function applyHome(d) {
     var ja = isJaLang();
-    if (!ja) {
-      var h1 = document.querySelector('#hero-paragraph h1');
-      if (h1 && d.eyebrow) h1.textContent = d.eyebrow;
+    var h1 = document.querySelector('#hero-paragraph h1');
+    setHeroText(h1, pick(ja, d.eyebrowJa, d.eyebrow), false);
 
-      var left = document.getElementById('hero-text-left');
-      var right = document.getElementById('hero-text-right');
-      if (left && d.title) left.innerHTML = nl2br(d.title);
-      if (right && d.titleHighlight) right.innerHTML = nl2br(d.titleHighlight);
-    }
+    var left = document.getElementById('hero-text-left');
+    var right = document.getElementById('hero-text-right');
+    setHeroText(left, pick(ja, d.titleJa, d.title), true);
+    setHeroText(right, pick(ja, d.titleHighlightJa, d.titleHighlight), true);
 
     var sub = document.getElementById('tt-hero-subtitle');
     if (sub) {
-      if (!ja && d.subtitle && String(d.subtitle).trim()) {
-        sub.textContent = d.subtitle;
+      var subVal = pick(ja, d.subtitleJa, d.subtitle).trim();
+      if (subVal) {
+        setHeroText(sub, subVal, false);
         sub.style.display = 'block';
       } else {
         sub.style.display = 'none';
@@ -211,13 +221,15 @@
     var a2 = document.querySelector('.sv-hero-actions .tt-btn--outline');
     var bgImg = document.querySelector('.sv-hero-bg img');
 
+    setHeroText(eyebrow, pick(ja, d.eyebrowJa, d.eyebrow), false);
+    var svT = pick(ja, d.titleJa, d.title);
+    var svH = pick(ja, d.titleHighlightJa, d.titleHighlight);
+    if (title && (svT || svH)) {
+      title.setAttribute('data-tt-editorial', '');
+      title.innerHTML = nl2br(svT) + '<span class="tt-grad">' + nl2br(svH) + '</span>';
+    }
+    setHeroText(sub, pick(ja, d.subtitleJa, d.subtitle), false);
     if (!ja) {
-      if (eyebrow && d.eyebrow) eyebrow.textContent = d.eyebrow;
-      if (title && d.title) {
-        title.innerHTML =
-          nl2br(d.title) + '<span class="tt-grad">' + nl2br(d.titleHighlight) + '</span>';
-      }
-      if (sub && d.subtitle) sub.textContent = d.subtitle;
       if (a1 && d.ctaPrimaryText) setAnchorLabelKeepSvg(a1, d.ctaPrimaryText);
       if (a2 && d.ctaSecondaryText) setAnchorLabelKeepSvg(a2, d.ctaSecondaryText.replace(/\s*→\s*$/, ''));
     }
@@ -237,13 +249,15 @@
     var a2 = document.querySelector('.ab-hero-actions .tt-btn--outline');
     var bg = document.querySelector('.ab-hero-bg');
 
+    setHeroText(eyebrow, pick(ja, d.eyebrowJa, d.eyebrow), false);
+    var abT = pick(ja, d.titleJa, d.title);
+    var abH = pick(ja, d.titleHighlightJa, d.titleHighlight);
+    if (title && (abT || abH)) {
+      title.setAttribute('data-tt-editorial', '');
+      title.innerHTML = nl2br(abT) + '<br><span class="tt-grad">' + nl2br(abH) + '</span>';
+    }
+    setHeroText(sub, pick(ja, d.subtitleJa, d.subtitle), false);
     if (!ja) {
-      if (eyebrow && d.eyebrow) eyebrow.textContent = d.eyebrow;
-      if (title && d.title) {
-        title.innerHTML =
-          nl2br(d.title) + '<br><span class="tt-grad">' + nl2br(d.titleHighlight) + '</span>';
-      }
-      if (sub && d.subtitle) sub.textContent = d.subtitle;
       if (a1 && d.ctaPrimaryText) setAnchorLabelKeepSvg(a1, d.ctaPrimaryText);
       if (a2 && d.ctaSecondaryText) setAnchorLabelKeepSvg(a2, d.ctaSecondaryText);
     }
@@ -265,14 +279,14 @@
     var row = document.getElementById('ct-hero-cta-row');
     var bg = document.querySelector('.ct-hero-bg');
 
-    if (!ja) {
-      if (eyebrow && d.eyebrow) eyebrow.textContent = d.eyebrow;
-      if (title && d.title) {
-        title.innerHTML =
-          nl2br(d.title) + '<span class="tt-grad">' + nl2br(d.titleHighlight) + '</span>';
-      }
-      if (sub && d.subtitle) sub.textContent = d.subtitle;
+    setHeroText(eyebrow, pick(ja, d.eyebrowJa, d.eyebrow), false);
+    var ctT = pick(ja, d.titleJa, d.title);
+    var ctH = pick(ja, d.titleHighlightJa, d.titleHighlight);
+    if (title && (ctT || ctH)) {
+      title.setAttribute('data-tt-editorial', '');
+      title.innerHTML = nl2br(ctT) + '<span class="tt-grad">' + nl2br(ctH) + '</span>';
     }
+    setHeroText(sub, pick(ja, d.subtitleJa, d.subtitle), false);
     if (bg && d.backgroundImage && String(d.backgroundImage).trim()) {
       bg.style.backgroundImage =
         'url("' + String(d.backgroundImage).trim().replace(/"/g, '\\"') + '")';
@@ -322,7 +336,8 @@
         return r.json();
       })
       .then(function (d) {
-        if (!d) return;
+        if (!d || d.defaulted) return;
+        window.__ttLastHeroData = d;
         if (page === 'home') applyHome(d);
         else if (page === 'services') applyServices(d);
         else if (page === 'about') applyAbout(d);
@@ -330,6 +345,16 @@
       })
       .catch(function () {});
   }
+
+  document.addEventListener('tt:langchange', function () {
+    var page = document.documentElement.getAttribute('data-hero-page');
+    var d = window.__ttLastHeroData;
+    if (!page || !d || d.defaulted) return;
+    if (page === 'home') applyHome(d);
+    else if (page === 'services') applyServices(d);
+    else if (page === 'about') applyAbout(d);
+    else if (page === 'contact') applyContact(d);
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run);

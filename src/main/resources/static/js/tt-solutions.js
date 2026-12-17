@@ -596,6 +596,19 @@
   function renderFaq() {
     var container = document.getElementById('tt-sol-faq-list');
     if (!container) return;
+    var section = document.getElementById('faq') || container.closest('section');
+    if (!FAQS.length) {
+      container.innerHTML = '';
+      if (section) {
+        section.hidden = true;
+        section.style.display = 'none';
+      }
+      return;
+    }
+    if (section) {
+      section.hidden = false;
+      section.style.removeProperty('display');
+    }
 
     var lang = getLang();
     container.innerHTML = FAQS.map(function (item) {
@@ -861,6 +874,21 @@
       renderFaq();
       var modal = document.getElementById('tt-sol-project-modal');
       if (modal && !modal.hidden && modal.dataset.projectId) openProjectModal(modal.dataset.projectId);
+    });
+
+    var lastVisibleRefresh = Date.now();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || typeof window.ttReloadSolutionsData !== 'function') return;
+      if (Date.now() - lastVisibleRefresh < 30000) return;
+      lastVisibleRefresh = Date.now();
+      window.ttReloadSolutionsData().then(function (fresh) {
+        SERVICES = fresh.services;
+        PROJECTS = fresh.projects;
+        FAQS = fresh.faqs;
+        renderServices();
+        renderProjects();
+        renderFaq();
+      }).catch(function () {});
     });
   }
 
