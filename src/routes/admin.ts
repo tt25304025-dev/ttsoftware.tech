@@ -230,7 +230,9 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
       const value = fields[key];
       if (typeof value !== 'string' || value.length > 4000 || (value.trim() &&
         ((key.startsWith('social_') && key !== 'social_tiktok_enabled' && !safeUrl(value)) ||
-        (key.endsWith('og_image') && !safeUrl(value, { relative: true }))))) {
+        (key.endsWith('og_image') && !safeUrl(value, { relative: true })) ||
+        (key === 'ga4_measurement_id' && !/^G-[A-Z0-9]{6,16}$/.test(value.trim())) ||
+        (key.startsWith('seo_') && !key.endsWith('og_image') && /[<>]/.test(value))))) {
         return failure(c, 'Invalid setting: ' + key, 400);
       }
       changes.push([key, value.trim(), category]);

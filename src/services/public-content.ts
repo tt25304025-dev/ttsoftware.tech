@@ -59,9 +59,10 @@ export const publicSettings = [
   'contact_project_types', 'footer_about_text', 'footer_copyright', 'social_tiktok_enabled',
   'whatsapp_number', 'whatsapp_message', 'social_facebook', 'social_github', 'social_instagram',
   'social_linkedin', 'social_tiktok', 'social_twitter', 'social_youtube',
-  'seo_title', 'seo_description', 'seo_keywords', 'seo_og_image',
+  'seo_title', 'seo_description', 'seo_keywords', 'seo_og_image', 'seo_title_ja', 'seo_description_ja',
+  'ga4_measurement_id',
   ...['home', 'about', 'contact', 'services', 'projects', 'solutions', 'process', 'privacy-policy', 'cookie-policy', 'terms-and-conditions']
-    .flatMap(page => ['title', 'description', 'keywords', 'og_image'].map(field => `seo_${page}_${field}`)),
+    .flatMap(page => ['title', 'description', 'keywords', 'og_image', 'title_ja', 'description_ja'].map(field => `seo_${page}_${field}`)),
 ];
 
 export function settingValue(key: string, value: unknown): string {
