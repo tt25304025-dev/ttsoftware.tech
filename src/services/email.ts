@@ -18,14 +18,21 @@ export async function sendEmail(env: Bindings, email: Email): Promise<Delivery> 
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
-      headers: { Authorization: 'Bearer ' + env.EMAIL_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': email.key },
+      headers: { Authorization: 'Bearer ' + (env.EMAIL_API_KEY ?? '').trim(), 'Content-Type': 'application/json', 'Idempotency-Key': email.key },
       body: JSON.stringify({ from: env.EMAIL_FROM, to: [email.to], subject: email.subject, text: email.text }),
     });
-    if (response.status >= 500 || response.status === 409) return { state: 'uncertain' };
-    if (!response.ok) return { state: 'failed' };
+    if (response.status >= 500 || response.status === 409) {
+      console.warn(JSON.stringify({ emailError: 'resend_transient', status: response.status }));
+      return { state: 'uncertain' };
+    }
+    if (!response.ok) {
+      console.warn(JSON.stringify({ emailError: 'resend_rejected', status: response.status }));
+      return { state: 'failed' };
+    }
     const result = z.object({ id: z.string().min(1).max(100) }).safeParse(await response.json());
     return result.success ? { state: 'accepted', providerId: result.data.id } : { state: 'uncertain' };
-  } catch {
+  } catch (err) {
+    console.warn(JSON.stringify({ emailError: 'resend_exception', name: err instanceof Error ? err.name : 'unknown' }));
     return { state: 'uncertain' };
   }
 }
