@@ -17,7 +17,7 @@ export async function sendEmail(env: Bindings, email: Email): Promise<Delivery> 
   if (mode === 'disabled') return { state: 'failed' };
   try {
     const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
       headers: { Authorization: 'Bearer ' + (env.EMAIL_API_KEY ?? '').trim(), 'Content-Type': 'application/json', 'Idempotency-Key': email.key },
       body: JSON.stringify({ from: env.EMAIL_FROM, to: [email.to], subject: email.subject, text: email.text }),
     });
