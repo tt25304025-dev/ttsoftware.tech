@@ -4,7 +4,21 @@
 
 Mission CF-13 audited and enhanced **Tech Titans Software** (`ttsoftware.tech`) across technical SEO, `robots.txt` & `sitemap.xml`, international SEO (EN/JA), Schema.org structured data, AEO/GEO discoverability, Admin SEO controls, social sharing, privacy-safe GA4 analytics, and WCAG 2.2 AA-oriented accessibility — **without modifying a single byte of the 298 protected frontend files** and **without deploying production**.
 
-## 2. Status Summary
+## 2. CF-13B Final Acceptance & Deployment Evidence
+
+- **Merged `main` Commit SHA**: `882f424ca8717bbf1fe42c3b50219d9e2908bb1d`
+- **Pull Request**: https://github.com/tt25304025-dev/ttsoftware.tech/pull/18
+- **Main CI Run**: https://github.com/tt25304025-dev/ttsoftware.tech/actions/runs/49990933519 (`PASS`)
+- **Staging Deploy Run**: https://github.com/tt25304025-dev/ttsoftware.tech/actions/runs/49991198419 (`PASS`, 43s)
+- **Live Staging URL**: https://ttsoftware-cf01-staging.rttthushan2.workers.dev
+- **Verification Summary**:
+  - `pnpm run check`: **PASS** (`25/25` Vitest across `7` files, `tsc --noEmit`, `wrangler deploy --dry-run` `972.52 KiB` / `174.14 KiB` gzip, `530` tracked files secret scan).
+  - `pnpm run test:browser`: **PASS** (`12/12` desktop & mobile).
+  - `pnpm audit --audit-level=high`: **PASS** (`0` vulnerabilities).
+  - Protected Frontend SHA-256: **PASS** (`298/298` static files unchanged).
+  - Live Staging Verification: **PASS** on all 8 HTML pages (`200`, `noindex, nofollow`, canonicals, valid JSON-LD, zero GA4 leak), `/robots.txt` (`Disallow: /`), `/sitemap.xml` (`8` URLs), `/llms.txt`, `301` redirects, public APIs, Cloudflare Access Admin gate (`302`), and R2 `/new.mp4` (`200`, `max-age=86400`). *Note*: `index.html` retains a pre-existing duplicate `og:title` in its protected static `<head>` (deferred for owner approval).
+
+## 3. Status Summary
 
 - **Implemented & Verified**:
   - CF-12 acceptance & isolate cache audit completed (explicitly documenting `15s` API / `30s` SEO cross-isolate eventual consistency).
