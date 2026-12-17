@@ -67,11 +67,11 @@
       "vars": {
         "APP_ENV": "production",
         "APP_ORIGIN": "https://ttsoftware.tech",
-        "ACCESS_TEAM": "REPLACE_WITH_ACCESS_TEAM",
+        "ACCESS_TEAM": "royal-night-4983",
         "ACCESS_AUDIENCE": "REPLACE_WITH_PROD_ACCESS_AUDIENCE",
         "EMAIL_MODE": "resend",
         "EMAIL_FROM": "noreply@ttsoftware.tech",
-        "EMAIL_NOTIFY_TO": "contact@ttsoftware.tech"
+        "EMAIL_NOTIFY_TO": "rttthushan2@gmail.com"
       },
       "d1_databases": [
         {
