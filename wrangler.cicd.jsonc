@@ -49,6 +49,12 @@
           "database_name": "ttsoftware-cf01-staging-db",
           "database_id": "034ab7cc-09ed-4af9-9f22-018f5d2e82de"
         }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "ttsoftware-cf01-staging-media"
+        }
       ]
     },
     "production": {
