@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { login } from './auth/admin';
 import { admin } from './routes/admin';
@@ -38,7 +39,9 @@ app.use('*', async (c, next) => {
       status: c.res.status, durationMs: Date.now() - started }));
   }
 });
-app.onError((_error, c) => c.json({ message: 'Unexpected error.', requestId: c.get('requestId') }, 500));
+app.onError((error, c) => error instanceof HTTPException
+  ? error.getResponse()
+  : c.json({ message: 'Unexpected error.', requestId: c.get('requestId') }, 500));
 app.get('/health', async c => {
   c.header('Cache-Control', 'no-store');
   const ready = await c.env.DB.prepare('SELECT id FROM services LIMIT 1').first().then(() => true).catch(() => false);

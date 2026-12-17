@@ -1045,9 +1045,9 @@
           if (!allPs[k].closest('.pr-tl-details')) { mainP = allPs[k]; break; }
         }
 
-        if (label && !ja) label.textContent = 'Step ' + numStr;
-        if (h3 && (ja ? s.titleJa : s.title)) h3.textContent = ja ? s.titleJa : s.title;
-        if (mainP && (ja ? s.descriptionJa : s.description)) mainP.textContent = ja ? s.descriptionJa : s.description;
+        if (label && !ja) setEditorialText(label, 'Step ' + numStr);
+        if (h3 && (ja ? s.titleJa : s.title)) setEditorialText(h3, ja ? s.titleJa : s.title);
+        if (mainP && (ja ? s.descriptionJa : s.description)) setEditorialText(mainP, ja ? s.descriptionJa : s.description);
         if (numEl) numEl.textContent = s.stepNumber;
 
         /* Update duration in the details block (first detail value) */
