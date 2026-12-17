@@ -16,6 +16,8 @@ on:
 permissions:
   contents: read
   deployments: write
+  actions: read
+  checks: read
 
 concurrency:
   group: deploy-production
@@ -42,6 +44,25 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.release_ref }}
+          fetch-depth: 0
+
+      - name: Verify release ref is on main and passed Required CI Gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COMMIT_SHA=$(git rev-parse --verify HEAD)
+          git fetch origin main --depth=100
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+            echo "Blocked: release_ref '${{ inputs.release_ref }}' ($COMMIT_SHA) is not an approved commit on main."
+            exit 1
+          fi
+          CI_GATE_CONCLUSION=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/check-runs" \
+            --jq '[.check_runs[] | select(.name == "Required CI Gate" and .status == "completed")] | last | .conclusion // ""')
+          if [ "$CI_GATE_CONCLUSION" != "success" ]; then
+            echo "Blocked: Required CI Gate has not passed for commit $COMMIT_SHA (conclusion='$CI_GATE_CONCLUSION')."
+            exit 1
+          fi
+          echo "Verified: release commit $COMMIT_SHA is on main and passed Required CI Gate."
 
       - name: Setup pnpm
         uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
