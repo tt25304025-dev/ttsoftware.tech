@@ -1,5 +1,6 @@
 import { rows } from '../db/repository';
 import { safeUrl } from '../security';
+import { cachedQuery } from './cache';
 
 const editable = ['title', 'description', 'keywords', 'og_image'];
 const PRODUCTION_ORIGIN = 'https://ttsoftware.tech';
@@ -16,10 +17,16 @@ export async function documentMetadata(
   appOrigin?: string,
 ) {
   const isProd = isProductionOrigin(appOrigin);
-  const keys = editable.flatMap(field => ['seo_' + page + '_' + field, 'seo_' + field]);
-  const found = await rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
-    keys.map(() => '?').join(', ') + ')', keys).catch(() => []);
-  const settings = new Map(found.map(row => [row.setting_key, String(row.setting_value ?? '').trim()]));
+  const settings = await cachedQuery(db, 'seo:all', 30_000, async () => {
+    const keys = editable.flatMap(field => ['seo_' + page + '_' + field, 'seo_' + field]);
+    const allSeoKeys = ['Home', 'About', 'Contact', 'Services', 'Projects', 'Solutions', 'Process', 'Privacy-Policy', 'Cookie-Policy', 'Terms-And-Conditions']
+      .flatMap(p => editable.map(f => 'seo_' + p.toLowerCase() + '_' + f))
+      .concat(editable.map(f => 'seo_' + f));
+    const uniqueKeys = [...new Set([...keys, ...allSeoKeys])];
+    const found = await rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
+      uniqueKeys.map(() => '?').join(', ') + ')', uniqueKeys).catch(() => []);
+    return new Map(found.map(row => [row.setting_key, String(row.setting_value ?? '').trim()]));
+  });
   const setting = (field: string) => settings.get('seo_' + page + '_' + field) || settings.get('seo_' + field);
   const hasSeoOverrides = editable.some(field => setting(field));
 
