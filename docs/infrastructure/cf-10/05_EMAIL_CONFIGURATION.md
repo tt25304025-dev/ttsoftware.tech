@@ -1,31 +1,31 @@
 # 05 — Resend Email Configuration
 
-## Status: PARTIALLY_COMPLETED (Staging Configured; Pending 2 Resend DNS CNAMEs)
+## Status: VERIFIED (Staging Email Delivery Live & Tested)
 
 - **Staging Configuration (`wrangler.cicd.jsonc` `env.staging.vars`)**:
   - `EMAIL_MODE` = `"resend"`
   - `EMAIL_FROM` = `"noreply@ttsoftware.tech"`
   - `EMAIL_NOTIFY_TO` = `"rttthushan2@gmail.com"` (owner-approved test recipient only)
-- **Staging Worker Secret**: `EMAIL_API_KEY` is configured on `ttsoftware-cf01-staging` (stray secret name cleaned up; recommend owner rotate `TechTitans-Staging` key when convenient).
+- **Staging Worker Secret**: `EMAIL_API_KEY` configured on `ttsoftware-cf01-staging` (sole secret; rotated and verified).
 - **Code Fix (`src/services/email.ts`)**:
-  - Fixed `workerd` `TypeError` by switching `redirect: 'error'` to `redirect: 'manual'` (non-2xx redirects remain rejected by `!response.ok`) and trimming `EMAIL_API_KEY` before constructing the `Authorization` header.
+  - Switched `redirect: 'error'` to `redirect: 'manual'` (`workerd` compatibility without requiring `fetch_redirect_error`; non-2xx redirects remain rejected by `!response.ok`), trimmed `EMAIL_API_KEY`, and logged non-secret Resend status codes.
 
-## Resend Domain & DNS Verification Status (`ttsoftware.tech`)
+## Resend Domain & DNS Verification (`ttsoftware.tech`)
 
-- **Resend Domain Status**: **`Pending`** (Region: Tokyo `ap-northeast-1`)
+- **Resend Domain Status**: **`Verified`** (Region: Tokyo `ap-northeast-1`)
 - **DKIM (`TXT resend._domainkey.ttsoftware.tech`)**: **`Verified`**
-- **Enable Sending (SPF) — Missing / Pending in Cloudflare DNS**:
-  - `CNAME rsend` -> `rsend-apne1.forge.rmta.net` (DNS Only) -> **`Pending`** (not yet present in public DNS)
-  - `CNAME send` -> `send.forge.rmta.net` (DNS Only) -> **`Pending`** (not yet present in public DNS)
+- **SPF (`CNAME rsend` -> `rsend-apne1.forge.rmta.net`, `CNAME send` -> `send.forge.rmta.net`, DNS Only)**: **`Verified`**
+- Existing Google site-verification TXT records and Cloudflare Tunnel CNAME records were preserved untouched.
 
-## Live Staging Email Test Results
+## Live Staging Email & Idempotency Verification
 
-- `POST /api/contact` (synthetic test to `rttthushan2@gmail.com`): returned `200 OK`; Worker reached `api.resend.com/emails` and logged `resend_rejected status: 400` because `ttsoftware.tech` is still `Pending` verification in Resend.
-- Admin reply (`POST /admin/messages/1/reply`): recorded `delivery_state: 'failed'` (`FAILED`) cleanly without claiming delivery or marking the inquiry `REPLIED`.
-- Synthetic test rows were cleaned up from `ttsoftware-cf01-staging-db`.
-
-## Remaining Owner Actions
-
-1. Add the two missing DNS Only `CNAME` records (`rsend -> rsend-apne1.forge.rmta.net` and `send -> send.forge.rmta.net`) in Cloudflare DNS for `ttsoftware.tech` (preserving existing Google verification TXT and Cloudflare Tunnel CNAME records).
-2. Wait for Resend domain status to change from `Pending` to `Verified`, then re-test a synthetic contact submission and Admin reply to `rttthushan2@gmail.com`.
-3. Rotate the `TechTitans-Staging` Resend API key and update `EMAIL_API_KEY` via `wrangler secret put EMAIL_API_KEY --env staging` since the key prefix was briefly used as a secret name during initial setup.
+1. **Public Contact Form (`POST /api/contact`)**:
+   - Submitted synthetic inquiry (`CF-10 Final Verification`, `rttthushan2@gmail.com`) -> `200 OK` (`"Your message has been received. We'll be in touch soon!"`), stored in `ttsoftware-cf01-staging-db` (`id: 6`, `status: NEW`).
+   - Resend notification email (`New Tech Titans inquiry` to `rttthushan2@gmail.com`): Email ID `01a2821d-b7e2-73e5-a783-4bb15bc6c1e1`, Status **`Delivered`**.
+2. **Duplicate Submission Protection**:
+   - Immediate duplicate `POST /api/contact` with identical payload -> `200 OK` (`"Your message has already been received. We'll be in touch soon!"`); D1 retained only 1 row.
+3. **Authenticated Admin Reply (`/admin/messages/6`)**:
+   - Submitted reply via Cloudflare Access-authenticated Admin session -> Inquiry status updated to **`REPLIED`**, reply status **`ACCEPTED`**.
+   - D1 `inquiry_replies`: `delivery_state: "accepted"`, `provider_id: "01a2821e-4d7e-7a33-b9da-53b537b379f9"`.
+   - Resend Admin reply email (`Re: Your inquiry to Tech Titans`, From `noreply@ttsoftware.tech`, To `rttthushan2@gmail.com`): Email ID `01a2821e-4d7e-7a33-b9da-53b537b379f9`, Status **`Delivered`**.
+4. **Cleanup**: Synthetic test records deleted from `ttsoftware-cf01-staging-db` (`contact_messages: 0`, `inquiry_replies: 0`).

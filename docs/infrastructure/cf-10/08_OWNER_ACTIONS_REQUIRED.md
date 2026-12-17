@@ -1,16 +1,17 @@
-# 08 — Owner Actions Required
+# 08 — Owner Actions Required (CF-11 Production Readiness)
 
-All GitHub CI/CD, branch protection, staging Worker/D1, staging R2 media, and Cloudflare Access setup tasks are complete. The following items remain gated on explicit owner approval or external credentials:
+All staging infrastructure tasks for Mission CF-10 (GitHub CI/CD, branch protection, Workers, D1, R2, Cloudflare Access, and Resend email delivery) are **complete and verified**. No staging blockers remain.
 
-## 1. Complete Resend Domain Verification & Rotate Staging Key
-- **Action**:
-  1. Add the two missing DNS Only `CNAME` records for `ttsoftware.tech` in Cloudflare DNS (preserving existing Google verification TXT and Cloudflare Tunnel CNAME records):
-     - `rsend` -> `rsend-apne1.forge.rmta.net`
-     - `send` -> `send.forge.rmta.net`
-  2. Confirm `ttsoftware.tech` transitions from `Pending` to `Verified` in Resend Dashboard (`resend._domainkey` is already `Verified`).
-  3. Rotate the `TechTitans-Staging` Resend API key and update `EMAIL_API_KEY` via `wrangler secret put EMAIL_API_KEY --env staging`.
+## Remaining Actions for CF-11 (Production Launch — Only When Authorized)
 
-## 2. Production Provisioning (Only When Ready to Launch)
-- Provision `ttsoftware-cf01-prod-db` (D1), `ttsoftware-cf01-prod-media` (R2), and a production Cloudflare Access application.
-- Replace `REPLACE_WITH_*` placeholders in `wrangler.cicd.jsonc` under `env.production`.
-- Set `CLOUDFLARE_API_TOKEN_PROD`, `CLOUDFLARE_ACCOUNT_ID`, and `PRODUCTION_URL` in the GitHub `production` environment, then trigger `.github/workflows/deploy-production.yml` manually with `production` reviewer approval.
+1. **Provision Production Cloudflare Resources**:
+   - Create `ttsoftware-cf01-prod-db` (D1) and `ttsoftware-cf01-prod-media` (R2).
+   - Create a production Cloudflare Access application protecting `https://ttsoftware.tech/admin` and `/api/admin`, and seed production `admin_users`.
+   - Upload the 4 `>5 MiB` static media files to `ttsoftware-cf01-prod-media` under `static/`.
+2. **Update `wrangler.cicd.jsonc` (`env.production`)**:
+   - Replace `REPLACE_WITH_PROD_D1_ID`, `REPLACE_WITH_ACCESS_TEAM`, and `REPLACE_WITH_PROD_ACCESS_AUDIENCE`.
+3. **Configure GitHub `production` Environment & Secrets**:
+   - Set `CLOUDFLARE_ACCOUNT_ID`, least-privilege `CLOUDFLARE_API_TOKEN_PROD`, and `PRODUCTION_URL` (`https://ttsoftware.tech`).
+   - Set `EMAIL_API_KEY` on the production Worker via `wrangler secret put EMAIL_API_KEY --env production`.
+4. **Execute Controlled Production Release**:
+   - Trigger `.github/workflows/deploy-production.yml` manually with an approved `main` commit/tag, `d1_backup_confirmed=true`, and `production` reviewer approval.
