@@ -26,3 +26,7 @@ Each public row begins at the corresponding Admin editor. Server-side field vali
 ## Operations
 
 The Dashboard links to editors. Authentication uses Access outside loopback development. Inquiries and replies are private. Notification status records provider outcomes separately from reply delivery. Local mail is mocked and staging delivery is disabled. Secrets and recipient configuration stay outside public settings. No test contacted a customer.
+
+## Production readback
+
+All 21 signed-in Admin destinations rendered a main region without horizontal desktop overflow. Admin listed five projects, the public API returned three, and Our Work showed one. Seven services, seven Home questions, two stories, two team members, 34 technologies, six steps and six budgets were observed. No active testimonials, manual statistics or navigation overrides were returned. Production tests did not submit forms, change visibility, upload files or send notifications. Custom menu trees, hero overrides and operational failures require controlled fixtures.

@@ -1,7 +1,14 @@
-# CF-16 release record
+# CF-16 production acceptance
 
-18 December 2026 · Candidate for staging, production on hold.
+18 December 2026 UTC · Released and serving 100% of production traffic. Retain the release. No critical regression reproduced. The [issue register](01_BUG_TRACKER.md) separates functional evidence from outstanding business decisions and incomplete verification.
 
-The baseline is a8d2b6b9046c885b7d19dc6f57c28d714a39e11d. The workbook has 40 unique findings, including five P1, twenty P2 and fifteen P3. This branch changes application code and adds two nullable-column migrations. It does not publish projects or change existing business records.
+| Disposition | Count |
+|---|---:|
+| Fixed and verified in the stated scope | 25 |
+| Fixed on staging only | 1 |
+| Implemented with incomplete verification | 8 |
+| Owner information required | 6 |
 
-Use the tracker for issue-level status and the linked GitHub runs for the exact release commit. A local pass establishes no deployment status. Keep production on the current release until the required CI gate, automatic staging deployment, staging acceptance, fresh backup and protected approval all succeed.
+[PR 24](https://github.com/tt25304025-dev/ttsoftware.tech/pull/24) merged as 43728a76f5097fc991ac602278e7f99b77c58742. The [main gate](https://github.com/tt25304025-dev/ttsoftware.tech/actions/runs/50296653896), [staging](https://github.com/tt25304025-dev/ttsoftware.tech/actions/runs/50297141218) and [approved production run](https://github.com/tt25304025-dev/ttsoftware.tech/actions/runs/50297846375) passed. The release SHA refers to the application deployed by this run. Subsequent QA documentation commits do not change production.
+
+The four-to-three transition did not recur. Production data now supports one completed project, two internal products and two team members. Years is omitted. No production business data was edited for testing. Dragon Sha HTTPS remains unverified due to a TLS failure. See [acceptance evidence](03_TEST_EVIDENCE.md), [performance](04_PERFORMANCE_AND_SECURITY.md) and [remaining decisions](06_REMAINING_OWNER_ACTIONS.md).
