@@ -125,6 +125,7 @@
           opacity: 0,
           duration: 0.55,
           ease: 'power2.out',
+          immediateRender: false,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: step,
@@ -142,6 +143,7 @@
           duration: 0.55,
           delay: 0.05,
           ease: 'power2.out',
+          immediateRender: false,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: step,
@@ -178,10 +180,11 @@
         duration: 0.55,
         stagger: 0.08,
         ease: 'power2.out',
+        immediateRender: false,
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '.pr-why-grid',
-          start: 'top 85%',
+          start: 'top 92%',
           once: true
         }
       });

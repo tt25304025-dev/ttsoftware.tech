@@ -20,14 +20,16 @@
     window.__ttRevealObs=obs;
     function revealInView(){
       var vh=window.innerHeight||800;
-      els.forEach(function(el){
-        if(el.classList.contains('is-visible'))return;
+      document.querySelectorAll('.tt-reveal:not(.is-visible)').forEach(function(el){
         var r=el.getBoundingClientRect();
-        if(r.top<vh+120){el.classList.add('is-visible');obs.unobserve(el);}
+        if(r.top<vh+160){el.classList.add('is-visible');obs.unobserve(el);}
       });
     }
     els.forEach(function(el){obs.observe(el)});
     revealInView();
+    window.addEventListener('scroll',revealInView,{passive:true});
+    window.addEventListener('resize',revealInView,{passive:true});
+    document.addEventListener('tt:cmsready',revealInView);
 
   }
 

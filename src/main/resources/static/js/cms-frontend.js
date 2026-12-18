@@ -131,9 +131,34 @@
     var next = document.getElementById('tw-next');
     if (prev) {
       prev.onclick = TOTAL >= 2 ? function () { goTo(current - 1); startTimer(); } : null;
+      prev.disabled = TOTAL < 2;
     }
     if (next) {
       next.onclick = TOTAL >= 2 ? function () { goTo(current + 1); startTimer(); } : null;
+      next.disabled = TOTAL < 2;
+    }
+
+    // Keyboard arrow support
+    if (!outer.getAttribute('data-tt-keys-bound')) {
+      outer.setAttribute('data-tt-keys-bound', '1');
+      outer.addEventListener('keydown', function (e) {
+        if (TOTAL < 2) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); startTimer(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); startTimer(); }
+      });
+      // Touch swipe support
+      var touchX = 0;
+      outer.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) touchX = e.touches[0].clientX;
+      }, { passive: true });
+      outer.addEventListener('touchend', function (e) {
+        if (TOTAL < 2 || !e.changedTouches || !e.changedTouches[0]) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 48) {
+          goTo(dx > 0 ? current - 1 : current + 1);
+          startTimer();
+        }
+      }, { passive: true });
     }
 
     outer.onmouseenter = function () { paused = true; };
@@ -196,8 +221,81 @@
     }
   }
 
+  function initStatsEnhancement() {
+    var STAT_ICONS = {
+      completed_projects: 'checkmark-outline',
+      internal_products: 'application',
+      team_members: 'group',
+      years_experience: 'calendar'
+    };
+    var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1';
+    var isPreviewYears = isLocalHost && new URLSearchParams(location.search).get('preview_years') === '1';
+    var lang = document.documentElement.lang === 'ja' ? 'ja' : 'en';
+
+    function makeIconSvg(symbol) {
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'tt-icon tt-icon--24');
+      svg.setAttribute('viewBox', '0 0 32 32');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '/assets/icons/carbon/sprite.svg#carbon-' + symbol);
+      svg.appendChild(use);
+      return svg;
+    }
+
+    function enhanceContainer(container, isHome) {
+      if (!container) return;
+      if (isPreviewYears && !container.querySelector('[data-stat-key="years_experience"]') && !container.querySelector('[data-stat-preview="cf17b"]')) {
+        var card = document.createElement('div');
+        card.className = isHome ? 'brxe-block tt-stat-card' : 'ab-stat-card tt-reveal is-visible';
+        card.setAttribute('data-stat-key', 'years_experience');
+        card.setAttribute('data-stat-preview', 'cf17b');
+        if (isHome) {
+          card.innerHTML =
+            '<div class="tt-stat-icon"></div>' +
+            '<div class="brxe-counter">2+</div>' +
+            '<p class="counter-primary" data-en="Years of Experience" data-ja="年の実務経験">' +
+            (lang === 'ja' ? '年の実務経験' : 'Years of Experience') + '</p>';
+        } else {
+          card.innerHTML =
+            '<div class="ab-stat-icon"></div>' +
+            '<span class="ab-stat-num">2+</span>' +
+            '<span class="ab-stat-label" data-en="Years of Experience" data-ja="年の実務経験">' +
+            (lang === 'ja' ? '年の実務経験' : 'Years of Experience') + '</span>';
+        }
+        container.appendChild(card);
+      }
+
+      var cards = container.children;
+      container.setAttribute('data-stat-count', String(cards.length));
+      Array.prototype.forEach.call(cards, function (card, idx) {
+        var key = card.getAttribute('data-stat-key') || Object.keys(STAT_ICONS)[idx] || 'analytics';
+        var symbol = STAT_ICONS[key] || 'analytics';
+        if (isHome) {
+          card.classList.add('tt-stat-card');
+          var iconBox = card.querySelector('.tt-stat-icon');
+          if (!iconBox) {
+            iconBox = document.createElement('div');
+            iconBox.className = 'tt-stat-icon';
+            card.insertBefore(iconBox, card.firstChild);
+          }
+          if (!iconBox.firstChild) iconBox.appendChild(makeIconSvg(symbol));
+        } else {
+          var abIcon = card.querySelector('.ab-stat-icon');
+          if (abIcon && !abIcon.firstChild) abIcon.appendChild(makeIconSvg(symbol));
+        }
+      });
+    }
+
+    enhanceContainer(document.getElementById('brxe-rkkamd'), true);
+    enhanceContainer(document.querySelector('.ab-stats-grid'), false);
+  }
+
   function boot() {
     initContactBudgetCustomToggle();
+    initStatsEnhancement();
     var slides = document.querySelectorAll('#tw-slides-wrap .tw-showcase');
     if (slides.length) {
       setShowcaseSliderControlsVisible(slides.length > 1);
