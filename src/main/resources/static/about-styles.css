@@ -93,11 +93,15 @@ html[lang="ja"] .ab-hero-sub,html[data-lang="ja"] .ab-hero-sub{line-height:1.78}
 .ab-founder-card:hover .ab-founder-img--zoom-in img{transform:scale(1.3)}
 .ab-founder-img::after{content:'';position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(transparent,rgba(8,8,8,.95))}
 
-.ab-founder-info{padding:2rem 2.5rem 2.5rem;text-align:center;position:relative;margin-top:-3rem;z-index:2}
-.ab-founder-name{font-size:2.2rem;font-weight:700;margin-bottom:.4rem}
+.ab-founder-info{padding:2rem 2.5rem 2.6rem;text-align:center;position:relative;margin-top:-3rem;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.65rem}
+.ab-founder-name{font-size:2.2rem;font-weight:700;margin-bottom:0}
 .ab-founder-role{font-size:1.3rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase}
 .ab-founder-role--cyan{color:var(--tt-cyan)}
 .ab-founder-role--purple{color:var(--tt-violet)}
+.ab-founder-info > span:not(.ab-founder-role){display:inline-block;padding:.3rem 1.1rem;border-radius:999px;font-size:1.1rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#38bdf8;background:rgba(0,229,255,.08);border:1px solid rgba(56,189,248,.22);margin:.2rem 0}
+.ab-founder-info > p{font-size:1.4rem;line-height:1.65;color:var(--tt-muted);margin:.4rem 0 .6rem}
+.ab-founder-info > a{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.6rem;border-radius:999px;font-size:1.3rem;font-weight:600;color:#e2e8f0;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);text-decoration:none;transition:background .25s,border-color .25s,color .25s,transform .2s}
+.ab-founder-info > a:hover{background:rgba(0,229,255,.2);border-color:#00e5ff;color:#fff;transform:translateY(-2px)}
 .ab-founder-glow{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:200px;height:60px;border-radius:50%;filter:blur(40px);opacity:0;transition:opacity .5s}
 .ab-founder-card:hover .ab-founder-glow{opacity:1}
 
@@ -145,13 +149,14 @@ html[lang="ja"] .ab-hero-sub,html[data-lang="ja"] .ab-hero-sub{line-height:1.78}
 .ab-global-visual::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,transparent 30%,#080808 100%)}
 
 .ab-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem}
-.ab-stat-card{position:relative;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:3rem 2rem;text-align:center;backdrop-filter:blur(10px);transition:all .4s;overflow:hidden}
-.ab-stat-card::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--tt-cyan),transparent);opacity:.2;transition:opacity .3s}
-.ab-stat-card:hover{transform:translateY(-5px);border-color:rgba(0,180,255,.25)}
-.ab-stat-card:hover::before{opacity:.7}
+.ab-stats-grid[data-stat-count="3"]{grid-template-columns:repeat(3,1fr)}
+.ab-stat-card{position:relative;background:linear-gradient(160deg,rgba(11,18,40,.75) 0%,rgba(7,11,26,.9) 100%);border:1px solid rgba(56,189,248,.18);border-radius:16px;padding:3rem 2rem;text-align:center;backdrop-filter:blur(10px);transition:all .4s;overflow:hidden}
+.ab-stat-card::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--tt-cyan),transparent);opacity:.4;transition:opacity .3s}
+.ab-stat-card:hover{transform:translateY(-5px);border-color:rgba(0,180,255,.45);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 24px rgba(0,210,255,.12)}
+.ab-stat-card:hover::before{opacity:.9}
 
-.ab-stat-icon{width:50px;height:50px;margin:0 auto 1.2rem;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(0,180,255,.08);border:1px solid rgba(0,180,255,.15)}
-.ab-stat-icon svg{width:24px;height:24px;stroke:var(--tt-cyan);stroke-width:1.8;fill:none}
+.ab-stat-icon{width:50px;height:50px;margin:0 auto 1.2rem;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(0,180,255,.1);border:1px solid rgba(0,180,255,.22);color:var(--tt-cyan)}
+.ab-stat-icon svg{width:24px;height:24px;fill:currentColor;stroke:none}
 
 .ab-stat-num{font-size:3.5rem;font-weight:700;display:block;margin-bottom:.5rem;
   background:linear-gradient(135deg,var(--tt-cyan),var(--tt-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}

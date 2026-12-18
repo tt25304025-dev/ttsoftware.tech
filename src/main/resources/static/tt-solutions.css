@@ -725,11 +725,12 @@ html[lang="ja"] .tt-sol-hero__subtitle {
   object-fit: cover;
   object-position: 72% center;
   opacity: 0;
+  filter: brightness(0.92) contrast(1.04) saturate(1.05);
   transition: opacity 0.55s ease;
 }
 
 .tt-sol-service-panel__img.is-loaded {
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .tt-sol-service-panel__media--fallback {

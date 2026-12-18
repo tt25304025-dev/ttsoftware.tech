@@ -541,6 +541,31 @@ img,video{max-width:100%;height:auto;}
 #hero-container .bricks-background-video-wrapper { background-image: url(new-hero-poster.jpg); }
 #hero-container :is(#left-text-container,#right-text-container) { border: 0; min-width: 0; }
 #hero-container #tt-about-section { opacity: 0; }
+@media (min-width: 901px) {
+  #hero-container { position: relative; min-height: 100vh; overflow: hidden; }
+  #hero-container #tt-about-section {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6rem 2rem; pointer-events: none;
+  }
+}
+.tt-desk-hero-doors {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden;
+}
+.tt-desk-door {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background:
+    linear-gradient(180deg, rgba(4, 7, 20, 0.98) 0%, rgba(8, 15, 36, 0.98) 50%, rgba(4, 7, 20, 0.99) 100%);
+  box-shadow: inset 0 0 60px rgba(0, 229, 255, 0.06);
+}
+.tt-desk-door--left { left: 0; border-right: 1px solid rgba(0, 229, 255, 0.28); }
+.tt-desk-door--right { right: 0; border-left: 1px solid rgba(168, 85, 247, 0.28); }
+.tt-desk-door-seam {
+  position: absolute; left: 50%; top: 10%; bottom: 10%; width: 2px;
+  transform: translateX(-50%) scaleY(0); opacity: 0;
+  background: linear-gradient(180deg, transparent 0%, #00e5ff 35%, #a855f7 65%, transparent 100%);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.75);
+}
 #hero-container #brxe-213453 {
   background: radial-gradient(ellipse 52% 30% at center, rgba(4,7,14,.7) 28%, transparent 100%);
   text-shadow: 0 2px 18px #030613;
@@ -931,37 +956,80 @@ img,video{max-width:100%;height:auto;}
 .tt-about-section-heading-link:hover{opacity:.88;text-decoration:underline;text-underline-offset:.15em}
 #brxe-qjunnw #brxe-rkkamd{
   display:grid !important;
-  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)) !important;
+  grid-template-columns:repeat(4, minmax(0, 1fr)) !important;
   gap:2rem !important;
   width:100% !important;
 }
+#brxe-qjunnw #brxe-rkkamd[data-stat-count="3"]{
+  grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
+}
 #brxe-qjunnw #brxe-rkkamd > .brxe-block{
-  background:rgba(11,18,40,0.65);
-  border:1px solid rgba(56,189,248,0.22) !important;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  background:linear-gradient(160deg, rgba(11,18,40,0.78) 0%, rgba(7,11,26,0.9) 100%);
+  border:1px solid rgba(56,189,248,0.2) !important;
   border-radius:16px;
-  padding:3.6rem 2.8rem !important;
+  padding:3rem 2.6rem !important;
   backdrop-filter:blur(12px);
   transition:transform .28s ease, border-color .28s ease, box-shadow .28s ease;
 }
+#brxe-qjunnw #brxe-rkkamd > .brxe-block::before{
+  content:'';
+  position:absolute;
+  top:0; left:18%; right:18%;
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(0,229,255,0.65), rgba(168,85,247,0.55), transparent);
+  opacity:.55;
+  transition:opacity .28s ease;
+}
 #brxe-qjunnw #brxe-rkkamd > .brxe-block:hover{
   transform:translateY(-4px);
-  border-color:rgba(0,229,255,0.5) !important;
-  box-shadow:0 14px 36px rgba(0,0,0,0.45), 0 0 24px rgba(0,210,255,0.12);
+  border-color:rgba(0,229,255,0.52) !important;
+  box-shadow:0 16px 40px rgba(0,0,0,0.48), 0 0 26px rgba(0,210,255,0.14);
+}
+#brxe-qjunnw #brxe-rkkamd > .brxe-block:hover::before{
+  opacity:1;
+}
+#brxe-qjunnw #brxe-rkkamd .tt-stat-icon{
+  width:42px; height:42px;
+  border-radius:11px;
+  display:inline-flex; align-items:center; justify-content:center;
+  margin-bottom:1.8rem;
+  background:rgba(0,229,255,0.08);
+  border:1px solid rgba(0,229,255,0.22);
+  color:#38bdf8;
 }
 #brxe-qjunnw #brxe-rkkamd .brxe-counter{
-  font-size:clamp(4rem, 4.2vw, 6.2rem) !important;
+  font-size:clamp(3.8rem, 4vw, 5.8rem) !important;
   font-weight:700;
   line-height:1.05;
-  margin-bottom:.8rem;
+  margin-bottom:.7rem;
   background:linear-gradient(135deg,#f8fafc 0%,#38bdf8 60%,#c084fc 100%);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
   background-clip:text;
 }
 #brxe-qjunnw #brxe-rkkamd .counter-primary{
-  font-size:1.65rem !important;
-  color:rgba(248,250,252,0.78);
+  font-size:1.55rem !important;
+  font-weight:500;
+  color:rgba(248,250,252,0.82);
   margin:0;
+}
+@media (max-width:1024px){
+  #brxe-qjunnw #brxe-rkkamd,
+  #brxe-qjunnw #brxe-rkkamd[data-stat-count="3"]{
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width:520px){
+  #brxe-qjunnw #brxe-rkkamd,
+  #brxe-qjunnw #brxe-rkkamd[data-stat-count="3"]{
+    grid-template-columns:1fr !important;
+  }
 }
 </style>
 
@@ -1699,13 +1767,17 @@ img,video{max-width:100%;height:auto;}
 .tw-cta-btn:hover{transform:translateY(-3px);box-shadow:0 10px 50px rgba(0,180,255,.5),0 0 0 1px rgba(0,180,255,.4);}
 .tw-cta-btn svg{width:18px;height:18px;stroke:#fff;stroke-width:2.3;transition:transform .3s;}
 .tw-cta-btn:hover svg{transform:translateX(5px);}
-.tw-slider-controls{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin-top:3.2rem;}
-.tw-slider-arrow{width:42px;height:42px;border-radius:50%;background:rgba(0,180,255,.08);border:1px solid rgba(0,180,255,.22);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,border-color .25s,transform .2s;flex-shrink:0;}
-.tw-slider-arrow:hover{background:rgba(0,180,255,.18);border-color:rgba(0,180,255,.5);transform:scale(1.1);}
-.tw-slider-arrow svg{width:18px;height:18px;stroke:var(--tw-cyan);stroke-width:2;}
+.tw-slider-controls{display:flex;align-items:center;justify-content:center;gap:1.8rem;margin-top:3.2rem;}
+.tw-slider-arrow{width:46px;height:46px;border-radius:50%;background:rgba(11,18,40,.92);border:1px solid rgba(56,189,248,.45);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,border-color .25s,transform .2s,box-shadow .25s;flex-shrink:0;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+.tw-slider-arrow:hover:not(:disabled){background:linear-gradient(135deg,rgba(0,180,255,.28),rgba(123,47,255,.28));border-color:#00e5ff;color:#ffffff;transform:scale(1.08);box-shadow:0 0 22px rgba(0,229,255,.35);}
+.tw-slider-arrow:focus-visible{outline:2px solid #00e5ff;outline-offset:3px;}
+.tw-slider-arrow:disabled{opacity:.38;cursor:not-allowed;}
+.tw-slider-arrow svg{width:20px;height:20px;fill:currentColor;stroke:none;}
 .tw-slider-dots{display:flex;align-items:center;gap:1rem;}
-.tw-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(0,180,255,.2);cursor:pointer;transition:background .3s,border-color .3s,transform .3s,box-shadow .3s;}
-.tw-dot.tw-dot-active{background:var(--tw-cyan);border-color:var(--tw-cyan);box-shadow:0 0 10px var(--tw-cyan);transform:scale(1.3);}
+.tw-dot{width:10px;height:10px;padding:0;border-radius:999px;background:rgba(255,255,255,.28);border:1px solid rgba(56,189,248,.35);cursor:pointer;transition:width .3s,background .3s,border-color .3s,box-shadow .3s;}
+.tw-dot:hover{background:rgba(56,189,248,.65);}
+.tw-dot:focus-visible{outline:2px solid #00e5ff;outline-offset:3px;}
+.tw-dot.tw-dot-active{width:26px;background:#00e5ff;border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.7);}
 .tw-quote{font-size:1.28rem;color:var(--tw-muted);font-style:italic;line-height:1.7;margin-bottom:2rem;padding-left:1.4rem;border-left:2px solid rgba(0,180,255,.3);}
 @media(max-width:1100px){.tw-showcase{grid-template-columns:1fr 380px;}}
 @media(max-width:900px){#tt-showcase{padding:8rem 2.4rem 7rem;}.tw-slides-wrap{display:block;}.tw-showcase{grid-area:unset;grid-template-columns:1fr;border-radius:18px;visibility:visible;}.tw-showcase:not(.tw-slide-active){display:none;opacity:0;}.tw-showcase.tw-slide-active{display:grid;}.tw-left{min-height:420px;}.tw-left::after{display:none;}.tw-right{border-left:none;border-top:1px solid rgba(0,180,255,.12);padding:3rem 2.8rem;}}
@@ -2646,9 +2718,156 @@ html[lang="ja"] #text-reveal-container .tt-cv-heading{
     <div class="tt-testi-grid" id="tt-testimonials-grid"></div>
   </div>
 </section>
-<section id="brxe-ibzzry" class="brxe-section section-gaps"><div id="brxe-wxlbtg" class="brxe-container container-gaps"><div id="brxe-guppzq" class="brxe-block u-gap-50"><div id="brxe-yehczj" class="brxe-block u-gap-20"><h2 id="brxe-uerufm" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.faqTitle">FAQs About Our Software Development Services </h2><div id="brxe-fttjmy" class="brxe-text u-text-grey u-width-50rem bricks-type-lead"><p data-i18n="home.faqSub"><span style="font-weight: 400;">Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.</span></p>
-</div></div><div id="brxe-ykwtlp" class="brxe-block u-pad-40 u-border--primary"><ul id="brxe-dmjelm" class="brxe-accordion" data-tt-cms-faq="home" role="presentation"></ul></div></div></div></section>
-</main><button id="tt-back-top" class="tt-back-to-top" aria-label="Back to top" data-i18n-aria="nav.top">↑</button><div id="brxe-wxspty" class="brxe-template"><section id="brxe-frnire" class="brxe-section has-bg-video" data-interactions="[{&quot;id&quot;:&quot;dcntrc&quot;,&quot;trigger&quot;:&quot;enterView&quot;,&quot;action&quot;:&quot;startAnimation&quot;,&quot;animationType&quot;:&quot;fadeIn&quot;,&quot;animationDuration&quot;:&quot;.5s&quot;,&quot;runOnce&quot;:&quot;1&quot;}]" data-interaction-id="35e359" data-interaction-hidden-on-load="1"><div class="bricks-background-video-wrapper tt-footer-partnership-bg" style="position:absolute;inset:0;width:100%;height:100%;background-image:url(wp-content/uploads/2026/05/home/footer-partnership-hero.webp);background-size:cover;background-position:center center;background-repeat:no-repeat;"></div><div id="brxe-jqyqze" class="brxe-container"><div id="brxe-tzryhh" class="brxe-container"><div id="brxe-loqrpk" class="brxe-block"><div id="brxe-xahuhw" class="brxe-block"><span id="brxe-dxnvik" class="brxe-heading eyebrow" data-i18n="home.footerCtaEyebrow">Discuss your project</span><div id="brxe-zeyzky" class="brxe-block"><h2 id="brxe-abvepu" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.footerCtaTitle">Let’s build something amazing together!</h2></div></div><div id="brxe-iuuuog" class="brxe-block"><div id="brxe-qsnmpj" class="brxe-block"><div id="brxe-kfxpmx" class="brxe-text"><p data-i18n="home.footerCtaDesc">Take your business to the next level by partnering with Tech Titans — a modern software company connecting Japan, Sri Lanka, and worldwide. </p>
+<style id="tt-home-faq-redesign">
+#brxe-ibzzry {
+  background: radial-gradient(ellipse 70% 55% at 20% 35%, rgba(0, 180, 255, 0.06), transparent 65%),
+              radial-gradient(ellipse 60% 50% at 85% 75%, rgba(123, 47, 255, 0.06), transparent 65%),
+              #040714;
+  padding: clamp(6rem, 8vw, 10rem) 0;
+}
+#brxe-ibzzry #brxe-guppzq {
+  display: grid !important;
+  grid-template-columns: minmax(290px, 0.88fr) minmax(0, 1.12fr) !important;
+  gap: clamp(3rem, 5vw, 6.4rem) !important;
+  align-items: start !important;
+  width: 100%;
+}
+#brxe-ibzzry #brxe-yehczj {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+.tt-faq-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin: 0;
+}
+.tt-faq-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, #00e5ff, #a855f7);
+}
+#brxe-ibzzry #brxe-uerufm {
+  font-size: clamp(2.8rem, 3.6vw, 4.4rem) !important;
+  line-height: 1.16 !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+#brxe-ibzzry #brxe-fttjmy {
+  width: auto !important;
+  max-width: 46rem;
+  color: rgba(226, 232, 240, 0.76) !important;
+  font-size: 1.6rem !important;
+  line-height: 1.65 !important;
+}
+.tt-faq-artwork-wrap {
+  position: relative;
+  margin-top: 1.4rem;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: #040714;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(0, 210, 255, 0.08);
+  aspect-ratio: 1 / 1;
+  max-width: 400px;
+}
+.tt-faq-artwork-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#brxe-ibzzry #brxe-ykwtlp {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  width: 100%;
+}
+#brxe-ibzzry #brxe-dmjelm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-item {
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 14px;
+  background: rgba(11, 18, 40, 0.65);
+  overflow: hidden;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-item:hover {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(15, 24, 52, 0.8);
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-item.brx-open {
+  border-color: rgba(0, 229, 255, 0.48);
+  background: rgba(14, 23, 50, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 24px rgba(0, 229, 255, 0.08);
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-title-wrapper {
+  padding: 2rem 2.2rem !important;
+  cursor: pointer;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-title {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1.6rem;
+  width: 100%;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-title .title {
+  font-size: 1.7rem !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  color: #f8fafc !important;
+  margin: 0 !important;
+  order: 1;
+}
+#brxe-ibzzry #brxe-dmjelm .tt-faq-chevron {
+  order: 2;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #38bdf8;
+  transition: transform 0.28s ease, background 0.25s ease, color 0.25s ease;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-item.brx-open .tt-faq-chevron {
+  transform: rotate(180deg);
+  background: rgba(0, 229, 255, 0.2);
+  color: #00e5ff;
+}
+#brxe-ibzzry #brxe-dmjelm .accordion-content-wrapper {
+  padding: 0 2.2rem 2rem !important;
+  color: rgba(226, 232, 240, 0.8) !important;
+  font-size: 1.55rem !important;
+  line-height: 1.7 !important;
+}
+@media (max-width: 960px) {
+  #brxe-ibzzry #brxe-guppzq {
+    grid-template-columns: 1fr !important;
+  }
+  .tt-faq-artwork-wrap {
+    max-width: 320px;
+  }
+}
+</style>
+<section id="brxe-ibzzry" class="brxe-section section-gaps"><div id="brxe-wxlbtg" class="brxe-container container-gaps"><div id="brxe-guppzq" class="brxe-block u-gap-50"><div id="brxe-yehczj" class="brxe-block u-gap-20"><p class="tt-faq-eyebrow" data-en="Frequently Asked Questions" data-ja="よくあるご質問">Frequently Asked Questions</p><h2 id="brxe-uerufm" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.faqTitle">FAQs About Our Software Development Services </h2><div id="brxe-fttjmy" class="brxe-text u-text-grey u-width-50rem bricks-type-lead"><p data-i18n="home.faqSub"><span style="font-weight: 400;">Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.</span></p>
+</div><div class="tt-faq-artwork-wrap" data-tt-cms-media="home-faq-artwork"><img src="assets/home/faq-artwork.webp" width="960" height="960" loading="lazy" alt="Tech Titans architectural glass and circuit artwork" data-en-alt="Tech Titans architectural glass and circuit artwork" data-ja-alt="Tech Titansの建築的ガラスと回路のアートワーク"></div></div><div id="brxe-ykwtlp" class="brxe-block u-pad-40 u-border--primary"><ul id="brxe-dmjelm" class="brxe-accordion" data-tt-cms-faq="home" role="presentation"></ul></div></div></div></section>
+</main><button id="tt-back-top" class="tt-back-to-top" aria-label="Back to top" data-i18n-aria="nav.top">↑</button><div id="brxe-wxspty" class="brxe-template"><section id="brxe-frnire" class="brxe-section has-bg-video"><div class="bricks-background-video-wrapper tt-footer-partnership-bg" style="position:absolute;inset:0;width:100%;height:100%;background-image:url(wp-content/uploads/2026/05/home/footer-partnership-hero.webp);background-size:cover;background-position:center center;background-repeat:no-repeat;"></div><div id="brxe-jqyqze" class="brxe-container"><div id="brxe-tzryhh" class="brxe-container"><div id="brxe-loqrpk" class="brxe-block"><div id="brxe-xahuhw" class="brxe-block"><span id="brxe-dxnvik" class="brxe-heading eyebrow" data-i18n="home.footerCtaEyebrow">Discuss your project</span><div id="brxe-zeyzky" class="brxe-block"><h2 id="brxe-abvepu" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.footerCtaTitle">Let’s build something amazing together!</h2></div></div><div id="brxe-iuuuog" class="brxe-block"><div id="brxe-qsnmpj" class="brxe-block"><div id="brxe-kfxpmx" class="brxe-text"><p data-i18n="home.footerCtaDesc">Take your business to the next level by partnering with Tech Titans — a modern software company connecting Japan, Sri Lanka, and worldwide. </p>
 </div><a id="brxe-zuysvf" class="brxe-button get-in-touch-btn bricks-button bricks-background-primary" href="contact.html"><span data-i18n="home.footerCtaBtn">Get in Touch</span><i class="ti-arrow-right"></i></a></div></div></div></div></div></section></div><div id="tt-shared-footer"></div><script defer src="js/vendor/gsap.min.js"></script>
 <script defer src="js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="js/tt-home.js"></script>

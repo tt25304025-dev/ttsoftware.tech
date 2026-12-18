@@ -578,17 +578,17 @@ import { solutionLabels as UI_COPY } from './tt-translations.js';
           }
           window.gsap.utils.toArray('.tt-sol-section-head').forEach(function (head) {
             window.gsap.from(head, {
-              y: 22, opacity: 0, duration: 0.65, ease: 'power2.out', clearProps: 'transform',
-              scrollTrigger: { trigger: head, start: 'top 86%', once: true }
+              y: 22, opacity: 0, duration: 0.65, ease: 'power2.out', immediateRender: false, clearProps: 'transform,opacity',
+              scrollTrigger: { trigger: head, start: 'top 92%', once: true }
             });
           });
           window.gsap.from('.tt-sol-flag-card', {
-            y: 14, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power2.out', clearProps: 'transform',
-            scrollTrigger: { trigger: '.tt-sol-global__flags-grid', start: 'top 86%', once: true }
+            y: 14, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power2.out', immediateRender: false, clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '.tt-sol-global__flags-grid', start: 'top 92%', once: true }
           });
           window.gsap.from('.tt-sol-benefit-card', {
-            y: 18, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', clearProps: 'transform',
-            scrollTrigger: { trigger: '.tt-sol-global__benefits-grid', start: 'top 86%', once: true }
+            y: 18, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', immediateRender: false, clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '.tt-sol-global__benefits-grid', start: 'top 92%', once: true }
           });
         }
       }
@@ -600,8 +600,8 @@ import { solutionLabels as UI_COPY } from './tt-translations.js';
   function initServiceAnimations() {
     if (prefersReducedMotion() || !window.gsap || !window.ScrollTrigger || !SERVICES.length) return;
     window.gsap.from('.tt-sol-service-card', {
-      y: 16, opacity: 0, duration: 0.5, stagger: 0.055, ease: 'power2.out', clearProps: 'transform',
-      scrollTrigger: { trigger: '.tt-sol-services-list', start: 'top 86%', once: true }
+      y: 16, opacity: 0, duration: 0.5, stagger: 0.055, ease: 'power2.out', immediateRender: false, clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '.tt-sol-services-list', start: 'top 92%', once: true }
     });
   }
 
