@@ -228,7 +228,8 @@
       team_members: 'group',
       years_experience: 'calendar'
     };
-    var isPreviewYears = new URLSearchParams(location.search).get('preview_years') === '1';
+    var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '::1';
+    var isPreviewYears = isLocalHost && new URLSearchParams(location.search).get('preview_years') === '1';
     var lang = document.documentElement.lang === 'ja' ? 'ja' : 'en';
 
     function makeIconSvg(symbol) {
