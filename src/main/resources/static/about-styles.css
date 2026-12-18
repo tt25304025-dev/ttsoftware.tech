@@ -116,7 +116,7 @@ html[lang="ja"] .ab-hero-sub,html[data-lang="ja"] .ab-hero-sub{line-height:1.78}
 .ab-feature-icon svg{width:28px;height:28px;stroke:var(--tt-cyan);stroke-width:1.8;fill:none}
 .ab-feature-card:hover .ab-feature-icon{transform:scale(1.1);box-shadow:0 0 25px rgba(0,180,255,.2)}
 
-.ab-feature-card h4{font-size:1.7rem;font-weight:600;margin-bottom:.8rem}
+.ab-feature-card h3{font-size:1.7rem;font-weight:600;margin-bottom:.8rem}
 .ab-feature-card p{font-size:1.35rem;color:var(--tt-muted);line-height:1.6}
 
 /* ── MISSION / VISION / VALUES ── */

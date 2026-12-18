@@ -39,8 +39,8 @@ app.use('*', async (c, next) => {
     c.header('Content-Security-Policy',
       `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);
   } else if (c.res.headers.get('Content-Type')?.includes('text/html')) {
-    // Keep the legacy public inline scripts and styles while blocking unapproved external script origins.
-    c.header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' blob:; connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+    c.header('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+    c.header('Content-Security-Policy', `default-src 'self'; script-src 'self' 'nonce-${c.get('nonce')}' https://static.cloudflareinsights.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://www.googletagmanager.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`);
   }
   if (privateContent || c.res.status >= 400) {
     console.log(JSON.stringify({ requestId: c.get('requestId'), method: c.req.method,
@@ -109,9 +109,14 @@ app.get('/llms.txt', c => {
   if (!isProductionOrigin(c.env.APP_ORIGIN)) headers['X-Robots-Tag'] = 'noindex, nofollow';
   return c.text(text, 200, headers);
 });
-app.get('/', c => documentMetadata(new Request(new URL('/index.html', c.req.url), c.req.raw), c.env.ASSETS, c.env.DB, 'home', c.env.APP_ORIGIN));
+app.get('/', c => documentMetadata(new Request(new URL('/index.html' + new URL(c.req.url).search, c.req.url), c.req.raw), c.env.ASSETS, c.env.DB, 'home', c.env.APP_ORIGIN, c.get('nonce')));
 for (const doc of ['index', 'solutions', 'process', 'about', 'contact', 'privacy-policy', 'cookie-policy', 'terms-and-conditions']) {
-  app.get('/' + doc + '.html', c => documentMetadata(c.req.raw, c.env.ASSETS, c.env.DB, doc === 'index' ? 'home' : doc, c.env.APP_ORIGIN));
+  app.get('/' + doc + '.html', c => documentMetadata(c.req.raw, c.env.ASSETS, c.env.DB, doc === 'index' ? 'home' : doc, c.env.APP_ORIGIN, c.get('nonce')));
 }
+
+app.get('/favicon.ico', c => c.redirect('/wp-content/uploads/2026/03/logo2.png', 302));
+app.notFound(c => c.req.method === 'GET' && !/^\/(admin|api|uploads)(\/|$)/.test(c.req.path)
+  ? c.html('<!doctype html><html lang="en"><title>Page not found | Tech Titans Software</title><main><h1>Page not found</h1><a href="/">Tech Titans Software</a></main></html>', 404)
+  : c.text('Not Found', 404));
 
 export default app;

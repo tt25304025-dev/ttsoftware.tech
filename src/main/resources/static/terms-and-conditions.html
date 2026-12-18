@@ -22,10 +22,11 @@
 <link rel="stylesheet" href="tt-icons.css">
 </head>
 <body>
+<a class="tt-skip" href="#tt-main" data-i18n="nav.skip">Skip to content</a>
 
 <div id="tt-shared-header"></div>
 
-<main class="tt-legal tt-reveal">
+<main id="tt-main" class="tt-legal tt-reveal">
   <h1 data-i18n="legal.terms.h1">Terms and Conditions</h1>
   <p class="tt-legal-lead" data-i18n="legal.terms.lead">Last updated: May 2026 · Tech Titans Software</p>
   <p data-i18n="legal.terms.intro">These terms govern your use of this website and how you may engage with Tech Titans Software for information or project discussions. A separate statement of work or contract will apply to paid development work when agreed in writing.</p>
@@ -50,8 +51,8 @@
 </main>
 
 <div id="tt-shared-footer"></div>
-<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top">↑</button>
-<script src="i18n.js"></script>
+<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top" data-i18n-aria="nav.top">↑</button>
+<script type="module" src="i18n.js"></script>
 <script src="shared.js"></script>
 <script src="js/tt-shell.js"></script>
 <script src="/js/cms-frontend.js?v=19"></script>

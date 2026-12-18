@@ -1,3 +1,4 @@
+import { solutionLabels as UI_COPY } from './tt-translations.js';
 /**
  * Tech Titans Software — Integrated Solutions Page Controller
  * Continuous customer journey: Hero -> 7 Consolidated Services -> Our Work ->
@@ -8,212 +9,7 @@
 (function () {
   'use strict';
 
-  /* ── BILINGUAL UI DICTIONARY ─────────────────────────────────────────── */
-  var UI_COPY = {
-    en: {
-      metaTitle: 'Solutions | Tech Titans Software',
-      metaDesc: 'Custom software, web and mobile applications, e-commerce, business systems, AI automation, cloud support, and digital design from Tech Titans Software.',
-      skipToContent: 'Skip to main content',
-      breadcrumbHome: 'Home',
-      breadcrumbCurrent: 'Solutions',
-      titlePrefix: 'Custom Software & Digital Solutions for ',
-      titleAccent1: 'Business',
-      titleAccent2: 'Growth',
-      heroSubtitle: 'From web and mobile apps to AI, cloud and digital marketing — we build practical, scalable solutions that solve real business problems and create long-term value.',
-      ctaPrimary: 'Start Your Project',
-      ctaSecondary: 'Talk to Our Team',
-      propTailoredTitle: 'Tailored Solutions',
-      propTailoredDesc: 'Built for your goals',
-      propSupportTitle: 'End-to-End Support',
-      propSupportDesc: 'Plan · Build · Deploy · Maintain',
-      propSecureTitle: 'Secure & Reliable',
-      propSecureDesc: 'Industry best practices',
-      propBusinessTitle: 'Business Focused',
-      propBusinessDesc: 'Real results that grow',
-      servicesEyebrow: 'OUR SERVICES',
-      servicesHeading: 'Seven core services for real business growth',
-      servicesSub: 'Explore our seven core service areas, key capabilities, and how each solution supports your business.',
-      overviewLabel: 'Service Overview',
-      needsLabel: 'Target Customer Needs',
-      benefitsLabel: 'Business Benefits',
-      capabilitiesLabel: 'Main Capabilities',
-      relatedProjectsLabel: 'Related Projects',
-      consultCta: 'Discuss Your Project',
-      workEyebrow: 'OUR WORK',
-      workHeading: 'Client delivery & internal products',
-      workSub: 'A mix of client projects and our own products, built with real-world experience and care.',
-      viewDetails: 'View Details',
-      visitSite: 'Visit Website',
-      conceptBadge: 'Concept Preview',
-      moreTitle: 'More Projects',
-      moreDesc: 'More client work and products coming soon.',
-      moreCta: 'Discuss your project',
-      globalHeading: 'Built in Sri Lanka. Connected to Japan. Open to the World.',
-      globalSub: 'Digital solutions for businesses and entrepreneurs across cultures and borders.',
-      globalCommunitiesLabel: 'Welcoming Businesses Across Cultures',
-      flagSlAlt: 'National flag of Sri Lanka',
-      flagJpAlt: 'National flag of Japan',
-      flagNpAlt: 'National flag of Nepal',
-      flagBdAlt: 'National flag of Bangladesh',
-      flagMmAlt: 'National flag of Myanmar',
-      flagVnAlt: 'National flag of Vietnam',
-      flagCnAlt: 'National flag of China',
-      flagPhAlt: 'National flag of the Philippines',
-      flagPkAlt: 'National flag of Pakistan',
-      flagInAlt: 'National flag of India',
-      flagIdAlt: 'National flag of Indonesia',
-      flagKrAlt: 'National flag of South Korea',
-      flagThAlt: 'National flag of Thailand',
-      flagBrAlt: 'National flag of Brazil',
-      flagMnAlt: 'National flag of Mongolia',
-      flagKhAlt: 'National flag of Cambodia',
-      flagNgAlt: 'National flag of Nigeria',
-      flagKeAlt: 'National flag of Kenya',
-      flagGhAlt: 'National flag of Ghana',
-      countrySriLanka: 'Sri Lanka',
-      countryJapan: 'Japan',
-      countryNepal: 'Nepal',
-      countryBangladesh: 'Bangladesh',
-      countryMyanmar: 'Myanmar',
-      countryVietnam: 'Vietnam',
-      countryChina: 'China',
-      countryPhilippines: 'Philippines',
-      countryPakistan: 'Pakistan',
-      countryIndia: 'India',
-      countryIndonesia: 'Indonesia',
-      countrySouthKorea: 'South Korea',
-      countryThailand: 'Thailand',
-      countryBrazil: 'Brazil',
-      countryMongolia: 'Mongolia',
-      countryCambodia: 'Cambodia',
-      countryNigeria: 'Nigeria',
-      countryKenya: 'Kenya',
-      countryGhana: 'Ghana',
-      countryWorldwide: 'Worldwide',
-      benefitMultilingualTitle: 'Multilingual Solutions',
-      benefitMultilingualDesc: 'Software and websites designed for multilingual audiences.',
-      benefitIntlTitle: 'International Collaboration',
-      benefitIntlDesc: 'Working with businesses across cultures and borders.',
-      benefitCultureTitle: 'Cross-Cultural Understanding',
-      benefitCultureDesc: 'Connecting Japanese business expectations with international perspectives.',
-      benefitBusinessTitle: 'Business-Focused Solutions',
-      benefitBusinessDesc: 'Custom technology for startups, small businesses and growing companies.',
-      benefitFlexibleTitle: 'Flexible Collaboration',
-      benefitFlexibleDesc: 'Development and communication adapted to project requirements.',
-      benefitPartnerTitle: 'Long-Term Partnership',
-      benefitPartnerDesc: 'Maintenance, support and continuous improvement.',
-      faqEyebrow: 'FAQ',
-      faqHeading: 'Straight answers',
-      faqSub: 'Common questions about our services, process and projects.',
-      ctaEyebrow: 'DISCUSS YOUR PROJECT',
-      ctaHeading: 'Tell us what you are building next',
-      ctaSub: "Share your idea, requirements or challenges. We'll review it and get back to you soon.",
-      ctaBtnPrimary: 'Contact Us',
-      ctaBtnSecondary: 'Explore Services'
-    },
-    ja: {
-      metaTitle: 'サービス | Tech Titans Software',
-      metaDesc: 'Web・モバイルアプリ、ECサイト、業務システム、AI活用・業務自動化、クラウド・運用保守、デザイン・デジタルマーケティングを提供するTech Titans Softwareのサービス一覧。',
-      skipToContent: 'メインコンテンツへスキップ',
-      breadcrumbHome: 'ホーム',
-      breadcrumbCurrent: 'サービス',
-      titlePrefix: 'ビジネスの成長を支える',
-      titleAccent1: 'カスタム開発',
-      titleAccent2: 'デジタルソリューション',
-      heroSubtitle: 'Web・モバイルアプリからAI、クラウド、デジタルマーケティングまで。現場の課題を解決し、長期的な価値を生む実践的でスケーラブルなシステムを構築します。',
-      ctaPrimary: 'プロジェクトを相談する',
-      ctaSecondary: 'チームに相談',
-      propTailoredTitle: '最適なカスタム設計',
-      propTailoredDesc: '目的に合わせた柔軟な開発',
-      propSupportTitle: '一貫した伴走支援',
-      propSupportDesc: '企画 · 開発 · 公開 · 保守',
-      propSecureTitle: '安全性と信頼性',
-      propSecureDesc: 'ベストプラクティス準拠',
-      propBusinessTitle: 'ビジネス成果重視',
-      propBusinessDesc: '成長につながる実践的価値',
-      servicesEyebrow: 'サービス紹介',
-      servicesHeading: '事業成長を支える7つの主要サービス',
-      servicesSub: '7つの専門領域、対応可能な技術・機能、ビジネスへの導入効果をご確認いただけます。',
-      overviewLabel: 'サービス概要',
-      needsLabel: '想定される課題・ニーズ',
-      benefitsLabel: '導入メリット',
-      capabilitiesLabel: '主な対応領域・機能',
-      relatedProjectsLabel: '関連プロジェクト',
-      consultCta: 'プロジェクトを相談する',
-      workEyebrow: '開発実績',
-      workHeading: '開発実績・自社開発プロダクト',
-      workSub: 'クライアント案件と自社開発プロダクトの両輪で、実務に根ざしたものづくりを行っています。',
-      viewDetails: '詳細を見る',
-      visitSite: '公開サイトを見る',
-      conceptBadge: '開発中',
-      moreTitle: 'その他の実績',
-      moreDesc: '新たなクライアント実績や自社製品を順次公開予定です。',
-      moreCta: 'プロジェクトについて相談',
-      globalHeading: 'スリランカから日本へ、そして世界へ。',
-      globalSub: '文化や国境を越え、企業や起業家のビジネスを支えるデジタルソリューションを提供します。',
-      globalCommunitiesLabel: '多様な国・文化のビジネスをサポート',
-      flagSlAlt: 'スリランカ国旗',
-      flagJpAlt: '日本国旗',
-      flagNpAlt: 'ネパール国旗',
-      flagBdAlt: 'バングラデシュ国旗',
-      flagMmAlt: 'ミャンマー国旗',
-      flagVnAlt: 'ベトナム国旗',
-      flagCnAlt: '中国国旗',
-      flagPhAlt: 'フィリピン国旗',
-      flagPkAlt: 'パキスタン国旗',
-      flagInAlt: 'インド国旗',
-      flagIdAlt: 'インドネシア国旗',
-      flagKrAlt: '韓国国旗',
-      flagThAlt: 'タイ国旗',
-      flagBrAlt: 'ブラジル国旗',
-      flagMnAlt: 'モンゴル国旗',
-      flagKhAlt: 'カンボジア国旗',
-      flagNgAlt: 'ナイジェリア国旗',
-      flagKeAlt: 'ケニア国旗',
-      flagGhAlt: 'ガーナ国旗',
-      countrySriLanka: 'スリランカ',
-      countryJapan: '日本',
-      countryNepal: 'ネパール',
-      countryBangladesh: 'バングラデシュ',
-      countryMyanmar: 'ミャンマー',
-      countryVietnam: 'ベトナム',
-      countryChina: '中国',
-      countryPhilippines: 'フィリピン',
-      countryPakistan: 'パキスタン',
-      countryIndia: 'インド',
-      countryIndonesia: 'インドネシア',
-      countrySouthKorea: '韓国',
-      countryThailand: 'タイ',
-      countryBrazil: 'ブラジル',
-      countryMongolia: 'モンゴル',
-      countryCambodia: 'カンボジア',
-      countryNigeria: 'ナイジェリア',
-      countryKenya: 'ケニア',
-      countryGhana: 'ガーナ',
-      countryWorldwide: '世界各地',
-      benefitMultilingualTitle: '多言語対応',
-      benefitMultilingualDesc: '多言語ユーザーを想定したWebサイトやソフトウェアを設計・開発します。',
-      benefitIntlTitle: '国際的なビジネス連携',
-      benefitIntlDesc: '文化や国境を越えて、多様な企業と連携しながら開発を進めます。',
-      benefitCultureTitle: '異文化理解',
-      benefitCultureDesc: '日本のビジネス品質への期待と国際的な視点を結びつけます。',
-      benefitBusinessTitle: 'ビジネスに合わせたシステム開発',
-      benefitBusinessDesc: 'スタートアップから中小・成長企業まで、事業に最適な技術を提供します。',
-      benefitFlexibleTitle: '柔軟な協業体制',
-      benefitFlexibleDesc: 'プロジェクトの要件や進行に合わせて、柔軟な開発・連絡体制を構築します。',
-      benefitPartnerTitle: '長期的な技術支援',
-      benefitPartnerDesc: '公開後の保守・サポートから継続的な機能改善まで伴走します。',
-      faqEyebrow: 'よくあるご質問',
-      faqHeading: 'よくあるご質問',
-      faqSub: 'サービス内容、開発の流れ、対応体制についてのよくあるご質問です。',
-      ctaEyebrow: '開発のご相談',
-      ctaHeading: '次のプロジェクトについてお聞かせください',
-      ctaSub: '構想段階のアイデアや現在の課題をお送りください。内容を確認の上、担当者よりご連絡いたします。',
-      ctaBtnPrimary: 'お問い合わせ',
-      ctaBtnSecondary: 'サービス一覧を見る'
-    }
-  };
-
+  var unavailable = false;
   var SERVICES = [];
   var PROJECTS = [];
   var FAQS = [];
@@ -258,11 +54,13 @@
     if (metaDesc && !metaDesc.hasAttribute('data-tt-cms-seo')) metaDesc.setAttribute('content', ui('metaDesc'));
 
     document.querySelectorAll('[data-sol-i18n]').forEach(function (el) {
+      if (el.closest('[data-tt-editorial], [data-tt-cms]')) return;
       var val = ui(el.getAttribute('data-sol-i18n'));
       if (val) el.textContent = val;
     });
 
     document.querySelectorAll('[data-sol-i18n-alt]').forEach(function (el) {
+      if (el.closest('[data-tt-editorial], [data-tt-cms]')) return;
       var val = ui(el.getAttribute('data-sol-i18n-alt'));
       if (val) el.setAttribute('alt', val);
     });
@@ -295,7 +93,7 @@
       if (current.nodeType === Node.ELEMENT_NODE && next.nodeType === Node.ELEMENT_NODE) {
         if (current.classList.contains('tt-sol-service-panel__media') ||
             current.classList.contains('tt-sol-project-card__media')) return;
-        ['aria-label', 'aria-expanded', 'hidden'].forEach(function (name) {
+        ['aria-label', 'aria-expanded', 'hidden', 'inert'].forEach(function (name) {
           if (next.hasAttribute(name)) current.setAttribute(name, next.getAttribute(name));
           else current.removeAttribute(name);
         });
@@ -318,6 +116,10 @@
   function renderServices() {
     var container = document.getElementById('tt-sol-services-list');
     if (!container) return;
+    if (!SERVICES.length) {
+      container.textContent = ui(unavailable ? 'unavailable' : 'noServices');
+      return;
+    }
 
     var lang = getLang();
 
@@ -358,7 +160,7 @@
               '<span class="tt-sol-service-card__toggle-bar tt-sol-service-card__toggle-bar--v"></span>' +
             '</span>' +
           '</button>' +
-          '<div class="tt-sol-service-card__panel" id="' + panelId + '">' +
+          '<div class="tt-sol-service-card__panel" id="' + panelId + '"' + (isOpen ? '' : ' inert') + '>' +
             '<div class="tt-sol-service-card__panel-inner">' +
               '<div class="tt-sol-service-panel__showcase">' +
                 mediaHtml +
@@ -476,6 +278,7 @@
       var prevCard = container.querySelector('[data-service-id="' + prevId + '"]');
       if (prevCard) {
         prevCard.classList.remove('is-open');
+        prevCard.querySelector('.tt-sol-service-card__panel').inert = true;
         var prevBtn = prevCard.querySelector('.tt-sol-service-card__trigger');
         if (prevBtn) prevBtn.setAttribute('aria-expanded', 'false');
       }
@@ -485,6 +288,7 @@
       var nextCard = container.querySelector('[data-service-id="' + serviceId + '"]');
       if (nextCard) {
         nextCard.classList.add('is-open');
+        nextCard.querySelector('.tt-sol-service-card__panel').inert = false;
         var nextBtn = nextCard.querySelector('.tt-sol-service-card__trigger');
         if (nextBtn) nextBtn.setAttribute('aria-expanded', 'true');
         animatePanelOpen(nextCard);
@@ -497,6 +301,10 @@
     var grid = document.getElementById('tt-sol-projects-grid');
     if (!grid) return;
 
+    if (!PROJECTS.length) {
+      grid.textContent = ui(unavailable ? 'unavailable' : 'noProjects');
+      return;
+    }
     var lang = getLang();
 
     var cardsHtml = PROJECTS.map(function (project) {
@@ -546,6 +354,7 @@
     setCardContent(grid, cardsHtml + moreCardHtml);
   }
 
+  var returnFocus;
   function openProjectModal(projectId) {
     var modal = document.getElementById('tt-sol-project-modal');
     var body = document.getElementById('tt-sol-modal-body');
@@ -579,6 +388,7 @@
       '</div>';
 
     modal.dataset.projectId = projectId;
+    if (modal.hidden) returnFocus = document.activeElement;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     var closeBtn = modal.querySelector('.tt-sol-modal__close');
@@ -590,6 +400,7 @@
     if (!modal || modal.hidden) return;
     modal.hidden = true;
     document.body.style.overflow = '';
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
   }
 
   /* ── RENDER FAQ ──────────────────────────────────────────────────────── */
@@ -611,7 +422,7 @@
     }
 
     var lang = getLang();
-    container.innerHTML = FAQS.map(function (item) {
+    setCardContent(container, FAQS.map(function (item) {
       var copy = item[lang] || item.en;
       var isOpen = openFaqIds.has(item.id);
       var panelId = 'tt-sol-faq-panel-' + item.id;
@@ -622,14 +433,14 @@
             '<span>' + copy.question + '</span>' +
             cIcon('chevron-down', 20, 'tt-sol-faq-item__chevron') +
           '</button>' +
-          '<div class="tt-sol-faq-item__panel" id="' + panelId + '">' +
+          '<div class="tt-sol-faq-item__panel" id="' + panelId + '"' + (isOpen ? '' : ' inert') + '>' +
             '<div class="tt-sol-faq-item__panel-inner">' +
               '<p class="tt-sol-faq-item__answer">' + copy.answer + '</p>' +
             '</div>' +
           '</div>' +
         '</article>'
       );
-    }).join('');
+    }).join(''));
   }
 
   /* ── LEGACY HASH & QUERY COMPATIBILITY ───────────────────────────────── */
@@ -658,10 +469,10 @@
       });
     } else if (h === 'work' || h === 'our-work') {
       var workEl = document.getElementById('our-work');
-      if (workEl) setTimeout(function () { workEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }, 120);
+      if (workEl) requestAnimationFrame(function () { workEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); });
     } else if (h === 'services' || h === 'our-services') {
       var svcEl = document.getElementById('our-services');
-      if (svcEl) setTimeout(function () { svcEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }, 120);
+      if (svcEl) requestAnimationFrame(function () { svcEl.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); });
     }
   }
 
@@ -799,10 +610,10 @@
     applySolTranslations();
     initAnimations();
     var data = await window.ttSolutionsData;
+    unavailable = data.unavailable;
     SERVICES = data.services;
     PROJECTS = data.projects;
     FAQS = data.faqs;
-    applySolTranslations();
     renderServices();
     renderProjects();
     renderFaq();
@@ -848,6 +659,7 @@
     document.addEventListener('click', function (e) {
       var openBtn = e.target.closest('[data-open-project]');
       if (openBtn) {
+        e.preventDefault();
         var pid = openBtn.getAttribute('data-open-project');
         if (pid) openProjectModal(pid);
         return;
@@ -864,7 +676,14 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      var modal = document.getElementById('tt-sol-project-modal');
+      if (!modal || modal.hidden) return;
       if (e.key === 'Escape') closeProjectModal();
+      if (e.key !== 'Tab') return;
+      var focusable = modal.querySelectorAll('button:not([disabled]), a[href]');
+      var first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
 
     document.addEventListener('tt:langchange', function () {
@@ -876,20 +695,6 @@
       if (modal && !modal.hidden && modal.dataset.projectId) openProjectModal(modal.dataset.projectId);
     });
 
-    var lastVisibleRefresh = Date.now();
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState !== 'visible' || typeof window.ttReloadSolutionsData !== 'function') return;
-      if (Date.now() - lastVisibleRefresh < 30000) return;
-      lastVisibleRefresh = Date.now();
-      window.ttReloadSolutionsData().then(function (fresh) {
-        SERVICES = fresh.services;
-        PROJECTS = fresh.projects;
-        FAQS = fresh.faqs;
-        renderServices();
-        renderProjects();
-        renderFaq();
-      }).catch(function () {});
-    });
   }
 
   if (document.readyState === 'loading') {

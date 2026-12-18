@@ -63,9 +63,8 @@
     };
   }
 
-  function loadCatalogue(bust) {
-    var url = '/api/solutions-catalogue' + (bust ? ('?t=' + Date.now()) : '');
-    return fetch(url, {
+  function loadCatalogue() {
+    return fetch('/api/solutions-catalogue', {
       credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(5000)
     }).then(function (response) {
       if (!response.ok) throw new Error('Catalogue unavailable');
@@ -73,9 +72,8 @@
     }).then(normalize);
   }
 
-  window.ttReloadSolutionsData = function () { return loadCatalogue(true); };
   // Start once, before the existing controller initializes the card animations.
-  window.ttSolutionsData = loadCatalogue(false).catch(function () {
-    return { services: [], projects: [], faqs: [] };
+  window.ttSolutionsData = loadCatalogue().catch(function () {
+    return { unavailable: true, services: [], projects: [], faqs: [] };
   });
 })();

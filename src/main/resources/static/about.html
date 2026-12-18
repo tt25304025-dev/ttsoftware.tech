@@ -37,9 +37,11 @@
 <link rel="stylesheet" href="tt-icons.css">
 </head>
 <body>
+<a class="tt-skip" href="#tt-main" data-i18n="nav.skip">Skip to content</a>
 
 <!-- HEADER -->
 <div id="tt-shared-header"></div>
+<main id="tt-main">
 
 <!-- ═══════════════════════════════════════ -->
 <section class="ab-hero" id="ab-hero">
@@ -121,28 +123,28 @@
         <div class="ab-feature-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-layers"></use></svg>
         </div>
-        <h4 data-i18n="about.feat1Title">Innovation First</h4>
+        <h3 data-i18n="about.feat1Title">Innovation First</h3>
         <p data-i18n="about.feat1Text">We use the latest technologies to build future-ready solutions.</p>
       </div>
       <div class="ab-feature-card tt-reveal delay-2">
         <div class="ab-feature-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg>
         </div>
-        <h4 data-i18n="about.feat2Title">Quality Driven</h4>
+        <h3 data-i18n="about.feat2Title">Quality Driven</h3>
         <p data-i18n="about.feat2Text">Clean code, best practices, and testing in everything we build.</p>
       </div>
       <div class="ab-feature-card tt-reveal delay-3">
         <div class="ab-feature-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-group"></use></svg>
         </div>
-        <h4 data-i18n="about.feat3Title">Client Success</h4>
+        <h3 data-i18n="about.feat3Title">Client Success</h3>
         <p data-i18n="about.feat3Text">We focus on results that bring real growth to your business.</p>
       </div>
       <div class="ab-feature-card tt-reveal delay-4">
         <div class="ab-feature-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-globe"></use></svg>
         </div>
-        <h4 data-i18n="about.feat4Title">Global Mindset</h4>
+        <h3 data-i18n="about.feat4Title">Global Mindset</h3>
         <p data-i18n="about.feat4Text">Built for Japan, Sri Lanka, and the world.</p>
       </div>
     </div>
@@ -211,46 +213,17 @@
     </div>
 
     <div class="ab-global-visual tt-reveal">
-      <img src="map.png" alt="Global reach map" loading="lazy">
+      <img width="1774" height="887" src="map.png" alt="Global reach map" loading="lazy">
     </div>
 
-    <div class="ab-stats-grid">
-      <div class="ab-stat-card tt-reveal delay-1" data-stat-key="years_of_service">
-        <div class="ab-stat-icon" aria-hidden="true">
-          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-time"></use></svg>
-        </div>
-        <span class="ab-stat-num">2+</span>
-        <span class="ab-stat-label" data-i18n="home.statYears">Years of Service</span>
-      </div>
-      <div class="ab-stat-card tt-reveal delay-2" data-stat-key="completed_projects">
-        <div class="ab-stat-icon" aria-hidden="true">
-          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg>
-        </div>
-        <span class="ab-stat-num">4+</span>
-        <span class="ab-stat-label" data-i18n="home.statProjects">Completed Projects</span>
-      </div>
-      <div class="ab-stat-card tt-reveal delay-3" data-stat-key="internal_products">
-        <div class="ab-stat-icon" aria-hidden="true">
-          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-layers"></use></svg>
-        </div>
-        <span class="ab-stat-num">3</span>
-        <span class="ab-stat-label" data-i18n="home.statProducts">Internal Products</span>
-      </div>
-      <div class="ab-stat-card tt-reveal delay-4" data-stat-key="team_members">
-        <div class="ab-stat-icon" aria-hidden="true">
-          <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-group"></use></svg>
-        </div>
-        <span class="ab-stat-num">3</span>
-        <span class="ab-stat-label" data-i18n="home.statTeam">Team Members</span>
-      </div>
-    </div>
+    <div class="ab-stats-grid"></div>
   </div>
 </section>
 
 <!-- ═══════════════════════════════════════ -->
 <section class="ab-section ab-philosophy" id="ab-philosophy">
   <div class="ab-philosophy-bg" aria-hidden="true">
-    <img class="ab-phil-bg-art" src="wp-content/uploads/2026/05/about/philosophy-unified-bg.png" alt="">
+    <img width="1536" height="1024" class="ab-phil-bg-art" src="wp-content/uploads/2026/05/about/philosophy-unified-bg.png" alt="">
     <div class="ab-phil-fog ab-phil-fog--blend"></div>
     <div class="ab-phil-particles" id="ab-phil-particles"></div>
     <div class="ab-phil-vignette"></div>
@@ -314,16 +287,18 @@
 </section>
 
 <!-- FOOTER -->
+</main>
 <div id="tt-shared-footer"></div>
 
-<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top"><svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-up"></use></svg></button>
-<script src="i18n.js"></script>
+<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top" data-i18n-aria="nav.top"><svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-up"></use></svg></button>
+<script type="module" src="i18n.js"></script>
 <script src="shared.js"></script>
 <script src="js/tt-shell.js"></script>
 <script>
 /* â"€â"€ About Page Enhanced Interactions â"€â"€ */
 (function(){
   'use strict';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var colors=['#00e5ff','#7b2fff','#00b4ff','#a855f7','#fc5778','#00e5c8'];
 
   /* Spawn particles in containers */
@@ -370,31 +345,6 @@
     document.querySelectorAll('.ab-founder-card').forEach(bindCardTilt);
   });
 
-  /* Counter animation for stats */
-  var counted=false;
-  function animateCounters(){
-    if(counted)return;
-    var stats=document.querySelectorAll('.ab-stat-num');
-    if(!stats.length)return;
-    var r=stats[0].getBoundingClientRect();
-    if(r.top<window.innerHeight*.85){
-      counted=true;
-      stats.forEach(function(el){
-        var target=parseInt(el.textContent);
-        var suffix=el.textContent.replace(/[0-9]/g,'');
-        var dur=1500;var start=0;var startTime=null;
-        function step(ts){
-          if(!startTime)startTime=ts;
-          var p=Math.min((ts-startTime)/dur,1);
-          var ease=1-Math.pow(1-p,3);
-          el.textContent=Math.floor(ease*target)+suffix;
-          if(p<1)requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      });
-    }
-  }
-  window.addEventListener('scroll',animateCounters,{passive:true});
 })();
 </script>
 <script src="/js/cms-frontend.js?v=19"></script>
