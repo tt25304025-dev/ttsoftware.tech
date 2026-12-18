@@ -34,6 +34,10 @@ const production = config.env?.production;
 if (!staging || !production) {
   errors.push('Both "env.staging" and "env.production" must be defined.');
 } else {
+  if (staging.vars?.APP_ENV !== 'staging' || staging.vars.EMAIL_MODE !== 'disabled' || staging.vars.EMAIL_NOTIFY_TO) {
+    errors.push('Staging must explicitly disable outgoing mail and use APP_ENV staging.');
+  }
+  if (production.vars?.APP_ENV !== 'production') errors.push('Production requires APP_ENV production.');
   // Verify isolation between staging and production
   if (staging.name === production.name) {
     errors.push(`Staging and production Worker names must be distinct (found "${staging.name}").`);

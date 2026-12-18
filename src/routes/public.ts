@@ -1,13 +1,12 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { query, rows, timestamp } from '../db/repository';
+import { query, timestamp } from '../db/repository';
 import { allowAttempt } from '../services/rate-limit';
 import { sendEmail } from '../services/email';
 import { solutionsCatalogue } from '../services/solutions-catalogue';
-import { safeUrl } from '../security';
 import { budgets, companyStatistics, defaultHero, hero, pageKey, publicList, publicListNames,
-  publicSettings, settingValue, stories } from '../services/public-content';
+  publicSettings, resolvedSettings, stories } from '../services/public-content';
 import type { AppEnv } from '../types';
 
 export const publicApi = new Hono<AppEnv>();
@@ -54,21 +53,7 @@ publicApi.get('/budget-ranges', async c =>
   c.json(await budgets(c.env.DB)));
 
 publicApi.get('/settings', async c => {
-  const [settings, profiles] = await Promise.all([
-    rows(c.env.DB, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
-      publicSettings.map(() => '?').join(', ') + ')', publicSettings),
-    rows(c.env.DB, 'SELECT platform, profile_url, enabled FROM social_profiles ORDER BY display_order, id').catch(() => []),
-  ]);
-  const data = Object.fromEntries(settings.map(row => [String(row.setting_key), settingValue(String(row.setting_key), row.setting_value)]));
-  for (const profile of profiles) {
-    const rawPlatform = String(profile.platform ?? '').trim().toLowerCase();
-    const key = rawPlatform === 'x' ? 'social_twitter' : `social_${rawPlatform}`;
-    if (!publicSettings.includes(key)) continue;
-    const enabled = profile.enabled === 1;
-    const url = enabled ? (safeUrl(profile.profile_url) ?? '') : '';
-    data[key] = url;
-    if (rawPlatform === 'tiktok') data.social_tiktok_enabled = enabled && url ? 'true' : 'false';
-  }
+  const data = await resolvedSettings(c.env.DB);
   return c.json(data);
 });
 
@@ -76,9 +61,8 @@ publicApi.get('/settings/:key', async c => {
   const key = c.req.param('key');
   const canonical = key.toLowerCase();
   if (!publicSettings.includes(canonical)) return c.body(null, 404);
-  const value = await query(c.env.DB, 'SELECT setting_value FROM site_settings WHERE setting_key = ?', [canonical])
-    .first<string>('setting_value');
-  return c.json({ key, value: settingValue(canonical, value) });
+  const data = await resolvedSettings(c.env.DB);
+  return c.json({ key, value: data[canonical] ?? '' });
 });
 
 const optional = (max: number) => z.string().max(max).nullish().transform(value => value?.trim() ?? '');
@@ -116,7 +100,10 @@ publicApi.post('/contact', bodyLimit({ maxSize: 150_000 }), async c => {
     data.subject, data.message, ip, timestamp(now), data.email, timestamp(new Date(now.getTime() - 120_000)), data.message]).first<number>('id');
   if (id && c.env.EMAIL_NOTIFY_TO) {
     c.executionCtx.waitUntil(sendEmail(c.env, { to: c.env.EMAIL_NOTIFY_TO, subject: 'New Tech Titans inquiry',
-      text: 'A new inquiry is available in the Admin Dashboard.', key: 'contact-notification/' + id }));
+      text: 'A new inquiry is available in the Admin Dashboard.', key: 'contact-notification/' + id })
+      .then(delivery => query(c.env.DB, 'UPDATE contact_messages SET notification_status = ? WHERE id = ?',
+        [delivery.state, id]).run())
+      .catch(() => console.error(JSON.stringify({ event: 'notification_status_failed', requestId: c.get('requestId') }))));
   }
   return c.json(id ? contactSuccess :
     { success: true, message: "Your message has already been received. We'll be in touch soon!" });

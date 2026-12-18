@@ -7,6 +7,7 @@ type Email = { to: string; subject: string; text: string; key: string };
 
 export function emailMode(env: Bindings) {
   if (env.APP_ENV === 'local') return 'mock';
+  if (env.APP_ENV !== 'production') return 'disabled';
   return env.EMAIL_MODE === 'resend' && env.EMAIL_FROM && env.EMAIL_API_KEY ? 'resend' : 'disabled';
 }
 

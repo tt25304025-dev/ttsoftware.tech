@@ -37,8 +37,10 @@
 <link rel="stylesheet" href="tt-icons.css">
 </head>
 <body>
+<a class="tt-skip" href="#tt-main" data-i18n="nav.skip">Skip to content</a>
 
 <div id="tt-shared-header"></div>
+<main id="tt-main">
 
 <!-- ═══════════════════════════════════════════════════
      1. CINEMATIC HERO
@@ -87,28 +89,28 @@
         <div class="ct-hero-feat-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-flash"></use></svg>
         </div>
-        <h4 data-i18n="contact.feat1Title">Quick Response</h4>
-        <p data-i18n="contact.feat1Text">We reply within 24 hours</p>
+        <h2 data-i18n="contact.feat1Title">Quick Response</h2>
+        <p data-i18n="contact.feat1Text">We reply by email</p>
       </div>
       <div class="ct-hero-feat tt-reveal delay-2">
         <div class="ct-hero-feat-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-security"></use></svg>
         </div>
-        <h4 data-i18n="contact.feat2Title">Secure Communication</h4>
+        <h2 data-i18n="contact.feat2Title">Secure Communication</h2>
         <p data-i18n="contact.feat2Text">Your data is safe with us</p>
       </div>
       <div class="ct-hero-feat tt-reveal delay-3">
         <div class="ct-hero-feat-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-information"></use></svg>
         </div>
-        <h4 data-i18n="contact.feat3Title">Expert Guidance</h4>
+        <h2 data-i18n="contact.feat3Title">Expert Guidance</h2>
         <p data-i18n="contact.feat3Text">Solutions tailored for you</p>
       </div>
       <div class="ct-hero-feat tt-reveal delay-4">
         <div class="ct-hero-feat-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-globe"></use></svg>
         </div>
-        <h4 data-i18n="contact.feat4Title">Global Support</h4>
+        <h2 data-i18n="contact.feat4Title">Global Support</h2>
         <p data-i18n="contact.feat4Text">Japan · Sri Lanka · Worldwide</p>
       </div>
     </div>
@@ -140,19 +142,19 @@
           <div class="ct-form-row">
             <div class="ct-field">
               <label for="ct-name" data-i18n="contact.labelName">Name *</label>
-              <input type="text" id="ct-name" name="Name" required placeholder="Your full name" data-i18n-placeholder="contact.placeholderName">
+              <input type="text" id="ct-name" autocomplete="name" maxlength="200" name="Name" required placeholder="Your full name" data-i18n-placeholder="contact.placeholderName">
               <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-user"></use></svg></div>
             </div>
             <div class="ct-field">
               <label for="ct-email" data-i18n="contact.labelEmail">Email *</label>
-              <input type="email" id="ct-email" name="Email" required placeholder="your@email.com">
+              <input type="email" id="ct-email" autocomplete="email" maxlength="200" name="Email" required placeholder="your@email.com">
               <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-email"></use></svg></div>
             </div>
           </div>
           <div class="ct-form-row">
             <div class="ct-field">
               <label for="ct-company" data-i18n="contact.labelCompany">Company</label>
-              <input type="text" id="ct-company" name="Company" placeholder="Company name (optional)" data-i18n-placeholder="contact.placeholderCompany">
+              <input type="text" id="ct-company" autocomplete="organization" maxlength="200" name="Company" placeholder="Company name (optional)" data-i18n-placeholder="contact.placeholderCompany">
               <div class="ct-field-icon" aria-hidden="true"><svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-building"></use></svg></div>
             </div>
             <div class="ct-field">
@@ -166,6 +168,8 @@
                 <option value="SaaS Platform Development" data-i18n="contact.optSaas">SaaS Platform Development</option>
                 <option value="Business Management Systems" data-i18n="contact.optBusiness">Business Management Systems</option>
                 <option value="Cloud Deployment Support" data-i18n="contact.optCloud">Cloud Deployment Support</option>
+                <option value="Mobile App Development" data-i18n="contact.optMobile">Mobile App Development</option>
+                <option value="UI/UX Design" data-i18n="contact.optDesign">UI/UX Design</option>
                 <option value="Other" data-i18n="contact.optOther">Other</option>
               </select>
             </div>
@@ -178,16 +182,18 @@
           </div>
           <div id="ct-budget-custom-wrap" class="ct-field" style="display:none" hidden>
             <label for="ct-budget-custom" data-i18n="contact.labelCustomBudget">Your Budget</label>
-            <input type="text" id="ct-budget-custom" name="CustomBudget" placeholder="Example: ¥80,000 or LKR 200,000" autocomplete="off" data-i18n-placeholder="contact.placeholderCustomBudget"/>
+            <input type="text" id="ct-budget-custom" maxlength="500" name="CustomBudget" placeholder="Example: ¥80,000 or LKR 200,000" autocomplete="off" data-i18n-placeholder="contact.placeholderCustomBudget"/>
           </div>
           <div class="ct-field">
             <label for="ct-message" data-i18n="contact.labelMessage">Message *</label>
-            <textarea id="ct-message" name="Message" required placeholder="Tell us about your project — goals, timeline, features you need..." data-i18n-placeholder="contact.placeholderMessage"></textarea>
+            <textarea id="ct-message" maxlength="20000" name="Message" required placeholder="Tell us about your project — goals, timeline, features you need..." data-i18n-placeholder="contact.placeholderMessage"></textarea>
           </div>
           <div class="ct-form-note">
             <svg class="tt-icon tt-icon--16 tt-icon--accent" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-information"></use></svg>
-            <span data-i18n="contact.formNote">This form and your email will be sent to the message handler. A ticket will be created and our team will respond shortly.</span>
+            <span data-i18n="contact.formNote">We use the information you provide to review your request and reply by email.</span>
           </div>
+          <a class="ct-privacy" href="privacy-policy.html" data-i18n="footer.privacy">Privacy policy</a>
+          <p id="ct-error" role="alert" tabindex="-1"></p>
           <div class="ct-form-actions">
             <button type="submit" class="ct-btn-glow">
               <span data-i18n="contact.submitBtn">Send Project Request</span>
@@ -211,7 +217,7 @@
             <div class="ct-info-icon" aria-hidden="true">
               <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-phone"></use></svg>
             </div>
-            <div class="ct-info-text"><h4 data-i18n="contact.phoneLabel">Phone</h4><p><a href="tel:07089343253">07089343253</a></p></div>
+            <div class="ct-info-text"><h4 data-i18n="contact.phoneLabel">Phone</h4><p><a href="tel:+817089343253">+81 70-8934-3253</a></p></div>
           </div>
           <div class="ct-info-item ct-info-item--wa">
             <div class="ct-info-icon ct-info-icon--wa" aria-hidden="true">
@@ -238,30 +244,13 @@
 
         <div class="tt-glass-card ct-email-cta">
           <h4 data-i18n="contact.emailCardTitle">Prefer Email Directly?</h4>
-          <p data-i18n="contact.emailCardText">Send us your project details and we'll get back to you within 24 hours.</p>
+          <p data-i18n="contact.emailCardText">Send us your project details and we'll get back to you.</p>
           <a href="mailto:rttthushan@gmail.com?subject=Project%20Inquiry%20-%20Tech%20Titans" class="tt-btn tt-btn--outline">
             <span data-i18n="contact.emailCardBtn">Email Us Directly</span>
             <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
           </a>
         </div>
 
-        <div class="tt-glass-card ct-next-card">
-          <h4 data-i18n="contact.nextTitle">What Happens Next?</h4>
-          <div class="ct-next-steps">
-            <div class="ct-next-step">
-              <span class="ct-next-num">1</span>
-              <p data-i18n="contact.nextStep1">We review your project details within 24 hours</p>
-            </div>
-            <div class="ct-next-step">
-              <span class="ct-next-num">2</span>
-              <p data-i18n="contact.nextStep2">Schedule a free consultation call</p>
-            </div>
-            <div class="ct-next-step">
-              <span class="ct-next-num">3</span>
-              <p data-i18n="contact.nextStep3">Receive a tailored plan &amp; proposal</p>
-            </div>
-          </div>
-        </div>
       </div>
 
     </div>
@@ -301,15 +290,15 @@
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-document"></use></svg>
         </div>
         <div class="ct-process-num">1</div>
-        <h4 data-i18n="contact.proc1Title">We Review Your Request</h4>
-        <p data-i18n="contact.proc1Text">Our team carefully analyzes your requirements, goals, and technical needs within 24 hours.</p>
+        <h3 data-i18n="contact.proc1Title">We Review Your Request</h3>
+        <p data-i18n="contact.proc1Text">Our team carefully analyzes your requirements, goals, and technical needs.</p>
       </div>
       <div class="ct-process-card tt-reveal delay-2">
         <div class="ct-process-icon" aria-hidden="true">
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-calendar"></use></svg>
         </div>
         <div class="ct-process-num">2</div>
-        <h4 data-i18n="contact.proc2Title">Schedule Consultation</h4>
+        <h3 data-i18n="contact.proc2Title">Schedule Consultation</h3>
         <p data-i18n="contact.proc2Text">We set up a free strategy call to discuss scope, timeline, and the best approach for your project.</p>
       </div>
       <div class="ct-process-card tt-reveal delay-3">
@@ -317,7 +306,7 @@
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-star"></use></svg>
         </div>
         <div class="ct-process-num">3</div>
-        <h4 data-i18n="contact.proc3Title">Build Project Roadmap</h4>
+        <h3 data-i18n="contact.proc3Title">Build Project Roadmap</h3>
         <p data-i18n="contact.proc3Text">We deliver a detailed proposal with architecture, milestones, timeline, and transparent pricing.</p>
       </div>
       <div class="ct-process-card tt-reveal delay-4">
@@ -325,7 +314,7 @@
           <svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-code"></use></svg>
         </div>
         <div class="ct-process-num">4</div>
-        <h4 data-i18n="contact.proc4Title">Begin Development</h4>
+        <h3 data-i18n="contact.proc4Title">Begin Development</h3>
         <p data-i18n="contact.proc4Text">Our engineering team starts building your solution with agile sprints and regular progress updates.</p>
       </div>
     </div>
@@ -352,7 +341,7 @@
         <svg class="tt-icon tt-icon--16 tt-icon--arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-arrow-right"></use></svg>
       </a>
       <a href="mailto:rttthushan@gmail.com?subject=Consultation%20-%20Tech%20Titans" class="tt-btn tt-btn--outline">
-        <span data-i18n="contact.ctaBookBtn">Book a Consultation</span>
+        <span data-i18n="contact.ctaBookBtn">Request a Consultation</span>
         <svg class="tt-icon tt-icon--16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-calendar"></use></svg>
       </a>
       <a href="https://wa.me/message/W6UGJAKHPP27I1" class="ct-btn-wa" target="_blank" rel="noopener noreferrer">
@@ -363,9 +352,10 @@
   </div>
 </section>
 
+</main>
 <div id="tt-shared-footer"></div>
-<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top"><svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-up"></use></svg></button>
-<script src="i18n.js"></script>
+<button class="tt-back-to-top" id="tt-back-top" aria-label="Back to top" data-i18n-aria="nav.top"><svg class="tt-icon tt-icon--20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-chevron-up"></use></svg></button>
+<script type="module" src="i18n.js"></script>
 <script src="shared.js"></script>
 <script src="js/tt-shell.js"></script>
 <script>
@@ -406,6 +396,9 @@
   form.addEventListener('submit', function(e) {
     e.preventDefault();
     var btn = form.querySelector('[type=submit]');
+    if (btn.disabled) return;
+    var error = document.getElementById('ct-error');
+    error.textContent = '';
     var origText = btn.innerHTML;
     var tFn = function(k, fb) { return (window.TT_I18N && window.TT_I18N.t) ? window.TT_I18N.t(k) : fb; };
     var isJa = window.TT_I18N && window.TT_I18N.getLang && window.TT_I18N.getLang() === 'ja';
@@ -443,17 +436,21 @@
         var sMsg = isJa ? tFn('contact.successMsg', 'Your message has been received.') : (res.message || tFn('contact.successMsg', 'Your message has been received.'));
         form.innerHTML = '<div style="text-align:center;padding:3rem 2rem"><div style="margin-bottom:1rem"><svg class="tt-icon tt-icon--32 tt-icon--success" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg></div><h3 style="font-size:2.2rem;margin-bottom:1rem;color:#00e5c8">' + sTitle + '</h3><p style="color:rgba(250,250,250,.65)" id="ct-success-text"></p></div>';
         var successText = document.getElementById('ct-success-text');
-        if (successText) successText.textContent = sMsg;
+        successText.textContent = sMsg;
+        successText.tabIndex = -1;
+        successText.focus();
       } else {
         btn.disabled = false;
         btn.innerHTML = origText;
-        alert(tFn('contact.errorGeneric', 'Something went wrong. Please try again.'));
+        error.textContent = tFn('contact.errorGeneric', 'Something went wrong. Please try again.');
+      error.focus();
       }
     })
     .catch(function() {
       btn.disabled = false;
       btn.innerHTML = origText;
-      alert(tFn('contact.errorNetwork', 'Network error. Please try again.'));
+      error.textContent = tFn('contact.errorNetwork', 'Network error. Please try again.');
+      error.focus();
     });
   });
 })();

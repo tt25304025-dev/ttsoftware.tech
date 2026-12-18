@@ -165,6 +165,61 @@ describe('Admin CMS lifecycle & usability', () => {
     expect((await form('/admin/navbar/delete/' + navId!, {}, cookie)).status).toBe(303);
   });
 
+
+  test('Invalid dates and exchange rates never reach settings', async () => {
+    for (const business_start_date of ['2025-02-29', '2024-04-31', 'invalid', '2999-01-01']) {
+      expect((await form('/admin/settings/save', { business_start_date }, cookie)).status).toBe(400);
+    }
+    for (const jpy_lkr_rate of ['1e10', '-1', '0', '1.2.3', 'Infinity']) {
+      expect((await form('/admin/settings/save', { jpy_lkr_rate }, cookie)).status).toBe(400);
+    }
+    expect((await form('/admin/settings/save', { business_start_date: '2024-02-29', jpy_lkr_rate: '2.15' }, cookie)).status).toBe(303);
+    expect((await form('/admin/settings/save', { business_start_date: '', jpy_lkr_rate: '' }, cookie)).status).toBe(303);
+  });
+
+  test('New content stays private until explicitly enabled and client verification is opt-in', async () => {
+    const name = 'Inactive ' + randomUUID();
+    const before = await (await get('/api/company-statistics')).json() as { total_clients: unknown };
+    expect((await form('/admin/clients/save', { name, active: '1' }, cookie)).status).toBe(303);
+    expect(await (await get('/api/company-statistics')).json()).toMatchObject({ total_clients: before.total_clients });
+    expect((await form('/admin/technologies/save', { name }, cookie)).status).toBe(303);
+    expect(await (await get('/api/technologies')).text()).not.toContain(name);
+    for (const key of ['clients', 'technologies']) {
+      const list = await (await get('/admin/' + key + '?q=' + encodeURIComponent(name), auth())).text();
+      const id = /\/edit\/(\d+)/.exec(list)?.[1];
+      expect((await form('/admin/' + key + '/delete/' + id, {}, cookie)).status).toBe(303);
+    }
+  });
+
+  test('Solutions editor validates keys and preserves translated presentation on partial updates', async () => {
+    const title = 'Catalogue ' + randomUUID();
+    const solution_key = 'fixture-' + randomUUID();
+    const fields = { title, solution_key, publication_status: 'PUBLISHED', features: 'Search' };
+    expect((await form('/admin/services/save', { ...fields, solution_key: 'not valid' }, cookie)).status).toBe(400);
+    expect((await form('/admin/services/save', { ...fields, presentation_ja_capabilities: '検索', presentation_ja_imageAlt: '図' }, cookie)).status).toBe(303);
+    const list = await (await get('/admin/services?q=' + encodeURIComponent(title), auth())).text();
+    const id = /\/services\/edit\/(\d+)/.exec(list)![1]!;
+    expect((await form('/admin/services/save', { id, description: 'Updated' }, cookie)).status).toBe(303);
+    const catalogue = await (await get('/api/solutions-catalogue')).json() as { services: { id: string }[] };
+    expect(catalogue.services.find(item => item.id === solution_key)).toMatchObject({ ja: { imageAlt: '図', capabilities: ['検索'] } });
+    expect((await form('/admin/services/delete/' + id, {}, cookie)).status).toBe(303);
+  });
+
+  test('Navigation validates parents, protects children and rejects cycles', async () => {
+    const label = randomUUID();
+    const save = (fields: Record<string, string>) => form('/admin/navbar/save', { label, url: '/about.html', ...fields }, cookie);
+    const record = async (q: string) => /\/navbar\/edit\/(\d+)/.exec(await (await get('/admin/navbar?q=' + q, auth())).text())![1]!;
+    expect((await save({})).status).toBe(303);
+    const rootId = await record(label);
+    expect((await save({ parent_id: rootId, id: rootId })).status).toBe(400);
+    expect((await save({ parent_id: rootId, label: label + '-child' })).status).toBe(303);
+    const child = await record(label + '-child');
+    expect((await save({ parent_id: child })).status).toBe(400);
+    expect((await form('/admin/navbar/delete/' + rootId, {}, cookie)).status).toBe(409);
+    expect((await form('/admin/navbar/delete/' + child, {}, cookie)).status).toBe(303);
+    expect((await form('/admin/navbar/delete/' + rootId, {}, cookie)).status).toBe(303);
+  });
+
   test('Admin empty states, search filters, and logout', async () => {
     const emptyFilter = await (await get('/admin/services?q=' + randomUUID(), auth())).text();
     expect(emptyFilter).toContain('No records match the current filter.');

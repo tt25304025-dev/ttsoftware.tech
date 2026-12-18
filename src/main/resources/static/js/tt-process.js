@@ -6,49 +6,8 @@
 (function () {
   'use strict';
 
-  var STAGE_MEDIA_COPY = {
-    en: [
-      { pill: 'Stage 01 · Discovery', foot: 'Requirements · Stakeholder Alignment' },
-      { pill: 'Stage 02 · Planning', foot: 'Architecture · Milestones · Scope' },
-      { pill: 'Stage 03 · UI/UX Design', foot: 'Wireframes · Prototypes · Design System' },
-      { pill: 'Stage 04 · Engineering', foot: 'Frontend · Backend · Integrations' },
-      { pill: 'Stage 05 · Quality Assurance', foot: 'Compatibility · Performance · Security' },
-      { pill: 'Stage 06 · Production Launch', foot: 'Deployment · Monitoring · Handover' },
-      { pill: 'Stage 07 · Support & Growth', foot: 'Maintenance · Updates · Optimization' }
-    ],
-    ja: [
-      { pill: 'Step 01 · ヒアリング・課題の把握', foot: '課題整理 · 要件ヒアリング · 目標共有' },
-      { pill: 'Step 02 · 要件定義・開発計画', foot: '構成設計 · マイルストーン · 仕様策定' },
-      { pill: 'Step 03 · UI/UX・システム設計', foot: 'ワイヤーフレーム · プロトタイプ · 技術設計' },
-      { pill: 'Step 04 · システム開発', foot: 'フロントエンド · バックエンド · API連携' },
-      { pill: 'Step 05 · テスト・品質確認', foot: '動作確認 · 性能検証 · セキュリティ確認' },
-      { pill: 'Step 06 · リリース・導入', foot: '本番デプロイ · 初期監視 · 導入支援' },
-      { pill: 'Step 07 · 運用保守・継続改善', foot: '安定運用 · 機能改善 · 継続サポート' }
-    ]
-  };
-
   function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
-  function getLang() {
-    if (window.TT_I18N && typeof window.TT_I18N.getLang === 'function') {
-      return window.TT_I18N.getLang() === 'ja' ? 'ja' : 'en';
-    }
-    return document.documentElement.lang === 'ja' ? 'ja' : 'en';
-  }
-
-  function syncMediaLabels() {
-    var lang = getLang();
-    var copyList = STAGE_MEDIA_COPY[lang] || STAGE_MEDIA_COPY.en;
-    document.querySelectorAll('.pr-tl-step').forEach(function (step, idx) {
-      var item = copyList[idx];
-      if (!item) return;
-      var pill = step.querySelector('.pr-tl-media-pill-text');
-      var foot = step.querySelector('.pr-tl-media-foot-text');
-      if (pill) pill.textContent = item.pill;
-      if (foot) foot.textContent = item.foot;
-    });
   }
 
   function spawnParticles(id, count) {
@@ -236,21 +195,9 @@
     spawnParticles('pr-cta-particles', 14);
     spawnEnergyLines();
     initHeroParallax();
-    syncMediaLabels();
     initGsapAnimations();
-
-    window.addEventListener('tt:langchange', syncMediaLabels);
-    document.addEventListener('tt:langchange', syncMediaLabels);
-    window.__ttRefreshProcessTimeline = function () {
-      syncMediaLabels();
-      if (!prefersReducedMotion() && window.ScrollTrigger) {
-        window.ScrollTrigger.refresh();
-      }
-    };
-    document.addEventListener('click', function (e) {
-      if (e.target.closest('[data-lang-toggle], .tt-lang-btn, [data-set-lang]')) {
-        setTimeout(syncMediaLabels, 30);
-      }
+    document.addEventListener('tt:langchange', function () {
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     });
   });
 })();

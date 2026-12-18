@@ -456,7 +456,7 @@
     margin-top: max(130px, calc(100svh - var(--tt-mob-nav-h) - 340px)) !important;
   }
 
-  body.home #hero-paragraph h1 {
+  body.home #hero-paragraph > p:first-child {
     font-size: 12px !important;
     font-weight: 600 !important;
     letter-spacing: 0.16em !important;
@@ -1681,7 +1681,7 @@
     height: 20px !important;
   }
 
-  #pr-why .pr-why-card h4 {
+  #pr-why .pr-why-card h3 {
     font-size: 14.5px !important;
     line-height: 1.25 !important;
     margin-bottom: 4px !important;
@@ -1815,7 +1815,7 @@
     height: 18px !important;
   }
 
-  .ct-hero-feat h4 {
+  .ct-hero-feat h2 {
     font-size: 13.5px !important;
     line-height: 1.25 !important;
     color: #f5f7fa !important;

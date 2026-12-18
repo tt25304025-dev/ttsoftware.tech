@@ -12,7 +12,7 @@
     "run_worker_first": [
       "/", "/*.html", "/api", "/api/*", "/admin", "/admin/*",
       "/health", "/uploads/*", "/services", "/projects",
-      "/robots.txt", "/sitemap.xml", "/llms.txt",
+      "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt",
       "/new.mp4", "/new.mov", "/last-samu-alpha.webm", "/sl-last.webm"
     ]
   },
@@ -38,13 +38,11 @@
       "workers_dev": true,
       "preview_urls": false,
       "vars": {
-        "APP_ENV": "production",
+        "APP_ENV": "staging",
         "APP_ORIGIN": "https://ttsoftware-cf01-staging.rttthushan2.workers.dev",
         "ACCESS_TEAM": "royal-night-4983",
         "ACCESS_AUDIENCE": "2258e1ef23853b87a45ce326f97d4dbb1e8ac238981e14d717c9ecaa0ab85434",
-        "EMAIL_MODE": "resend",
-        "EMAIL_FROM": "noreply@ttsoftware.tech",
-        "EMAIL_NOTIFY_TO": "rttthushan2@gmail.com"
+        "EMAIL_MODE": "disabled"
       },
       "d1_databases": [
         {

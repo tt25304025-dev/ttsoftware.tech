@@ -12,12 +12,12 @@
     "run_worker_first": [
       "/", "/*.html", "/api", "/api/*", "/admin", "/admin/*",
       "/health", "/uploads/*", "/services", "/projects",
-      "/robots.txt", "/sitemap.xml", "/llms.txt",
+      "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt",
       "/new.mp4", "/new.mov", "/last-samu-alpha.webm", "/sl-last.webm"
     ]
   },
   "vars": {
-    "APP_ENV": "production"
+    "APP_ENV": "local"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "ttsoftware-cf01-local", "database_id": "00000000-0000-0000-0000-000000000000" }

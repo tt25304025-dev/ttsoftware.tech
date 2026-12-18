@@ -90,6 +90,47 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .toggle-wrap{display:flex;align-items:center;gap:1rem}
 input[type=checkbox]{width:auto;accent-color:#00b4ff}
 
+
+.ad-main,.ad-form,.ad-grid,.form-group,.ad-card,fieldset{min-width:0}
+.ad-content{line-height:1.5;overflow-wrap:anywhere}
+.ad-nav{min-height:0}
+.ad-nav a{min-height:4.4rem}
+.ad-nav a.active,.ad-sidebar-footer a,.ad-content a:not(.btn){color:#65e8ff}
+.ad-content pre{white-space:pre-wrap}
+.ad-content h3{margin-top:1.2rem}
+.ad-content th,.ad-content .form-group label,.ad-content small{color:#c7c9d4}
+.ad-content .form-group label{font-size:1.4rem}
+.ad-content small{display:block;margin-top:.4rem}
+.ad-content td{min-width:9rem}
+.ad-content td:first-child{min-width:16rem}
+.ad-content td:last-child{min-width:20rem}
+.ad-content td form,.ad-confirm{display:inline-block}
+.ad-confirm[open]{display:block;border:1px solid #bb5269;border-radius:1rem;padding:1rem}
+.ad-confirm summary{list-style:none}
+.ad-confirm form p{margin:.8rem 0}
+.ad-shortcuts{display:flex;flex-wrap:wrap;gap:.8rem}#ad-editor{scroll-margin-block-start:9rem}
+.ad-filters{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.ad-filters input,.ad-filters select{min-width:0;width:min(100%,30rem);padding:1rem;background:#14141e;color:#fafafa;border:1px solid #494957;border-radius:8px}
+fieldset{border:1px solid #363640;padding:1.6rem;border-radius:1.2rem}
+legend{color:#65e8ff;font-size:1.6rem;padding:0 .6rem}
+legend::first-letter{text-transform:uppercase}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:1.5rem}
+.ad-grid .form-group:has(textarea){grid-column:1/-1}
+.ad-preview{max-width:100%;max-height:16rem;margin-top:1rem;object-fit:contain}
+.ad-save{position:sticky;bottom:0;padding:1rem;background:#101018;border-top:1px solid #444456;z-index:5}
+.ad-form :is(input,select,textarea){font-size:1.6rem;min-height:4.4rem;color-scheme:dark}
+.ad-form :is(input,select,textarea):user-invalid{border-color:#fc5778}
+.ad-content :is(input,select,textarea,button,a,summary):focus-visible,.ad-sidebar a:focus-visible{outline:2px solid #65e8ff;outline-offset:2px}
+.ad-content :is(input,select,textarea,button,a,summary){scroll-margin-block:9rem}
+.ad-content .btn{min-height:4.4rem;justify-content:center}
+.ad-content .btn-primary{background:linear-gradient(135deg,#1756af,#6337bf)}
+.ad-content form[aria-busy] button{pointer-events:none;opacity:.65}
+@media(max-width:640px){
+  fieldset{padding:1.2rem}
+  .ad-topbar-title{font-size:1.6rem}
+  .ad-sidebar .ad-nav a{flex-shrink:0}
+  .ad-content .ad-table-wrap{max-width:100%}
+}
 @media(max-width:900px){
   .ad-sidebar{width:220px}
   .ad-main{margin-left:220px}

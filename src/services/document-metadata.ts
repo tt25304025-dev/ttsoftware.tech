@@ -1,8 +1,8 @@
-import { rows } from '../db/repository';
 import { safeUrl } from '../security';
-import { normalizeWhatsAppNumber, publicList } from './public-content';
+import { normalizeWhatsAppNumber } from './public-content';
+import { language, pageData, renderSections } from './sections';
+import { localizeStatic } from './static-i18n';
 
-const editable = ['title', 'description', 'keywords', 'og_image'];
 const PRODUCTION_ORIGIN = 'https://ttsoftware.tech';
 const DEFAULT_OG_IMAGE = `${PRODUCTION_ORIGIN}/wp-content/uploads/2026/03/logo2.png`;
 
@@ -70,7 +70,7 @@ function safeJsonLd(data: unknown) {
   return JSON.stringify(data).replaceAll('<', '\\u003c');
 }
 
-function buildPageSchema(page: string, canonicalUrl: string, title: string, description: string) {
+function buildPageSchema(page: string, canonicalUrl: string, title: string, description: string, lang: string) {
   const meta = PAGE_DEFAULTS[page];
   if (!meta?.breadcrumb) return null;
 
@@ -78,8 +78,8 @@ function buildPageSchema(page: string, canonicalUrl: string, title: string, desc
     '@type': 'BreadcrumbList',
     '@id': `${canonicalUrl}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${PRODUCTION_ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name: meta.breadcrumb, item: canonicalUrl },
+      { '@type': 'ListItem', position: 1, name: lang === 'ja' ? 'ホーム' : 'Home', item: `${PRODUCTION_ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name: lang === 'ja' ? jaPages[page]![0] : meta.breadcrumb, item: canonicalUrl },
     ],
   };
 
@@ -114,7 +114,7 @@ function buildPageSchema(page: string, canonicalUrl: string, title: string, desc
     isPartOf: { '@id': `${PRODUCTION_ORIGIN}/#website` },
     about: { '@id': `${PRODUCTION_ORIGIN}/#organization` },
     breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
-    inLanguage: 'en',
+    inLanguage: lang,
   };
 
   return {
@@ -123,9 +123,16 @@ function buildPageSchema(page: string, canonicalUrl: string, title: string, desc
   };
 }
 
-function buildHomeFaqItemHtml(item: Record<string, unknown>, index: number) {
-  const q = escapeHtml(String(item.question ?? ''));
-  const a = escapeHtml(String(item.answer ?? '')).replace(/\r?\n/g, '<br>');
+function buildFaq(item: Record<string, unknown>, index: number, home: boolean, lang: string) {
+  function copy(key: string) {
+    const en = escapeHtml(String(item[key] ?? ''));
+    const ja = item[key+'Ja'] ? escapeHtml(String(item[key+'Ja'])) : en;
+    return `<span style="white-space:pre-line" data-en="${en}" data-ja="${ja}">${lang === 'ja' ? ja : en}</span>`;
+  }
+  const q = copy('question'), a = copy('answer');
+  if (!home) return `<div class="tt-faq-item" data-faq-id="${Number(item.id)}">
+    <button class="tt-faq-q" type="button" aria-controls="answer-${index}" aria-expanded="false">${q}<span class="tt-faq-icon" aria-hidden="true">+</span></button>
+    <div class="tt-faq-a" id="answer-${index}"><p>${a}</p></div></div>`;
   const panelId = `panel-accordion-dmjelm-${index}`;
   const btnId = `accordion-dmjelm-${index}`;
   return (
@@ -158,200 +165,118 @@ function buildHomeFaqSchema(faqs: Record<string, unknown>[]) {
   };
 }
 
-export async function documentMetadata(
-  request: Request,
-  assets: Fetcher,
-  db: D1Database,
-  page: string,
-  appOrigin?: string,
-) {
-  const isProd = isProductionOrigin(appOrigin);
-  const allSeoKeys = ['Home', 'About', 'Contact', 'Services', 'Projects', 'Solutions', 'Process', 'Privacy-Policy', 'Cookie-Policy', 'Terms-And-Conditions']
-    .flatMap(p => editable.map(f => 'seo_' + p.toLowerCase() + '_' + f))
-    .concat(editable.map(f => 'seo_' + f))
-    .concat(['ga4_measurement_id', 'whatsapp_number', 'whatsapp_message']);
-  const uniqueKeys = [...new Set(allSeoKeys)];
-  const [foundSettings, homeFaqs] = await Promise.all([
-    rows(db, 'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (' +
-      uniqueKeys.map(() => '?').join(', ') + ')', uniqueKeys).catch(() => []),
-    page === 'home' ? publicList(db, 'faq', 'home').catch(() => []) : Promise.resolve([]),
-  ]);
-  const settings = new Map(foundSettings.map(row => [row.setting_key, String(row.setting_value ?? '').trim()]));
-  const setting = (field: string) => settings.get('seo_' + page + '_' + field) || settings.get('seo_' + field);
-  const hasSeoOverrides = editable.some(field => setting(field));
-  const rawGa4 = settings.get('ga4_measurement_id') ?? '';
-  const ga4Id = isProd && /^G-[A-Z0-9]{6,16}$/.test(rawGa4) ? rawGa4 : '';
-  const waNormalized = normalizeWhatsAppNumber(settings.get('whatsapp_number') ?? '') ?? '';
-  const waMsg = settings.get('whatsapp_message') || "Hi! I'm interested in your services.";
-  const waUrl = waNormalized ? `https://wa.me/${waNormalized.slice(1)}?text=${encodeURIComponent(waMsg)}` : '';
-  const needsEnrichment = true;
+const jaPages: Record<string,[string,string]> = {
+  home: ['ソフトウェア開発','日本とスリランカを拠点に、業務システムやウェブ・モバイルアプリを開発します。'],
+  about: ['私たちについて','Tech Titans Software のチームと開発への取り組みをご紹介します。'],
+  contact: ['お問い合わせ','システム開発や業務改善のご相談はこちらからお寄せください。'],
+  process: ['開発の流れ','要件の整理から設計、開発、テスト、公開、運用支援までの流れをご紹介します。'],
+  solutions: ['サービスと開発実績','ウェブ・モバイルアプリ、業務システム、AI活用などのサービスと開発実績をご紹介します。'],
+  'privacy-policy': ['プライバシーポリシー','個人情報の取得、利用および管理についてご説明します。'],
+  'terms-and-conditions': ['利用規約','本ウェブサイトのご利用条件をご確認ください。'],
+  'cookie-policy': ['Cookieポリシー','Cookieとアクセス解析の利用についてご説明します。'],
+};
 
-  if (!hasSeoOverrides && isProd && !needsEnrichment) return assets.fetch(request);
-
+export async function documentMetadata(request: Request, assets: Fetcher, db: D1Database, page: string,
+  appOrigin?: string, nonce = crypto.randomUUID() as string) {
   const headers = new Headers(request.headers);
-  for (const name of ['If-None-Match', 'If-Modified-Since', 'Range']) headers.delete(name);
-  const response = await assets.fetch(new Request(request, { headers }));
+  for (const name of ['If-None-Match','If-Modified-Since','Range']) headers.delete(name);
+  const [response, data] = await Promise.all([assets.fetch(new Request(request,{headers})), pageData(db,page)]);
   if (!response.ok || !response.body || !response.headers.get('Content-Type')?.includes('text/html')) return response;
-
-  const canonicalPath = page === 'home' ? '/' : `/${page}.html`;
-  const canonicalUrl = `${PRODUCTION_ORIGIN}${canonicalPath}`;
-  const defaults = PAGE_DEFAULTS[page] ?? PAGE_DEFAULTS.home!;
-  const resolvedTitle = setting('title') || defaults.title;
-  const resolvedDesc = setting('description') || defaults.description;
-  const resolvedOgImage = safeUrl(setting('og_image'), { relative: true }) || DEFAULT_OG_IMAGE;
-  const absoluteOgImage = resolvedOgImage.startsWith('/') ? `${PRODUCTION_ORIGIN}${resolvedOgImage}` : resolvedOgImage;
-
-  let sawRobotsMeta = false;
-  let sawCanonical = false;
-  const sawOg = new Set<string>();
-  const sawTw = new Set<string>();
-  let jsonLdCount = 0;
-
-  const rewriter = new HTMLRewriter();
-  rewriter.on('meta[name="robots"]', {
-    element(el) {
-      sawRobotsMeta = true;
-      if (!isProd) el.setAttribute('content', 'noindex, nofollow');
-    },
-  });
-  rewriter.on('link[rel="canonical"]', {
-    element() { sawCanonical = true; },
-  });
-  rewriter.on('meta[property^="og:"]', {
-    element(el) {
-      const prop = el.getAttribute('property');
-      if (prop) sawOg.add(prop);
-    },
-  });
-  rewriter.on('meta[name^="twitter:"]', {
-    element(el) {
-      const name = el.getAttribute('name');
-      if (name) sawTw.add(name);
-    },
-  });
-  rewriter.on('script[type="application/ld+json"]', {
-    element() { jsonLdCount++; },
-  });
-  if (page === 'home') {
-    if (homeFaqs.length === 0) {
-      rewriter.on('#brxe-ibzzry', {
-        element(el) {
-          el.setAttribute('hidden', '');
-          el.setAttribute('style', 'display:none');
-        },
-      });
-    } else {
-      const faqHtml = homeFaqs.map((item, idx) => buildHomeFaqItemHtml(item, idx)).join('');
-      rewriter.on('#brxe-dmjelm', {
-        element(el) {
-          el.removeAttribute('data-script-id');
-          el.setAttribute('data-tt-cms-faq', 'home');
-          el.setInnerContent(faqHtml, { html: true });
-        },
-      });
-    }
+  const isProd = isProductionOrigin(appOrigin);
+  const lang = language(request);
+  const { settings, navbar, disabledSlots, unavailable, faq } = data;
+  const base = PRODUCTION_ORIGIN + (page === 'home' ? '/' : '/' + page + '.html');
+  const canonical = lang === 'ja' ? base+'?lang=ja' : base;
+  const defaults = PAGE_DEFAULTS[page]!;
+  const [jpTitle,jpDesc] = jaPages[page]!;
+  const seo = (key: string, locale: string) => {
+    const suffix = locale === 'ja' ? '_ja' : '';
+    return settings['seo_'+page+'_'+key+suffix] || settings['seo_'+page+'_'+key] ||
+      settings['seo_'+key+suffix] || settings['seo_'+key];
+  };
+  function metadata(locale: string) {
+    return {
+      title: seo('title',locale) || (locale === 'ja' ? jpTitle+' | Tech Titans Software' : defaults.title),
+      description: seo('description',locale) || (locale === 'ja' ? jpDesc : defaults.description),
+    };
   }
-  if (!waUrl) {
-    rewriter.on('a[href*="wa.me"]', {
-      element(el) {
-        el.removeAttribute('href');
-        el.setAttribute('data-tt-wa-hidden', '1');
-        el.setAttribute('hidden', '');
-        el.setAttribute('aria-hidden', 'true');
-        el.setAttribute('style', 'display:none');
-      },
-    });
-    rewriter.on('.ct-wa-card', {
-      element(el) {
-        el.setAttribute('data-tt-wa-hidden', '1');
-        el.setAttribute('hidden', '');
-        el.setAttribute('aria-hidden', 'true');
-        el.setAttribute('style', 'display:none');
-      },
-    });
-  } else {
-    rewriter.on('a[href*="wa.me"]', {
-      element(el) { el.setAttribute('href', waUrl); },
-    });
+  const meta = { en:metadata('en'), ja:metadata('ja') };
+  const {title, description} = lang === 'ja' ? meta.ja : meta.en;
+  const image = new URL(safeUrl(seo('og_image',lang), {relative:true}) || DEFAULT_OG_IMAGE,PRODUCTION_ORIGIN).href;
+  const r = new HTMLRewriter();
+  const html = {html:true};
+  localizeStatic(r,lang);
+  renderSections(r,page,lang,data);
+  r.on('html',{element(el) {
+    el.setAttribute('data-tt-lang',lang); el.setAttribute('lang',lang);
+    if (!settings.whatsapp_number) el.setAttribute('data-tt-wa-hidden','1');
+    if (unavailable.length) el.setAttribute('data-tt-unavailable',unavailable.join(' '));
+  }});
+  r.on('script',{element(el) { el.setAttribute('nonce',nonce); }});
+  r.on('link[onload]',{element(el) { el.removeAttribute('onload'); el.removeAttribute('media'); }});
+  for (const selector of ['meta[property^="og:"]','meta[name^="twitter:"]','link[rel="canonical"]',
+    'meta[name="description"]','meta[name="keywords"]','script[type="application/ld+json"]','meta[name="robots"]']) {
+    r.on(selector,{element(el) { el.remove(); }});
   }
-
-  if (setting('title')) rewriter.on('title', {
-    element(el) { el.setAttribute('data-tt-cms-seo', ''); el.setInnerContent(setting('title')!); },
-  });
-  for (const [field, selector] of [
-    ['title', 'meta[property="og:title"], meta[name="twitter:title"]'],
-    ['description', 'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]'],
-    ['keywords', 'meta[name="keywords"]'],
-    ['og_image', 'meta[property="og:image"], meta[name="twitter:image"]'],
-  ] as const) {
-    const value = field === 'og_image' ? safeUrl(setting(field), { relative: true }) : setting(field);
-    if (value && selector) rewriter.on(selector, {
-      element(el) { el.setAttribute('data-tt-cms-seo', ''); el.setAttribute('content', value); },
-    });
+  r.on('title',{element(el) { el.setAttribute('data-tt-cms-seo',''); el.setInnerContent(title); }});
+  const number = normalizeWhatsAppNumber(settings.whatsapp_number);
+  const message = settings.whatsapp_message || "Hi! I'm interested in your services.";
+  if (number) r.on('a[href*="wa.me"]',{element(el) {
+    el.setAttribute('href',`https://wa.me/${number.slice(1)}?text=${encodeURIComponent(message)}`);
+  }});
+  else r.on('a[href*="wa.me"],.ct-wa-card,.ct-info-item--wa',{element(el) { el.remove(); }});
+  if (page === 'home' || page === 'process') {
+    const home = page === 'home';
+    r.on(home ? '#brxe-ibzzry' : '#tt-process-faq-section',{element(el) {
+      if (!faq.length) el.remove();
+      else el.removeAttribute('hidden');
+    }});
+    r.on(home ? '#brxe-dmjelm' : '#tt-process-faq-list',{element(el) {
+      el.removeAttribute('data-script-id');
+      el.setAttribute('data-tt-cms-faq',page);
+      el.setInnerContent(faq.map((v,i) => buildFaq(v,i,home,lang)).join(''),html);
+    }});
   }
-
-  rewriter.on('head', {
-    element(el) {
-      el.onEndTag(end => {
-        const extra: string[] = [];
-        if (!isProd && !sawRobotsMeta) {
-          extra.push('<meta name="robots" content="noindex, nofollow" />');
-        }
-        if (!sawCanonical) {
-          extra.push(`<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
-        }
-        const ogEntries: [string, string][] = [
-          ['og:type', 'website'],
-          ['og:site_name', 'Tech Titans Software'],
-          ['og:url', canonicalUrl],
-          ['og:title', resolvedTitle],
-          ['og:description', resolvedDesc],
-          ['og:image', absoluteOgImage],
-        ];
-        for (const [prop, content] of ogEntries) {
-          if (!sawOg.has(prop)) {
-            extra.push(`<meta property="${prop}" content="${escapeHtml(content)}" />`);
-          }
-        }
-        const twEntries: [string, string][] = [
-          ['twitter:card', 'summary_large_image'],
-          ['twitter:title', resolvedTitle],
-          ['twitter:description', resolvedDesc],
-          ['twitter:image', absoluteOgImage],
-        ];
-        for (const [name, content] of twEntries) {
-          if (!sawTw.has(name)) {
-            extra.push(`<meta name="${name}" content="${escapeHtml(content)}" />`);
-          }
-        }
-        const shouldInjectSchema = jsonLdCount === 0 || page === 'solutions';
-        if (shouldInjectSchema) {
-          const schema = buildPageSchema(page, canonicalUrl, resolvedTitle, resolvedDesc);
-          if (schema) {
-            extra.push(`<script type="application/ld+json">${safeJsonLd(schema)}</script>`);
-          }
-        }
-        if (page === 'home' && homeFaqs.length > 0) {
-          extra.push(`<script type="application/ld+json" id="tt-faq-jsonld">${safeJsonLd(buildHomeFaqSchema(homeFaqs))}</script>`);
-        }
-        if (!waUrl) {
-          extra.push('<style>.ct-info-item:has([data-tt-wa-hidden]),li:has([data-tt-wa-hidden]),[data-tt-wa-hidden]{display:none!important}</style>');
-        }
-        if (ga4Id) {
-          extra.push(
-            `<script async src="https://www.googletagmanager.com/gtag/js?id=${ga4Id}"></script>`,
-            `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4Id}',{anonymize_ip:true});</script>`,
-          );
-        }
-        if (extra.length) end.before(extra.join('\n'), { html: true });
-      });
-    },
-  });
-
-  const rewritten = rewriter.transform(response);
-  for (const validator of ['Content-Length', 'ETag', 'Last-Modified']) rewritten.headers.delete(validator);
-  // A document edit can precede an asset deployment; the original static validator cannot represent it.
-  rewritten.headers.set('Cache-Control', 'no-store');
-  if (!isProd) rewritten.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  const siteName = settings.site_name || 'Tech Titans Software';
+  const schema = buildPageSchema(page,canonical,title,description,lang) || {
+    '@context':'https://schema.org','@graph':[
+      { '@type':'Organization','@id':PRODUCTION_ORIGIN+'/#organization',name:siteName,url:PRODUCTION_ORIGIN+'/',logo:DEFAULT_OG_IMAGE },
+      { '@type':'WebSite','@id':PRODUCTION_ORIGIN+'/#website',name:siteName,url:canonical,inLanguage:lang },
+    ],
+  };
+  const tags: string[] = [
+    `<meta name="description" data-tt-cms-seo="" content="${escapeHtml(description)}">`,
+    `<link rel="canonical" href="${canonical}">`,
+    `<link rel="alternate" hreflang="ja" href="${base}?lang=ja">`,
+    `<link rel="alternate" hreflang="en" href="${base}?lang=en">`,
+    `<link rel="alternate" hreflang="x-default" href="${base}">`,
+    `<script type="application/ld+json">${safeJsonLd(schema)}</script>`,
+  ];
+  if (!isProd) tags.push('<meta name="robots" content="noindex, nofollow">');
+  if (seo('keywords',lang)) tags.push(`<meta name="keywords" content="${escapeHtml(seo('keywords',lang)!)}">`);
+  for (const [key,value] of Object.entries({
+    'og:type':'website','og:site_name':siteName,'og:url':canonical,'og:title':title,'og:description':description,
+    'og:image':image,'og:locale':lang === 'ja' ? 'ja_JP' : 'en_GB',
+    'twitter:card':'summary_large_image','twitter:title':title,'twitter:description':description,'twitter:image':image,
+  })) tags.push(`<meta ${key.startsWith('og')?'property':'name'}="${key}" content="${escapeHtml(value)}">`);
+  if (faq.length) {
+    const localized = faq.map(v => ({question: lang === 'ja' && v.questionJa || v.question,answer:lang === 'ja' && v.answerJa || v.answer}));
+    tags.push(`<script type="application/ld+json" id="tt-faq-jsonld">${safeJsonLd(buildHomeFaqSchema(localized))}</script>`);
+  }
+  const {ga4_measurement_id:ga,...shellSettings} = settings;
+  const shell = {lang,navbar,disabledSlots,settings:shellSettings,meta,base};
+  if (isProd && ga && /^G-[A-Z0-9]{6,16}$/.test(ga)) tags.push(
+    `<script async nonce="${nonce}" src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script>`,
+    `<script nonce="${nonce}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}',{anonymize_ip:true});</script>`);
+  r.on('head',{element(el) {
+    el.prepend(`<script nonce="${nonce}">window.TT_PUBLIC=${safeJsonLd(shell)}</script>`,html);
+    el.append(tags.join('\n'),html);
+  }});
+  const rewritten = r.transform(response);
+  for (const key of ['Content-Length','ETag','Last-Modified']) rewritten.headers.delete(key);
+  rewritten.headers.set('Content-Type','text/html; charset=utf-8');
+  rewritten.headers.set('Content-Language',lang);
+  rewritten.headers.set('Cache-Control','no-store');
+  if (!isProd) rewritten.headers.set('X-Robots-Tag','noindex, nofollow');
   return rewritten;
 }

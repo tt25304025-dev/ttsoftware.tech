@@ -5,6 +5,18 @@ const list = (value: unknown) => Array.isArray(value) ?
   value.filter((item): item is string => typeof item === 'string').slice(0, 30) : [];
 const text = (value: unknown) => typeof value === 'string' ? value : '';
 const lines = (value: unknown) => text(value).split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 30);
+// Prefer one language-specific source over merging imported and live fields.
+function preferred(...sources: string[][]) {
+  const seen = new Set<string>();
+  return (sources.find(values => values.some(v => v.trim())) ?? [])
+    .map(v => v.trim().replace(/^[-*•]\s*/, '')).filter(value => {
+      const key = value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 const keyPattern = /^[a-z0-9][a-z0-9-]{0,79}$/;
 const iconPattern = /^[a-z\d-]{1,35}$/;
 const accents = ['cyan', 'blue', 'teal', 'purple', 'orange', 'emerald', 'amber', 'pink', 'violet', 'green', 'rose', 'red'];
@@ -71,7 +83,7 @@ export async function solutionsCatalogue(db: D1Database) {
         badge: internal ? '自社開発プロダクト' : 'クライアント案件',
         shortDescription: text(row.card_summary_ja) || text(row.description_ja) || englishCopy.shortDescription,
         details: text(row.description_ja) || englishCopy.details,
-        tags: text(row.technologies) || !list(japanese.tags).length ? englishCopy.tags : list(japanese.tags),
+        tags: preferred(list(japanese.tags), englishCopy.tags),
         imageAlt: text(japanese.imageAlt) || text(row.title_ja) || englishCopy.imageAlt,
       },
     };
@@ -96,9 +108,9 @@ export async function solutionsCatalogue(db: D1Database) {
       title: text(row.title),
       shortDescription: text(row.card_summary) || text(row.description),
       overview: text(row.description),
-      needs: lines(row.target_customers || row.customer_problems).concat(list(english.needs)).slice(0, 30),
-      benefits: lines(row.business_benefits).concat(list(english.benefits)).slice(0, 30),
-      capabilities: lines(row.features).concat(list(english.capabilities)).slice(0, 30),
+      needs: preferred(lines(row.target_customers || row.customer_problems), list(english.needs)),
+      benefits: preferred(lines(row.business_benefits), list(english.benefits)),
+      capabilities: preferred(lines(row.features), list(english.capabilities)),
       imageAlt: text(english.imageAlt) || text(row.title),
     };
     return {
@@ -113,9 +125,9 @@ export async function solutionsCatalogue(db: D1Database) {
         title: text(row.title_ja) || englishCopy.title,
         shortDescription: text(row.card_summary_ja) || text(row.description_ja) || englishCopy.shortDescription,
         overview: text(row.description_ja) || englishCopy.overview,
-        needs: lines(row.target_customers || row.customer_problems).concat(list(japanese.needs)).slice(0, 30),
-        benefits: lines(row.business_benefits).concat(list(japanese.benefits)).slice(0, 30),
-        capabilities: lines(row.features).concat(list(japanese.capabilities)).slice(0, 30),
+        needs: preferred(list(japanese.needs), englishCopy.needs),
+        benefits: preferred(list(japanese.benefits), englishCopy.benefits),
+        capabilities: preferred(list(japanese.capabilities), englishCopy.capabilities),
         imageAlt: text(japanese.imageAlt) || text(row.title_ja) || englishCopy.imageAlt,
       },
     };

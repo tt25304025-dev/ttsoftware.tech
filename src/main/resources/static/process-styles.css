@@ -255,7 +255,7 @@ html[lang="ja"] .pr-hero-sub,html[data-lang="ja"] .pr-hero-sub{line-height:1.78}
 .pr-why-icon svg{width:25px;height:25px;stroke:var(--pr-why-accent,var(--tt-cyan));stroke-width:1.85;fill:none}
 .pr-why-card:hover .pr-why-icon{transform:scale(1.08);box-shadow:0 0 26px color-mix(in srgb,var(--pr-why-accent,var(--tt-cyan)) 26%,transparent);
   border-color:var(--pr-why-accent,var(--tt-cyan))}
-.pr-why-card h4{font-size:1.7rem;font-weight:600;margin-bottom:.8rem;color:var(--tt-white);line-height:1.3}
+.pr-why-card h3{font-size:1.7rem;font-weight:600;margin-bottom:.8rem;color:var(--tt-white);line-height:1.3}
 .pr-why-card p{font-size:1.35rem;color:rgba(215,222,235,.78);line-height:1.58;margin:0}
 
 /* Why card accent colors */
@@ -391,3 +391,11 @@ html[lang="ja"] .pr-hero-sub,html[data-lang="ja"] .pr-hero-sub{line-height:1.78}
     display:none !important;
   }
 }
+
+/* CMS steps share a consistent DOM order. Keep alternating columns on the same row. */
+@media (min-width: 901px) {
+  .pr-tl-step > * { grid-row: 1; min-width: 0; }
+}
+.pr-tl-card { overflow-wrap: anywhere; }
+.pr-tl-media-inner { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.pr-tl-media-inner .pr-tl-media-img { z-index: 0; }

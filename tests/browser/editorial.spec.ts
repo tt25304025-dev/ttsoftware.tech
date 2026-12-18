@@ -13,7 +13,7 @@ async function save(page: Page, origin: string, module: string, fields: Record<s
 }
 
 async function create(page: Page, origin: string, module: string, name: string, fields: Record<string, string>) {
-  const response = await save(page, origin, module + '/save', fields);
+  const response = await save(page, origin, module + '/save', { active: '1', ...fields });
   expect(response.status(), module + ' save').toBe(303);
   await page.goto('/admin/' + module);
   const edit = page.getByRole('row').filter({ hasText: name }).getByRole('link', { name: 'Edit', exact: true });

@@ -1729,3 +1729,36 @@ html[lang="ja"] .tt-sol-global__sublabel {
     object-position: right center;
   }
 }
+
+/* Keep CMS copy and artwork in independent tracks, even for long Japanese text. */
+.tt-sol-service-panel__showcase:has(.tt-sol-service-panel__img) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+}
+.tt-sol-service-panel__showcase .tt-sol-service-panel__media:has(img) {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  height: auto;
+  overflow: hidden;
+}
+.tt-sol-service-panel__showcase .tt-sol-service-panel__img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.tt-sol-service-panel__media:has(img) .tt-sol-service-panel__scrim { display: none; }
+.tt-sol-service-panel__showcase .tt-sol-service-panel__content {
+  min-width: 0; overflow-wrap: anywhere; max-width: none; padding: clamp(18px, 3vw, 42px);
+}
+.tt-sol-service-panel__showcase .tt-sol-service-card__list li { color: #d4def0; }
+.tt-sol-service-card__footer { flex-wrap: wrap; }
+.tt-sol-modal .tt-sol-modal__img { object-fit: contain; width: 100%; height: auto; max-height: 42vh; }
+@media (max-width: 900px) {
+  .tt-sol-service-panel__showcase:has(.tt-sol-service-panel__img) { grid-template-columns: minmax(0, 1fr); }
+  .tt-sol-service-panel__showcase .tt-sol-service-panel__media:has(img) { grid-column: 1; }
+  .tt-sol-service-panel__showcase .tt-sol-service-panel__img { max-height: 260px; }
+}
