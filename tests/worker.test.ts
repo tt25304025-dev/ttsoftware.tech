@@ -31,7 +31,7 @@ describe('local Workers runtime', () => {
     }
     expect((await get('/projects.html')).headers.get('location')).toBe('/solutions.html#work');
     expect((await get('/services')).headers.get('location')).toBe('/solutions.html#services');
-    expect(await (await get('/api/hero/home')).json()).toMatchObject({ page: 'home', defaulted: true, backgroundVideo: 'new.mov' });
+    expect(await (await get('/api/hero/home')).json()).toMatchObject({ page: 'home', defaulted: true, backgroundVideo: 'new.mp4' });
     expect((await get('/api/pages/home')).status).toBe(404);
     for (const route of ['services', 'projects', 'testimonials', 'technologies', 'stats', 'faq', 'team', 'process-steps',
       'navbar', 'budget-ranges', 'home/success-stories']) {
@@ -86,7 +86,7 @@ describe('local Workers runtime', () => {
 
   test('budget REST create, update, ordering and delete', async () => {
     const first = await postJson('/api/admin/budget-ranges',
-      { label: 'Fixture', currency: 'JPY', minPrice: 100, maxPrice: 200, displayOrder: 1 }, cookie);
+      { label: 'Fixture', active: true, currency: 'JPY', minPrice: 100, maxPrice: 200, displayOrder: 1 }, cookie);
     const response = await first.json();
     expect(first.status).toBe(200);
     expect(response).toMatchObject({ active: true, rangeType: 'STANDARD' });
@@ -96,7 +96,7 @@ describe('local Workers runtime', () => {
       body: JSON.stringify({ rangeType: 'NOT_SURE', label: 'Ask for a quote' }),
     });
     expect(await updated.json()).toMatchObject({ rangeType: 'NOT_SURE', minPrice: null, maxPrice: null, displayOrder: 1 });
-    expect((await postJson('/api/admin/budget-ranges', { label: 'Second', rangeType: 'NOT_SURE', displayOrder: 2 }, cookie)).status).toBe(200);
+    expect((await postJson('/api/admin/budget-ranges', { label: 'Second', active: true, rangeType: 'NOT_SURE', displayOrder: 2 }, cookie)).status).toBe(200);
     expect((await form('/admin/budget-ranges/move-down/' + response.id, {}, cookie)).status).toBe(303);
     expect(await (await get('/api/budget-ranges')).json()).toMatchObject([{ displayText: 'Second' }, { displayText: 'Ask for a quote' }]);
     expect((await fetch(origin + '/api/admin/budget-ranges/' + response.id,

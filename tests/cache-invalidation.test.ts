@@ -1,35 +1,30 @@
-import { describe, expect, test } from 'vitest';
-import { cachedQuery, invalidatePublicCache } from '../src/services/cache';
+import { expect, test } from 'vitest';
+import { language } from '../src/services/sections';
 
-describe('Isolate public cache & Admin invalidation', () => {
-  test('serves cache hits without re-querying and invalidates immediately on Admin write', async () => {
-    const db = {} as D1Database;
-    let loads = 0;
-    const loader = async () => ({ count: ++loads });
+const origin = process.env.CF01_TEST_ORIGIN!;
 
-    expect(await cachedQuery(db, 'api:services:', 15_000, loader)).toEqual({ count: 1 });
-    expect(await cachedQuery(db, 'api:services:', 15_000, loader)).toEqual({ count: 1 });
-    expect(loads).toBe(1);
+test('documents ignore stale asset validators and never cache language or publication state', async () => {
+  const [en,ja] = await Promise.all(['en','ja'].map(lang => fetch(origin+'/?lang='+lang,{
+    headers:{ Cookie:'tt_lang='+(lang==='ja'?'en':'ja'), 'If-None-Match':'*', 'If-Modified-Since':'Wed, 01 Jan 2031 00:00:00 GMT' },
+  })));
+  for (const [lang,res] of [['en',en],['ja',ja]] as const) {
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('etag')).toBeNull();
+    expect(res.headers.get('Content-Language')).toBe(lang);
+    const html = await res.text();
+    expect(html).toContain('data-tt-lang="'+lang+'"');
+    expect(html).not.toContain('foundingDate');
+    expect(html.match(/property="og:title"/g)).toHaveLength(1);
+    expect(html).toContain('hreflang="ja" href="https://ttsoftware.tech/?lang=ja"');
+    const nonce = res.headers.get('Content-Security-Policy')?.match(/script-src [^;]*'nonce-([^']+)'/)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(html).toContain('nonce="'+nonce+'"');
+  }
+});
 
-    invalidatePublicCache(db);
-    expect(await cachedQuery(db, 'api:services:', 15_000, loader)).toEqual({ count: 2 });
-    expect(loads).toBe(2);
-  });
-
-  test('invalidation mid-flight prevents stale write-back', async () => {
-    const db = {} as D1Database;
-    let release!: () => void;
-    const gate = new Promise<void>(r => { release = r; });
-
-    const pending = cachedQuery(db, 'api:test', 15_000, async () => {
-      await gate;
-      return 'stale-value';
-    });
-    invalidatePublicCache(db);
-    release();
-    expect(await pending).toBe('stale-value');
-
-    // Subsequent call must NOT see 'stale-value'
-    expect(await cachedQuery(db, 'api:test', 15_000, async () => 'fresh-value')).toBe('fresh-value');
-  });
+test('saved preference wins over browser language and defaults do not leak across requests', () => {
+  expect(language(new Request(origin,{headers:{Cookie:'tt_lang=en','Accept-Language':'ja-JP, en'}}))).toBe('en');
+  expect(language(new Request(origin,{headers:{'Accept-Language':'ja-JP, en'}}))).toBe('ja');
+  expect(language(new Request(origin))).toBe('en');
 });

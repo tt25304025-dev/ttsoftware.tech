@@ -20,6 +20,7 @@ describe('Email delivery modes, Resend fault injection & idempotency', () => {
   });
 
   test('emailMode resolves local mock, resend, and disabled accurately', () => {
+    expect(emailMode(makeEnv({ APP_ENV: 'staging', EMAIL_MODE: 'resend' }))).toBe('disabled');
     expect(emailMode(makeEnv({ APP_ENV: 'local' }))).toBe('mock');
     expect(emailMode(makeEnv({ APP_ENV: 'production', EMAIL_MODE: 'resend' }))).toBe('resend');
     expect(emailMode(makeEnv({ APP_ENV: 'production', EMAIL_API_KEY: '' }))).toBe('disabled');

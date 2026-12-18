@@ -1,6 +1,6 @@
 export type AppEnv = {
   Bindings: {
-    APP_ENV: 'local' | 'production';
+    APP_ENV: 'local' | 'staging' | 'production';
     APP_ORIGIN?: string;
     ACCESS_TEAM?: string;
     ACCESS_AUDIENCE?: string;
@@ -8,7 +8,7 @@ export type AppEnv = {
     DB: D1Database;
     MEDIA?: R2Bucket;
     ASSETS: Fetcher;
-    EMAIL_MODE?: 'resend';
+    EMAIL_MODE?: 'resend' | 'disabled';
     EMAIL_FROM?: string;
     EMAIL_API_KEY?: string;
     EMAIL_NOTIFY_TO?: string;
