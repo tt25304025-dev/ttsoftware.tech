@@ -1,5 +1,4 @@
 target/
-.env
 .dev.vars*
 !.dev.vars.example
 .wrangler/
@@ -18,10 +17,10 @@ data/
 Thumbs.db
 .idea/
 *.iml
-.vscode/
 *.log
 logs/
 docs/private/
 hs_err_pid*.log
 replay_pid*.log
 uploads-runtime/
+config.bat
