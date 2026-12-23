@@ -37,7 +37,7 @@ app.use('*', async (c, next) => {
   if (adminPage) {
     const nonce = c.get('nonce');
     c.header('Content-Security-Policy',
-      `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);
+      `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self' https: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);
   } else if (c.res.headers.get('Content-Type')?.includes('text/html')) {
     c.header('Permissions-Policy','camera=(), microphone=(), geolocation=()');
     c.header('Content-Security-Policy', `default-src 'self'; script-src 'self' 'nonce-${c.get('nonce')}' https://static.cloudflareinsights.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://www.googletagmanager.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`);

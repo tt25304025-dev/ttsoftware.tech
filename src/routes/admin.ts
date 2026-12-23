@@ -12,13 +12,18 @@ import type { AppEnv } from '../types';
 import { adminModule, modules, moveContent, parseId, saveContent } from './admin-content';
 import { editor, field, mediaOptions } from './admin-fields';
 import { adminStyle } from './admin-styles';
+import { mediaScript } from './admin-media-script';
+import { mediaLibrary, mediaStyle } from './admin-media-ui';
+import { archiveMedia, archivedReference, listMedia, mediaPath, mediaUsage, publicMediaUrl, replaceMedia } from '../storage/media-library';
+import { imageSettingValue, imageSettings, isImageField } from '../services/image-settings';
+import { allowAttempt } from '../services/rate-limit';
 
 const pages = new Hono<AppEnv>({ strict: false });
 const rest = new Hono<AppEnv>();
 export const admin = new Hono<AppEnv>();
 const navigation = [
   ['dashboard', 'Dashboard'], ['messages', 'Inquiries'], ...Object.entries(modules).map(([key, config]) => [key, config.title]),
-  ['media', 'Media library'], ['footer', 'Footer'], ['seo', 'SEO'], ['settings', 'Settings'], ['email-settings', 'Email settings'],
+  ['media', 'Media Library'], ['footer', 'Footer'], ['seo', 'SEO'], ['settings', 'Settings'], ['email-settings', 'Email settings'],
 ];
 type AdminContext = Context<AppEnv>;
 type Markup = ReturnType<typeof html>;
@@ -28,7 +33,7 @@ function page(c: AdminContext, title: string, body: Markup, status: 200 | 400 | 
   const selected = c.req.path.split('/')[2] || 'dashboard';
   return c.html(html`<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${title} — Tech Titans Admin</title><style nonce="${nonce}">${raw(adminStyle)}
+    <title>${title} — Tech Titans Admin</title><style nonce="${nonce}">${raw(adminStyle)}${raw(mediaStyle)}
     @media(max-width:640px){
       body{display:block}.ad-sidebar{width:100%;min-height:0;position:relative}
       .ad-sidebar-logo,.ad-sidebar-footer{padding:1rem 1.5rem}.ad-nav{display:flex;overflow-x:auto;padding:0}
@@ -74,22 +79,7 @@ function page(c: AdminContext, title: string, body: Markup, status: 200 | 400 | 
       window.addEventListener('beforeunload', event => {
         if (changed.size) { event.preventDefault(); event.returnValue = true; }
       });
-      function preview(input) {
-        const img = input.parentElement.querySelector('img');
-        img.hidden = true;
-        if (!input.value) return;
-        try {
-          const url = new URL(input.value, location.origin + '/');
-          if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) return;
-          img.onload = () => { img.hidden = false; };
-          img.src = url.href;
-        } catch { /* Incomplete URL */ }
-      }
-      document.querySelectorAll('input[list="images"]').forEach(input => {
-        preview(input);
-        input.addEventListener('change', () => preview(input));
-      });
-    </script></body></html>`, status);
+    </script><script nonce="${nonce}">${raw(mediaScript)}</script></body></html>`, status);
 }
 
 function failure(c: AdminContext, message: string, status: 400 | 404 | 409 | 503) {
@@ -162,8 +152,8 @@ async function contentPage(c: AdminContext, key: string, edit?: number) {
     [...(q ? Array(searchable.length + 1).fill(q) : []), offset]);
   const refs = key === 'projects' ? await rows(c.env.DB, 'SELECT id, name FROM clients ORDER BY name') :
     key === 'navbar' ? await rows(c.env.DB, 'SELECT id, label FROM navbar_items WHERE parent_id IS NULL AND id != ? ORDER BY display_order, id', [edit ?? 0]) : [];
-  const media = fields.some(name => /image|logo_url|avatar_url/.test(name)) ?
-    mediaOptions(await rows(c.env.DB, 'SELECT original_name, file_path, mime_type FROM media_files ORDER BY id DESC LIMIT 200')) : '';
+  const media = fields.includes('background_video') ?
+    mediaOptions(await rows(c.env.DB, "SELECT original_name, file_path FROM media_files WHERE mime_type LIKE 'video/%' AND archived_at IS NULL ORDER BY id DESC LIMIT 200")) : '';
   const links = record && key === 'services' ? await rows(c.env.DB, `SELECT p.id, p.title,
     sp.project_id IS NOT NULL AS selected FROM projects p
     LEFT JOIN service_project sp ON sp.project_id = p.id AND sp.service_id = ?
@@ -236,6 +226,10 @@ for (const [key, config] of Object.entries(modules)) {
     const form = await c.req.parseBody();
     const id = typeof form.id === 'string' && form.id ? parseId(form.id) : null;
     if (form.id && !id) return failure(c, 'Record not found.', 404);
+    const origin = c.env.APP_ORIGIN || new URL(c.req.url).origin;
+    for (const item of config.fields.split(' ').filter(name => isImageField(name) || name === 'background_video')) {
+      if (await archivedReference(c.env.DB, form[item], origin)) return failure(c, 'Select an active image or video.', 409);
+    }
     const saved = await saveContent(c.env.DB, config, form, id);
     if (saved.record) return afterWrite(c, '/admin/' + key, 'saved');
     return failure(c, saved.error, saved.status);
@@ -305,6 +299,8 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
     for (const key of keys) {
       const group = category === 'seo' ?
         /^seo_(.+?)_(?:title|description|keywords|og_image)(?:_ja)?$/.exec(key)?.[1]?.replaceAll('-', ' ') ?? 'Site defaults' :
+        key === 'branding_logo_image_url' ? 'Branding' :
+        key.startsWith('home_') && imageSettings.some(name => name === key) ? 'Homepage backgrounds' :
         key.startsWith('social_') ? 'Legacy social links' : key.startsWith('footer_') ? 'Footer' :
           /^(contact_|whatsapp_)/.test(key) ? 'Contact and WhatsApp' : 'General';
       if (!groups.has(group)) groups.set(group, []);
@@ -312,7 +308,6 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
     }
     return page(c, title, html`${statusBanner(c)}<div class="ad-card"><form class="ad-form" method="post" action="/admin/${category}/save">
       ${category === 'footer' ? html`<p><a href="/admin/social-profiles">Social profiles</a> take priority over legacy links below.</p>` : ''}
-      ${category === 'seo' ? mediaOptions(await rows(c.env.DB, 'SELECT original_name, file_path, mime_type FROM media_files ORDER BY id DESC LIMIT 200')) : ''}
       ${[...groups].map(([label, names]) => html`<fieldset><legend>${label}</legend><div class="ad-grid">
         ${names.map(key => field(key, settings.get(key) ?? ''))}</div></fieldset>`)}
       <div class="ad-save"><button class="btn btn-primary">Save</button></div></form></div>`);
@@ -331,6 +326,12 @@ for (const category of ['settings', 'footer', 'seo'] as const) {
         return failure(c, 'Invalid setting: ' + key, 400);
       }
       let stored = value.trim();
+      if (imageSettings.some(name => name === key) && stored && !imageSettingValue(key, stored)) {
+        return failure(c, 'Invalid image setting: ' + key, 400);
+      }
+      if (isImageField(key) && await archivedReference(c.env.DB, stored, c.env.APP_ORIGIN || new URL(c.req.url).origin)) {
+        return failure(c, 'Select an active image.', 409);
+      }
       if (key === 'business_start_date' && stored) {
         const date = new Date(stored + 'T00:00:00Z');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(stored) || !Number.isFinite(date.getTime()) ||
@@ -460,51 +461,103 @@ pages.post('/messages/reply/:id', async c => {
 });
 
 pages.get('/media', async c => {
-  const found = await rows(c.env.DB, 'SELECT id, original_name, file_path, mime_type, alt_text FROM media_files ORDER BY id DESC LIMIT 200');
-  return page(c, 'Media library', html`${statusBanner(c)}${!c.env.MEDIA ? html`<div class="ad-card" role="status">Media storage (R2) is not configured in this environment. File uploads are unavailable until R2 is bound.</div>` : ''}
-    <div class="ad-card">
-    <form class="ad-form" method="post" enctype="multipart/form-data" action="/admin/media/upload">
-      <div class="form-group"><label for="file">Media file</label><input id="file" name="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/quicktime" required></div>
-      <div class="form-group"><label for="altText">Alt text</label><input id="altText" name="altText" maxlength="300"></div>
-      <button class="btn btn-primary" ${!c.env.MEDIA ? 'disabled' : ''}>Upload</button></form></div>
-    <div class="ad-card ad-table-wrap"><table><thead><tr><th>File</th><th>MIME type</th><th>Actions</th></tr></thead><tbody>
-      ${found.length ? found.map(item => html`<tr><td>
-      ${String(item.mime_type).startsWith('image/') && mediaPath(item.file_path) ?
-        html`<img loading="lazy" class="ad-preview" alt="${item.alt_text ?? ''}" src="${mediaPath(item.file_path)}">` : ''}
-      <a href="${mediaPath(item.file_path) ?? '#'}">${item.original_name}</a></td>
-      <td>${item.mime_type}</td><td>${action(`/admin/media/delete/${item.id}`, 'Delete', 'Delete this media file?')}</td></tr>`) :
-      html`<tr><td colspan="3">No uploaded media files yet.</td></tr>`}
-    </tbody></table></div>`);
+  const list = await listMedia(c.env.DB, new URL(c.req.url).searchParams);
+  return page(c, 'Media Library', html`${statusBanner(c)}${mediaLibrary(list, !!c.env.MEDIA)}`);
 });
-pages.post('/media/upload', async c => {
+
+async function uploadMedia(c: AdminContext, imageOnly: boolean) {
+  if (!await allowAttempt(c.env.DB, 'media-upload', c.get('admin'), 40, 600)) {
+    return { status: 429 as const, error: 'Upload limit reached. Try again in ten minutes.' };
+  }
   const form = await c.req.parseBody();
-  const result = await upload(c.env, form.file, false, form.altText);
-  return result.status === 200 ? afterWrite(c, '/admin/media', 'saved') : failure(c, result.error, result.status);
-});
-function mediaPath(path: unknown) {
-  return typeof path === 'string' && /^\/?uploads\/cms\/[a-zA-Z\d_-]+\.[a-z0-9]+$/i.test(path) ? '/' + path.replace(/^\//, '') : null;
+  return upload(c.env, form.file, imageOnly, form.altText, c.get('admin'));
 }
+
+pages.post('/media/upload', async c => {
+  const result = await uploadMedia(c, false);
+  return result.status === 200 ? afterWrite(c, '/admin/media', 'saved') :
+    result.status === 429 ? c.text(result.error, 429) : failure(c, result.error, result.status);
+});
+
+pages.get('/media/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  const record = id && await query(c.env.DB, 'SELECT * FROM media_files WHERE id = ?', [id]).first<Row>();
+  const key = record && mediaPath(record.file_path);
+  if (!record || !key) return failure(c, 'Media file not found.', 404);
+  const usage = await mediaUsage(c.env.DB, key);
+  const url = publicMediaUrl(record.file_path);
+  const image = String(record.mime_type).startsWith('image/');
+  return page(c, 'Media details', html`${statusBanner(c)}<div class="ad-card">
+    <p><a href="/admin/media">Back to Media Library</a></p><h2>${record.title || record.original_name}</h2>
+    <p>${record.original_name} · ${record.mime_type} · ${record.file_size} bytes · ${record.uploaded_at}</p>
+    <p>${record.width && record.height ? [record.width, record.height].join(' × ') : 'Dimensions unavailable'}</p>
+    ${record.archived_at ? html`<p>Deleted from public delivery on ${record.archived_at}. The object is available for recovery.</p>
+      <form method="post" action="/admin/media/restore/${id}"><button class="btn btn-primary">Restore</button></form>` :
+      html`<p><a href="${url}" target="_blank" rel="noopener">Open full-size file</a></p>
+      ${image ? html`<img class="ad-preview" alt="${record.alt_text || ''}" src="${url}">` : ''}
+      <form class="ad-form" method="post" action="/admin/media/metadata/${id}">
+        <label>Title <input name="title" maxlength="200" value="${record.title}"></label>
+        <label>Alt text <input name="altText" maxlength="300" value="${record.alt_text}"></label>
+        <button class="btn btn-primary">Save metadata</button>
+      </form>`}
+    <h3>Usage, including drafts</h3>
+    ${usage.length ? html`<ul>${usage.map(item => html`<li>${item.field} · ${item.uses}</li>`)}</ul>` : html`<p>No stored references found.</p>`}
+    ${!record.archived_at && image && usage.length ? html`<form class="ad-form" method="post" action="/admin/media/replace/${id}"
+      data-media-confirm="Update these image references, including published content? The original file will remain available.">
+      ${field('replacement_image_url', '')}
+      <button class="btn btn-outline">Replace references</button></form>` : ''}
+    </div>`);
+});
+
+pages.post('/media/metadata/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  if (!id) return failure(c, 'Media file not found.', 404);
+  const form = await c.req.parseBody();
+  if (typeof form.title !== 'string' || typeof form.altText !== 'string' || form.title.length > 200 || form.altText.length > 300) {
+    return failure(c, 'Enter a title up to 200 characters and alt text up to 300 characters.', 400);
+  }
+  const result = await query(c.env.DB, 'UPDATE media_files SET title = ?, alt_text = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL',
+    [form.title.trim(), form.altText.trim(), timestamp(), id]).run();
+  if (!result.meta.changes) return failure(c, 'Active media file not found.', 404);
+  console.info(JSON.stringify({ event: 'media_metadata_updated', id }));
+  return afterWrite(c, '/admin/media/' + id, 'saved');
+});
+
+pages.post('/media/replace/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  const form = await c.req.parseBody();
+  const path = mediaPath(form.replacement_image_url);
+  if (!id || !path) return failure(c, 'Choose an active image from the Media Library.', 400);
+  const target = await query(c.env.DB, 'SELECT id FROM media_files WHERE file_path IN (?, ?) AND archived_at IS NULL LIMIT 1',
+    [path, '/' + path]).first<number>('id');
+  if (!target) return failure(c, 'Replacement image not found.', 404);
+  if (!c.env.MEDIA) return failure(c, 'Media storage is unavailable.', 503);
+  const object = await c.env.MEDIA.head(path);
+  if (!object?.httpMetadata?.contentType?.startsWith('image/')) return failure(c, 'Replacement object is unavailable.', 409);
+  const changed = await replaceMedia(c.env.DB, id, target, c.env.APP_ORIGIN || new URL(c.req.url).origin);
+  if (changed === null) return failure(c, 'Choose a different active image.', 409);
+  return afterWrite(c, '/admin/media/' + id, changed ? 'saved' : 'unchanged');
+});
+
 pages.post('/media/delete/:id', async c => {
   const id = parseId(c.req.param('id'));
-  const savedPath = id && await query(c.env.DB, 'SELECT file_path FROM media_files WHERE id = ?', [id]).first<string>('file_path');
-  const file = mediaPath(savedPath);
-  if (!file) return failure(c, 'Media file not found.', 404);
-  if (!c.env.MEDIA) return failure(c, 'Media storage is unavailable.', 503);
-  const referenced = await query(c.env.DB, `SELECT
-    EXISTS(SELECT 1 FROM services WHERE image_url = ? OR image_url = ?) OR
-    EXISTS(SELECT 1 FROM projects WHERE image_url = ? OR image_url = ?) OR
-    EXISTS(SELECT 1 FROM team_members WHERE image_url = ? OR image_url = ?) OR
-    EXISTS(SELECT 1 FROM process_steps WHERE image_url IN (?, ?)) OR
-    EXISTS(SELECT 1 FROM technologies WHERE logo_url = ? OR logo_url = ?) OR
-    EXISTS(SELECT 1 FROM testimonials WHERE avatar_url = ? OR avatar_url = ?) OR
-    EXISTS(SELECT 1 FROM hero_sections WHERE background_image IN (?, ?) OR background_video IN (?, ?)) OR
-    EXISTS(SELECT 1 FROM home_success_stories WHERE main_image_url IN (?, ?) OR logo_image_url IN (?, ?)) OR
-    EXISTS(SELECT 1 FROM site_settings WHERE setting_value IN (?, ?)) AS used`,
-  Array.from({ length: 11 }, () => [file, file.slice(1)]).flat()).first<number>('used');
-  if (referenced) return failure(c, 'Remove content references before deleting this file.', 409);
-  await c.env.MEDIA.delete(file.slice(1));
-  await query(c.env.DB, 'DELETE FROM media_files WHERE id = ?', [id]).run();
+  const status = id ? await archiveMedia(c.env.DB, id) : 404;
+  if (status === 404) return failure(c, 'Media file not found.', 404);
+  if (status === 409) return failure(c, 'Remove content references before deleting this file.', 409);
   return afterWrite(c, '/admin/media', 'deleted');
+});
+
+pages.post('/media/restore/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  if (!id) return failure(c, 'Media file not found.', 404);
+  const record = await query(c.env.DB, 'SELECT file_path FROM media_files WHERE id = ? AND archived_at IS NOT NULL',
+    [id]).first<string>('file_path');
+  const key = mediaPath(record);
+  if (!key) return failure(c, 'Deleted media file not found.', 404);
+  if (!c.env.MEDIA || !await c.env.MEDIA.head(key)) return failure(c, 'Stored object is unavailable.', 503);
+  await query(c.env.DB, 'UPDATE media_files SET archived_at = NULL, updated_at = ? WHERE id = ?', [timestamp(), id]).run();
+  console.info(JSON.stringify({ event: 'media_restored', id }));
+  return afterWrite(c, '/admin/media/' + id, 'saved');
 });
 
 pages.get('/email-settings', c => page(c, 'Email settings', html`<div class="ad-card">
@@ -512,11 +565,17 @@ pages.get('/email-settings', c => page(c, 'Email settings', html`<div class="ad-
   ${c.env.APP_ENV === 'staging' ? html`<p>Staging saves test inquiries without sending notifications or replies to real addresses.</p>` : ''}
   ${emailMode(c.env) === 'mock' ? html`<p>Local messages use a mock provider.</p>` : ''}</div>`));
 
-rest.post('/uploads/image', async c => {
-  const form = await c.req.parseBody();
-  const result = await upload(c.env, form.file, true, form.altText);
-  return result.status === 200 ? c.json({ url: result.url }) : c.json({ error: result.error }, result.status);
+rest.get('/media', async c => {
+  const params = new URL(c.req.url).searchParams;
+  return c.json(await listMedia(c.env.DB, params, params.get('images') === '1'));
 });
+for (const [path, imageOnly] of [['/uploads/image', true], ['/media/upload', false]] as const) {
+  rest.post(path, async c => {
+    const result = await uploadMedia(c, imageOnly);
+    return result.status === 200
+      ? c.json({ url: result.url, id: result.id }) : c.json({ error: result.error }, result.status);
+  });
+}
 rest.get('/email-settings', c => c.json({ provider: emailMode(c.env), mailFrom: c.env.EMAIL_FROM ?? null }));
 rest.put('/email-settings', c => c.json({ message: 'Manage the delivery provider through Worker bindings.' }, 409));
 rest.post('/email-settings/test', async c => {

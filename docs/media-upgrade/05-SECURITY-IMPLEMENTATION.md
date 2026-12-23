@@ -1,0 +1,9 @@
+# Security controls
+
+The existing Access and enabled ADMIN checks protect every management route. Local tests use loopback authorization. Mutations require the same Origin. Authentication and write origin checks apply before multipart parsing. Uploads retain the 8 MiB cap and allow at most 40 requests per admin identity per ten minutes. Credentials and file contents are excluded from audit events.
+
+New still-image uploads accept JPEG, PNG and WebP. Extension, MIME declaration where supplied, format headers and structural boundaries are verified. PNG CRCs and the bounded decompressed pixel stream are checked. JPEG and WebP structures and dimensions are checked without a full pixel decoder. This is not equivalent to a complete JPEG or WebP decode. Limit images to 8192 pixels on a side and 24 megapixels. New AVIF, SVG and animated images are deferred. Existing GIF files and the prior MP4/MOV/WebM workflow remain supported.
+
+Public delivery keeps the MIME allowlist and nosniff. Uploads never trust a user-specified object key. User text is escaped by the existing Hono templates. The picker writes labels with textContent. Local file preview uses blob URLs and the Admin CSP allows that only for images. Settings use HTTPS or HTTP URLs and same-site relative paths. External images load through the browser without server-side fetching. CSS choices are fixed enums and image strings pass the existing URL policy. Archived media remains in R2 for recovery.
+
+If writing D1 metadata fails, the uploader rechecks the record before attempting R2 cleanup. If it cannot determine the outcome, it logs the generated key for reconciliation. Replacement verifies the target R2 object first and changes stored references atomically. No global cache invalidation.
