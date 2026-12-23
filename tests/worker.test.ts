@@ -141,7 +141,7 @@ describe('local Workers runtime', () => {
     formData.set('file', new Blob(['<svg onload="alert(1)"></svg>'], { type: 'image/svg+xml' }), 'invalid.svg');
     const upload = await fetch(origin + '/api/admin/uploads/image', { method: 'POST', headers: { Origin: origin, Cookie: cookie }, body: formData });
     expect(upload.status).toBe(400);
-    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jT4QAAAAASUVORK5CYII=', 'base64');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
     formData.set('file', new Blob([png], { type: 'image/png' }), 'synthetic.png');
     const created = await fetch(origin + '/api/admin/uploads/image', { method: 'POST', headers: { Origin: origin, Cookie: cookie }, body: formData });
     expect(created.status).toBe(200);

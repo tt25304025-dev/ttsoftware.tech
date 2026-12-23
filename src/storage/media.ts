@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../types';
+import { query } from '../db/repository';
 
 export const media = new Hono<AppEnv>();
 const staticVideos = [
@@ -67,6 +68,8 @@ media.get('/uploads/cms/:filename', async c => {
   const filename = c.req.param('filename');
   if (!c.env.MEDIA || !/^[a-zA-Z\d_-]{1,100}\.(png|jpe?g|gif|webp|mp4|webm|mov)$/i.test(filename)) return c.notFound();
   const key = 'uploads/cms/' + filename;
+  const archived = await query(c.env.DB, 'SELECT 1 FROM media_files WHERE file_path IN (?, ?) AND archived_at IS NOT NULL LIMIT 1', [key, '/' + key]).first();
+  if (archived) return c.notFound();
   const object = await c.env.MEDIA.head(key);
   const mime = object?.httpMetadata?.contentType;
   if (!object || !mime || !mediaTypes.has(mime)) return c.notFound();
