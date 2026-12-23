@@ -1,0 +1,10 @@
+# Admin image guide
+
+1. Open **Media Library** in the Admin navigation. Choose or drop local files, enter alt text if desired and select **Upload**. The status line and progress bar show each file. For distinct alt text, upload individually or edit file details after upload.
+2. To use an existing image, open an editor and select **Media Library** beside the image URL. Search, preview and choose the image. Save the editor to update its stored reference.
+3. To upload directly from an editor, expand **Upload image**, choose a file, confirm its local preview and select **Upload**. The URL field fills in. Save the editor separately. When using an external URL, paste a complete image URL in the existing text field. A site-relative path also works.
+4. Under **Settings → Homepage backgrounds**, use **FAQ & CTA Shared Background Image** to update both sections at once. Leave its optional mobile override empty to use the same image. Position, size and overlay are predefined. Choose **Reset to default**, then **Save**, to return to the previous static artwork. Clear the hero still to restore the existing video behavior.
+5. For a stored asset, open its title in the Library. Edit its title and alt text or open the full-size file. Alt text in the Library describes the asset. Public content uses the alt text associated with its own rendered context where the site already defines it.
+6. To replace several references, upload and verify the new image first, open the original file details and use **Replace references**. This updates matching drafts and published references after confirmation. To change only one place, choose the new image in that individual editor.
+7. Clear the URL using **Remove image** or **Reset to default**. Save the record, and publish through the module's existing status controls where applicable. Uploads do not change editorial status.
+8. Use **Delete** only after removing references. A referenced image cannot be deleted. Use the **Deleted (recoverable)** filter and **Restore** to recover it. A previously cached image may remain visible until browser or edge cache expiry.

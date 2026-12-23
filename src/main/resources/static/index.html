@@ -2725,8 +2725,9 @@ html[lang="ja"] #text-reveal-container .tt-cv-heading{
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(4, 7, 20, 0.58), rgba(4, 7, 20, 0.4)),
-              url("/assets/home/footerbg.png") center / cover no-repeat;
+  background: var(--tt-shared-overlay, linear-gradient(90deg, rgba(4, 7, 20, 0.58), rgba(4, 7, 20, 0.4))),
+              var(--tt-shared-art, url("/assets/home/footerbg.png"))
+              var(--tt-shared-position, center) / var(--tt-shared-size, cover) no-repeat;
   mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent);
 }
 #brxe-ibzzry {

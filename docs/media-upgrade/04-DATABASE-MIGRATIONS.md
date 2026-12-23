@@ -1,0 +1,7 @@
+# D1 migration and recovery
+
+0007_media_library.sql adds nullable title, width, height, updated_at, uploaded_by and archived_at columns to media_files. Old rows remain active and their missing dimensions display as unavailable. Date and size indexes support browsing. SQLite triggers prevent writes referencing archived objects after deletion, including simultaneous edits and draft saves. No records or R2 objects are deleted by migration.
+
+Archive checks every declared direct reference and site setting in the same D1 statement. Replacement writes an existing live target URL in a D1 batch, keeps the old image and leaves publication statuses untouched. Exact relative, root-relative and configured-origin URL forms are supported for replacement. Review nonstandard historical references manually when usage remains after a replacement.
+
+Apply migrations in staging first. Record a fresh production D1 Time Travel bookmark and pass the existing deployment gates. A Worker rollback can leave these additive columns in place. Older Workers predate archive enforcement in public R2 delivery. If an archive state is material to an incident, check that state before rolling back the Worker. Use D1 Time Travel only after considering other writes made after the bookmark. Restore archived media through the Admin when the R2 object still exists.

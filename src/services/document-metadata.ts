@@ -1,6 +1,7 @@
 import { safeUrl } from '../security';
 import { normalizeWhatsAppNumber } from './public-content';
 import { language, pageData, renderSections } from './sections';
+import { homeBackgroundCss } from './image-settings';
 import { localizeStatic } from './static-i18n';
 
 const PRODUCTION_ORIGIN = 'https://ttsoftware.tech';
@@ -206,6 +207,21 @@ export async function documentMetadata(request: Request, assets: Fetcher, db: D1
   const r = new HTMLRewriter();
   const html = {html:true};
   localizeStatic(r,lang);
+  const backgrounds = page === 'home' ? homeBackgroundCss(settings) : '';
+  if (backgrounds) r.on('head', { element(el) {
+    el.append(`<style nonce="${nonce}">${backgrounds}</style>`, html);
+  }});
+  if (page === 'home' && settings.home_hero_background_image) {
+    r.on('.tt-hero-bg-video', { element(el) { el.remove(); } });
+  }
+  if (page === 'contact') {
+    for (const [filename, image] of [
+      ['workspace-visual.png', settings.contact_workspace_image_url],
+      ['city-cta.png', settings.contact_city_image_url],
+    ] as const) {
+      if (image) r.on('img[src$="/' + filename + '"]', { element(el) { el.setAttribute('src', image); } });
+    }
+  }
   renderSections(r,page,lang,data);
   r.on('html',{element(el) {
     el.setAttribute('data-tt-lang',lang); el.setAttribute('lang',lang);
