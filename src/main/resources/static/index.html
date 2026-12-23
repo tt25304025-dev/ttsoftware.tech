@@ -174,17 +174,12 @@ html {scroll-behavior: auto}:root {--border-full: 999999px;--icon-box-size-defau
 }
 
 /* BREAKPOINT: Desktop (BASE) */
-#brxe-frnire {padding-right: 2rem; padding-left: 2rem; flex-direction: row; align-items: stretch; height: 80vh; position: relative}
-:where(#brxe-frnire > *) {position: relative}
-#brxe-frnire::before {background-image: linear-gradient(#080808, rgba(8, 8, 8, 0.5), #080808); position: absolute; content: ""; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none}
-
-/* BREAKPOINT: Mobile landscape */
-@media (max-width: 767px) {
-#brxe-frnire {padding-top: 5rem; padding-bottom: 5rem}
-}
-/* BREAKPOINT: Mobile portrait */
-@media (max-width: 478px) {
-#brxe-frnire {height: 60vh}
+#brxe-frnire {
+  min-height: clamp(26rem, 36vh, 38rem);
+  padding: 5rem 2rem;
+  flex-direction: row;
+  align-items: stretch;
+  background: transparent;
 }
 
 /*# sourceURL=bricks-dynamic-data-inline-css */
@@ -2719,11 +2714,24 @@ html[lang="ja"] #text-reveal-container .tt-cv-heading{
   </div>
 </section>
 <style id="tt-home-faq-redesign">
+#tt-faq-cta {
+  position: relative;
+  isolation: isolate;
+  background-color: #080808;
+}
+#tt-faq-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 7, 20, 0.58), rgba(4, 7, 20, 0.4)),
+              url("/assets/home/footerbg.png") center / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent);
+}
 #brxe-ibzzry {
-  background: linear-gradient(90deg, rgba(4, 7, 20, 0.62), rgba(4, 7, 20, 0.36)),
-              url("/assets/home/footerbg.png") center / cover no-repeat,
-              #040714;
   padding: clamp(6rem, 8vw, 10rem) 0;
+  background: transparent;
 }
 #brxe-ibzzry #brxe-guppzq {
   display: grid !important;
@@ -2840,15 +2848,24 @@ html[lang="ja"] #text-reveal-container .tt-cv-heading{
   line-height: 1.7 !important;
 }
 @media (max-width: 960px) {
+  #tt-faq-cta::before {
+    /* Limit zoom when FAQ answers make the shared area taller. */
+    top: auto;
+    height: min(100%, max(70rem, 90vw));
+  }
   #brxe-ibzzry #brxe-guppzq {
     grid-template-columns: 1fr !important;
   }
 }
 </style>
+<div id="tt-faq-cta">
 <section id="brxe-ibzzry" class="brxe-section section-gaps"><div id="brxe-wxlbtg" class="brxe-container container-gaps"><div id="brxe-guppzq" class="brxe-block u-gap-50"><div id="brxe-yehczj" class="brxe-block u-gap-20"><p class="tt-faq-eyebrow" data-en="Frequently Asked Questions" data-ja="よくあるご質問">Frequently Asked Questions</p><h2 id="brxe-uerufm" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.faqTitle">FAQs About Our Software Development Services </h2><div id="brxe-fttjmy" class="brxe-text u-text-grey u-width-50rem bricks-type-lead"><p data-i18n="home.faqSub"><span style="font-weight: 400;">Get answers to your questions about our software development services across Japan, Sri Lanka, and worldwide.</span></p>
 </div></div><div id="brxe-ykwtlp" class="brxe-block u-pad-40 u-border--primary"><ul id="brxe-dmjelm" class="brxe-accordion" data-tt-cms-faq="home" role="presentation"></ul></div></div></div></section>
-</main><button id="tt-back-top" class="tt-back-to-top" aria-label="Back to top" data-i18n-aria="nav.top">↑</button><div id="brxe-wxspty" class="brxe-template"><section id="brxe-frnire" class="brxe-section has-bg-video"><div class="bricks-background-video-wrapper tt-footer-partnership-bg" style="position:absolute;inset:0;width:100%;height:100%;background-image:url(wp-content/uploads/2026/05/home/footer-partnership-hero.webp);background-size:cover;background-position:center center;background-repeat:no-repeat;"></div><div id="brxe-jqyqze" class="brxe-container"><div id="brxe-tzryhh" class="brxe-container"><div id="brxe-loqrpk" class="brxe-block"><div id="brxe-xahuhw" class="brxe-block"><span id="brxe-dxnvik" class="brxe-heading eyebrow" data-i18n="home.footerCtaEyebrow">Discuss your project</span><div id="brxe-zeyzky" class="brxe-block"><h2 id="brxe-abvepu" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.footerCtaTitle">Let’s build something amazing together!</h2></div></div><div id="brxe-iuuuog" class="brxe-block"><div id="brxe-qsnmpj" class="brxe-block"><div id="brxe-kfxpmx" class="brxe-text"><p data-i18n="home.footerCtaDesc">Take your business to the next level by partnering with Tech Titans — a modern software company connecting Japan, Sri Lanka, and worldwide. </p>
-</div><a id="brxe-zuysvf" class="brxe-button get-in-touch-btn bricks-button bricks-background-primary" href="contact.html"><span data-i18n="home.footerCtaBtn">Get in Touch</span><i class="ti-arrow-right"></i></a></div></div></div></div></div></section></div><div id="tt-shared-footer"></div><script defer src="js/vendor/gsap.min.js"></script>
+<div id="brxe-wxspty" class="brxe-template"><section id="brxe-frnire" class="brxe-section"><div id="brxe-jqyqze" class="brxe-container"><div id="brxe-tzryhh" class="brxe-container"><div id="brxe-loqrpk" class="brxe-block"><div id="brxe-xahuhw" class="brxe-block"><span id="brxe-dxnvik" class="brxe-heading eyebrow" data-i18n="home.footerCtaEyebrow">Discuss your project</span><div id="brxe-zeyzky" class="brxe-block"><h2 id="brxe-abvepu" class="brxe-heading sub-hero bricks-type-hero" data-i18n="home.footerCtaTitle">Let’s build something amazing together!</h2></div></div><div id="brxe-iuuuog" class="brxe-block"><div id="brxe-qsnmpj" class="brxe-block"><div id="brxe-kfxpmx" class="brxe-text"><p data-i18n="home.footerCtaDesc">Take your business to the next level by partnering with Tech Titans — a modern software company connecting Japan, Sri Lanka, and worldwide. </p>
+</div><a id="brxe-zuysvf" class="brxe-button get-in-touch-btn bricks-button bricks-background-primary" href="contact.html"><span data-i18n="home.footerCtaBtn">Get in Touch</span><i class="ti-arrow-right"></i></a></div></div></div></div></div></section></div>
+</div>
+</main>
+<button id="tt-back-top" class="tt-back-to-top" aria-label="Back to top" data-i18n-aria="nav.top">↑</button><div id="tt-shared-footer"></div><script defer src="js/vendor/gsap.min.js"></script>
 <script defer src="js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="js/tt-home.js"></script>
 <script id="tt-scroll-reveal-js">
