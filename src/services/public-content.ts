@@ -1,3 +1,4 @@
+import { imageSettings, imageSettingValue } from './image-settings';
 import { editorialCopy, translated } from './editorial-copy';
 import { query, rows, type Row } from '../db/repository';
 import { safeUrl } from '../security';
@@ -72,6 +73,7 @@ export async function publicList(db: D1Database, name: PublicList, filter?: stri
 }
 
 export const publicSettings = [
+  ...imageSettings,
   'site_name', 'site_tagline', 'contact_email', 'contact_phone', 'contact_whatsapp', 'contact_address',
   'contact_project_types', 'footer_about_text', 'footer_about_text_ja', 'footer_copyright', 'footer_copyright_ja', 'social_tiktok_enabled',
   'whatsapp_number', 'whatsapp_message', 'social_facebook', 'social_github', 'social_instagram',
@@ -95,6 +97,7 @@ export function normalizeWhatsAppNumber(raw: unknown): string | null {
 
 export function settingValue(key: string, value: unknown): string {
   const text = typeof value === 'string' ? value : '';
+  if (imageSettings.some(name => name === key)) return imageSettingValue(key, text);
   if (key === 'whatsapp_number') {
     return normalizeWhatsAppNumber(text) ?? '';
   }

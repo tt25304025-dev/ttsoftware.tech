@@ -364,6 +364,16 @@
       }
     }
 
+    var logo = cms.settings && cms.settings.branding_logo_image_url;
+    if (logo) {
+      document.querySelectorAll('.tt-header .tt-logo-img, .tt-footer .tt-logo-img').forEach(function (image) {
+        image.addEventListener('error', function restoreLogo() {
+          image.src = '/wp-content/uploads/2026/03/logo2-96.png';
+        }, { once: true });
+        image.src = logo;
+      });
+    }
+
     if (!document.getElementById('tt-bottom-nav')) {
       document.body.insertAdjacentHTML('beforeend', buildBottomNavHtml());
     }

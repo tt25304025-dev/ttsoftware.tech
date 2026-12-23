@@ -1,11 +1,16 @@
 import { html } from 'hono/html';
 import type { Row } from '../db/repository';
 import { urlFields } from '../services/public-content';
+import { imageChoices, isImageField } from '../services/image-settings';
+import { imageAccept } from './admin-media-ui';
 import {
   booleans, fieldDefault, getProfile, isRequired, multiline, numbers, options, presentationFields, type Module,
 } from './admin-content';
 
 const labels: Record<string, string> = {
+  branding_logo_image_url: 'Header and footer logo',
+  home_faq_cta_background_image: 'FAQ & CTA Shared Background Image',
+  home_faq_cta_mobile_background_image: 'FAQ & CTA mobile background image',
   slug: 'URL slug', solution_key: 'Solutions link identifier', icon_svg: 'Icon name', menu_slot: 'Primary menu slot',
   parent_id: 'Parent menu item', client_id: 'Client', active: 'Active', solutions_visible: 'Show on Solutions',
   presentation_preview: 'Illustration only', business_start_date: 'Business start date', jpy_lkr_rate: 'LKR per JPY',
@@ -13,6 +18,9 @@ const labels: Record<string, string> = {
   whatsapp_number: 'WhatsApp number', whatsapp_message: 'WhatsApp greeting', highlights_lines: 'Highlights',
 };
 const help: Record<string, string> = {
+  home_hero_background_image: 'Optional still image in place of the homepage video. Clear to restore the video.',
+  home_faq_cta_mobile_background_image: 'Optional override on narrow screens. Clearing it uses the shared background.',
+
   slug: 'Short text used in links, for example web-development.',
   solution_key: 'Use up to 80 lowercase letters, numbers or hyphens. Leave blank for an automatic ID. Changing an existing ID may break shared links.',
   active: 'Choose No to hide this record. If there is a publication status, only Published records can appear.',
@@ -44,7 +52,15 @@ const help: Record<string, string> = {
 const pages = ['home', 'solutions', 'about', 'process', 'contact'];
 
 const titleCase = (key: string) => key.replaceAll('_', ' ').replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
-const isPicture = (name: string) => /(image_url|logo_url|avatar_url|background_image|og_image)$/.test(name);
+const imageDefaults: Record<string, string> = {
+  branding_logo_image_url: '/wp-content/uploads/2026/03/logo2-96.png',
+  home_hero_background_image: '/new-hero-poster.jpg',
+  contact_workspace_image_url: '/wp-content/uploads/2026/contact/workspace-visual.png',
+  contact_city_image_url: '/wp-content/uploads/2026/contact/city-cta.png',
+  home_faq_cta_background_image: '/assets/home/footerbg.png',
+  home_faq_cta_mobile_background_image: '/assets/home/footerbg.png',
+  home_challenges_background_image: '/wp-content/uploads/2026/05/home/challenges-section-bg.webp',
+};
 
 type Choice = [string, string];
 function choices(name: string, refs: Row[], module?: Module): Choice[] | undefined {
@@ -53,6 +69,7 @@ function choices(name: string, refs: Row[], module?: Module): Choice[] | undefin
   }
   if (booleans.has(name) || name === 'presentation_preview') return [['0', 'No'], ['1', 'Yes']];
   if (name === 'social_tiktok_enabled') return [['', 'Default'], ['true', 'Yes'], ['false', 'No']];
+  if (imageChoices[name]) return [['', 'Default'], ...imageChoices[name].map((value): Choice => [value, titleCase(value)])];
   const predefined = name === 'menu_slot' ? ['', ...pages] :
     name === 'page' ? module?.table === 'faq_items' ? ['home', 'solutions', 'process'] : pages :
       name === 'page_group' ? ['', 'ABOUT_GLOBAL'] : options[name];
@@ -66,7 +83,8 @@ export function field(name: string, value: string | number | null, module?: Modu
   const selected = String(value ?? '');
   const select = choices(name, refs, module);
   if (select && selected && !select.some(([option]) => option === selected)) select.push([selected, selected]);
-  const media = isPicture(name) ? 'images' : name === 'background_video' ? 'videos' : '';
+  const picture = isImageField(name);
+  const media = name === 'background_video' ? 'videos' : '';
   const type = numbers.has(name) || name === 'jpy_lkr_rate' ? 'number' :
     name === 'business_start_date' ? 'date' : name === 'contact_email' ? 'email' : 'text';
   const limit = !module ? 4000 : multiline.has(name) || name.startsWith('highlights_lines') ? 16000 : urlFields.has(name) || name === 'profile_url' ? 500 : 300;
@@ -82,16 +100,25 @@ export function field(name: string, value: string | number | null, module?: Modu
       html`<input ${attributes} type="${type}" maxlength="${limit}" value="${value}"
         ${type === 'number' ? html`min="${['rating','step_number'].includes(name) ? 1 : 0}" step="${name === 'jpy_lkr_rate' ? 'any' : 1}"` : ''}
         ${name === 'rating' ? html`max="5"` : ''} ${type === 'date' ? html`max="${new Date().toISOString().slice(0, 10)}"` : ''}
-        ${media ? html`list="${media}"` : ''} ${name === 'solution_key' ? html`pattern="[a-z0-9][a-z0-9\\-]{0,79}"` : ''}>`;
-  return html`<div class="form-group"><label for="${name}">${label}${required ? ' *' : ''}</label>${input}
-    ${media === 'images' ? html`<img class="ad-preview" alt="Selected image preview" hidden>` : ''}
+        ${picture ? html`data-media-url` : ''} ${media ? html`list="${media}"` : ''} ${name === 'solution_key' ? html`pattern="[a-z0-9][a-z0-9\\-]{0,79}"` : ''}>`;
+  return html`<div class="form-group" ${picture ? html`data-media-picker data-media-default="${imageDefaults[name] ?? ''}"` : ''}><label for="${name}">${label}${required ? ' *' : ''}</label>${input}
+    ${picture ? html`<img class="ad-preview" alt="Selected image preview" hidden>
+      <div class="ad-media-tools">
+        <button type="button" class="btn btn-outline" data-media-library>Media Library</button>
+        <button type="button" class="btn btn-outline" data-media-reset>${imageDefaults[name] ? 'Reset to default' : 'Remove image'}</button>
+      </div>
+      <details class="ad-media-drop"><summary>Upload image</summary>
+        <label>Choose or drop file <input type="file" accept="${imageAccept}"></label>
+        <label>Library alt text <input type="text" maxlength="300" data-media-alt></label>
+        <button type="button" class="btn btn-primary" data-media-upload>Upload</button>
+        <progress max="100" value="0" hidden></progress>
+      </details><small aria-live="polite" data-media-status></small>` : ''}
     ${help[base] ? html`<small>${help[base]}</small>` : ''}</div>`;
 }
 
 export function mediaOptions(files: Row[]) {
-  return html`<p>Choose a file in the image or video field, or paste its URL. <a href="/admin/media" target="_blank" rel="noopener">Open media library</a></p>
-    ${['images', 'videos'].map(kind => html`<datalist id="${kind}">${files.filter(file =>
-      String(file.mime_type).startsWith(kind.slice(0, -1) + '/')).map(file => html`<option value="/${String(file.file_path).replace(/^\//,'')}">${file.original_name}</option>`)}</datalist>`)}`;
+  return html`<datalist id="videos">${files.map(file =>
+    html`<option value="/${String(file.file_path).replace(/^\//,'')}">${file.original_name}</option>`)}</datalist>`;
 }
 
 function presentation(module: Module, record: Row | null) {
@@ -116,7 +143,7 @@ export function editor(module: Module, record: Row | null, refs: Row[]) {
   for (const name of module.fields.split(' ')) {
     const section = /^(active|display_order|publication_status|solutions_visible|public_visible|verified|enabled|featured)$/.test(name)
       ? 'Visibility and order' : name.endsWith('_ja') ? 'Japanese' :
-        isPicture(name) || urlFields.has(name) ? 'Links and media' : name.startsWith('seo_') ? 'Search metadata' : 'Details';
+        isImageField(name) || urlFields.has(name) ? 'Links and media' : name.startsWith('seo_') ? 'Search metadata' : 'Details';
     if (!sections.has(section)) sections.set(section, []);
     sections.get(section)!.push(name);
   }
