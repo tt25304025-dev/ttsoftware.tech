@@ -4,6 +4,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { login } from './auth/admin';
 import { admin } from './routes/admin';
 import { publicApi } from './routes/public';
+import { publishedTemplatePaths, templates } from './routes/templates';
 import { media } from './storage/media';
 import { documentMetadata, isProductionOrigin } from './services/document-metadata';
 import type { AppEnv } from './types';
@@ -60,6 +61,7 @@ app.route('/', login);
 app.route('/', admin);
 app.route('/api', publicApi);
 app.route('/', media);
+app.route('/', templates);
 app.get('/services', c => c.redirect('/solutions.html#services', 301));
 app.get('/services.html', c => c.redirect('/solutions.html#services', 301));
 app.get('/projects', c => c.redirect('/solutions.html#work', 301));
@@ -71,9 +73,10 @@ app.get('/robots.txt', c => {
     : 'User-agent: *\nDisallow: /\n';
   return c.text(body, 200, { 'Cache-Control': 'public, max-age=300' });
 });
-app.get('/sitemap.xml', c => {
+app.get('/sitemap.xml', async c => {
   const pages = ['/', '/solutions.html', '/process.html', '/about.html', '/contact.html',
-    '/privacy-policy.html', '/cookie-policy.html', '/terms-and-conditions.html'];
+    '/privacy-policy.html', '/cookie-policy.html', '/terms-and-conditions.html', '/templates'];
+  pages.push(...await publishedTemplatePaths(c.env.DB).catch(() => []));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     pages.map(p => `  <url><loc>https://ttsoftware.tech${p}</loc></url>`).join('\n') +

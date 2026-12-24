@@ -6,6 +6,9 @@ const references = [
   ['hero_sections', 'background_image'], ['hero_sections', 'background_video'],
   ['home_success_stories', 'main_image_url'], ['home_success_stories', 'logo_image_url'],
   ['site_settings', 'setting_value'],
+  ['website_templates', 'poster_url'], ['website_templates', 'preview_video_url'],
+  ['website_templates', 'desktop_url'], ['website_templates', 'mobile_url'], ['website_templates', 'mobile_video_url'],
+  ['website_templates', 'screenshot_1_image_url'], ['website_templates', 'screenshot_2_image_url'], ['website_templates', 'screenshot_3_image_url'],
 ] as const;
 
 export function mediaPath(path: unknown) {
@@ -79,7 +82,7 @@ export async function replaceMedia(db: D1Database, id: number, destination: numb
   if (!source || !target || from?.archived_at || to?.archived_at ||
       !String(from?.mime_type).startsWith('image/') || !String(to?.mime_type).startsWith('image/')) return null;
   const names = [source, '/' + source, new URL('/' + source, origin).href];
-  const statements = references.filter(([, field]) => field !== 'background_video').map(([table, field]) => {
+  const statements = references.filter(([, field]) => !['background_video', 'preview_video_url', 'mobile_video_url'].includes(field)).map(([table, field]) => {
     const normalized = "substr(" + field + ",1,min(instr(" + field + "||'?','?'),instr(" + field + "||'#','#'))-1)";
     return query(db, 'UPDATE ' + table + ' SET ' + field + ' = ? WHERE ' +
       normalized + ' IN (?, ?, ?) AND EXISTS (SELECT 1 FROM media_files WHERE id = ? AND archived_at IS NULL)',

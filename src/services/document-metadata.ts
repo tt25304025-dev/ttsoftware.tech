@@ -1,6 +1,7 @@
 import { safeUrl } from '../security';
 import { normalizeWhatsAppNumber } from './public-content';
 import { language, pageData, renderSections } from './sections';
+import { templateInquiry } from './template-inquiry';
 import { homeBackgroundCss } from './image-settings';
 import { localizeStatic } from './static-i18n';
 
@@ -67,7 +68,7 @@ function escapeHtml(value: string) {
     .replaceAll('"', '&quot;');
 }
 
-function safeJsonLd(data: unknown) {
+export function safeJsonLd(data: unknown) {
   return JSON.stringify(data).replaceAll('<', '\\u003c');
 }
 
@@ -215,6 +216,18 @@ export async function documentMetadata(request: Request, assets: Fetcher, db: D1
     r.on('.tt-hero-bg-video', { element(el) { el.remove(); } });
   }
   if (page === 'contact') {
+    const slug = new URL(request.url).searchParams.get('template');
+    if (slug !== null) {
+      const selected = await templateInquiry(db, slug, lang).catch(() => null);
+      const caption = lang === 'ja' ? '選択したテンプレート' : 'Selected template';
+      const unavailable = lang === 'ja' ? 'このテンプレートは現在ご利用いただけません。通常のご相談として送信できます。' :
+        'This template is unavailable. You can still send a general inquiry.';
+      r.on('#ct-contact-form', { element(el) {
+        el.prepend(selected ? `<div class="ct-template-summary">${selected.poster ? `<img src="${escapeHtml(selected.poster)}" alt="" width="96" height="60">` : ''}
+          <p>${caption}<br><strong>${escapeHtml(selected.title)}</strong></p></div>
+          <input name="templateSlug" type="hidden" value="${escapeHtml(selected.slug)}">` : `<p role="status">${unavailable}</p>`, html);
+      }});
+    }
     for (const [filename, image] of [
       ['workspace-visual.png', settings.contact_workspace_image_url],
       ['city-cta.png', settings.contact_city_image_url],
