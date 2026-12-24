@@ -42,6 +42,22 @@ describe('local Workers runtime', () => {
     }
   });
 
+  test('Templates supports explicit locale, an empty catalogue and missing detail pages', async () => {
+    const catalogue = await get('/templates?lang=ja&q=unknown');
+    expect(catalogue.status).toBe(200);
+    const japanese = await catalogue.text();
+    expect(japanese).toContain('<html lang="ja"');
+    expect(japanese).toContain('条件に合うテンプレートはありません。');
+    expect(japanese).toContain('https://ttsoftware.tech/templates?lang=ja');
+    expect(japanese).toContain('href="/templates?lang=en"');
+
+    const detail = await get('/templates/unknown?lang=en', { Cookie: 'tt_lang=ja' });
+    expect(detail.status).toBe(404);
+    expect(await detail.text()).toContain('Back to templates');
+    const sitemap = await get('/sitemap.xml');
+    expect(await sitemap.text()).toContain('<loc>https://ttsoftware.tech/templates</loc>');
+  });
+
   test('Admin authorization and same-origin mutation protection', async () => {
     expect((await get('/admin/projects')).headers.get('location')).toBe('/admin/login');
     expect((await get('/api/admin/budget-ranges')).status).toBe(401);
@@ -82,6 +98,49 @@ describe('local Workers runtime', () => {
     expect((await get('/api/settings/contact_secret')).status).toBe(404);
     expect((await form('/admin/footer/save', { footer_copyright: '<b>Literal</b> &copy;' }, cookie)).status).toBe(303);
     expect(await (await get('/api/settings/footer_copyright')).json()).toMatchObject({ value: '&lt;b&gt;Literal&lt;/b&gt; &copy;' });
+  });
+
+  test('Templates editorial workflow and server-resolved inquiry association', async () => {
+    const slug = 'template-' + randomUUID();
+    const info = { slug, title: 'Harbor Studio', title_ja: 'ハーバースタジオ',
+      category: 'Design', category_ja: 'デザイン', description: 'Studio catalogue',
+      description_ja: 'スタジオ向け', publication_status: 'DRAFT' };
+    expect((await form('/admin/templates/save', info)).status).toBe(302);
+    expect((await form('/admin/templates/save', { ...info, demo_url: 'http://example.com' }, cookie)).status).toBe(400);
+    expect((await form('/admin/templates/save', { ...info, poster_url: '/uploads/cms/missing.png' }, cookie)).status).toBe(400);
+    expect((await form('/admin/templates/save', info, cookie)).status).toBe(303);
+    const listing = await (await get('/admin/templates?q=' + slug, auth())).text();
+    const id = /\/admin\/templates\/edit\/(\d+)/.exec(listing)?.[1];
+    expect(id).toBeTruthy();
+    expect((await get('/templates/' + slug)).status).toBe(404);
+    expect((await get('/admin/templates/preview/' + id, auth())).status).toBe(200);
+    expect((await form('/admin/templates/save', { id: id!, publication_status: 'PUBLISHED', demo_url: 'https://example.com/demo' }, cookie)).status).toBe(303);
+    const gallery = await (await get('/templates?lang=ja&q=スタジオ&category=Design')).text();
+    expect(gallery).toContain('ハーバースタジオ');
+    const detail = await (await get('/templates/' + slug)).text();
+    expect(detail).toContain('https://example.com/demo');
+    expect(detail).toContain('template=' + slug);
+    const contact = await (await get('/contact.html?lang=ja&template=' + slug)).text();
+    expect(contact).toContain('ハーバースタジオ');
+    const submit = await fetch(origin + '/api/contact', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.53' },
+      body: JSON.stringify({ name: 'Template inquiry', email: slug + '@example.com', message: 'Please customize this template.',
+        templateSlug: slug, templateLocale: 'ja', templateTitle: 'Forged title' }),
+    });
+    expect(await submit.json()).toMatchObject({ success: true });
+    const inbox = await (await get('/admin/messages', auth())).text();
+    const inquiry = /\/admin\/messages\/(\d+)/.exec(inbox)?.[1];
+    expect(inquiry).toBeTruthy();
+    const message = await (await get('/admin/messages/' + inquiry, auth())).text();
+    expect(message).toContain('ハーバースタジオ');
+    expect(message).not.toContain('Forged title');
+    expect((await form('/admin/templates/duplicate/' + id, {}, cookie)).status).toBe(303);
+    expect((await form('/admin/templates/delete/' + id, {}, cookie)).status).toBe(303);
+    expect((await get('/templates/' + slug)).status).toBe(404);
+    expect(await (await get('/sitemap.xml')).text()).not.toContain(slug);
+    expect(await (await get('/contact.html?template=' + slug)).text()).toContain('You can still send a general inquiry.');
+    expect((await form('/admin/templates/delete/' + id, {}, cookie)).status).toBe(303);
+    expect((await get('/templates/' + slug)).status).toBe(404);
   });
 
   test('budget REST create, update, ordering and delete', async () => {

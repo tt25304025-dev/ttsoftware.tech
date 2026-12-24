@@ -84,7 +84,7 @@ export function field(name: string, value: string | number | null, module?: Modu
   const select = choices(name, refs, module);
   if (select && selected && !select.some(([option]) => option === selected)) select.push([selected, selected]);
   const picture = isImageField(name);
-  const media = name === 'background_video' ? 'videos' : '';
+  const media = ['background_video', 'preview_video_url', 'mobile_video_url'].includes(name) ? 'videos' : '';
   const type = numbers.has(name) || name === 'jpy_lkr_rate' ? 'number' :
     name === 'business_start_date' ? 'date' : name === 'contact_email' ? 'email' : 'text';
   const limit = !module ? 4000 : multiline.has(name) || name.startsWith('highlights_lines') ? 16000 : urlFields.has(name) || name === 'profile_url' ? 500 : 300;

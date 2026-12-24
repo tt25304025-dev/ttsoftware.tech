@@ -72,6 +72,7 @@ const contact = z.object({
   message: z.string().trim().min(1).max(20_000),
   phone: optional(200), company: optional(200), projectType: optional(100),
   budget: optional(2000), customBudget: optional(500), subject: optional(200), website: optional(200),
+  templateSlug: optional(200), templateLocale: optional(10),
 });
 const contactSuccess = { success: true, message: "Your message has been received. We'll be in touch soon!" };
 const invalid = { success: false, message: 'Please check the form and try again.' };
@@ -92,12 +93,19 @@ publicApi.post('/contact', bodyLimit({ maxSize: 150_000 }), async c => {
   }
   const now = new Date();
   // One statement makes the duplicate check and insert atomic on the D1 primary.
-  const id = await query(c.env.DB, `INSERT INTO contact_messages
-    (name, email, phone, company, project_type, budget, custom_budget, subject, message, status, ip_address, created_at)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEW', ?, ?
-    WHERE NOT EXISTS (SELECT 1 FROM contact_messages WHERE email = ? AND created_at > ? AND message = ?) RETURNING id`,
+  const locale = data.templateLocale === 'ja' ? 'ja' : 'en';
+  const saved = await query(c.env.DB, `INSERT INTO contact_messages
+    (name, email, phone, company, project_type, budget, custom_budget, subject, message, status, ip_address, created_at,
+      template_id, template_slug, template_title, template_locale)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEW', ?, ?, t.id, t.slug,
+      CASE WHEN ? = 'ja' THEN COALESCE(NULLIF(t.title_ja, ''), t.title) ELSE t.title END,
+      CASE WHEN t.id IS NOT NULL THEN ? END
+    FROM (SELECT 1) LEFT JOIN website_templates t ON t.slug = ? AND t.publication_status = 'PUBLISHED'
+    WHERE NOT EXISTS (SELECT 1 FROM contact_messages WHERE email = ? AND created_at > ? AND message = ?) RETURNING id, template_id`,
   [data.name, data.email, data.phone, data.company, data.projectType, data.budget, data.customBudget,
-    data.subject, data.message, ip, timestamp(now), data.email, timestamp(new Date(now.getTime() - 120_000)), data.message]).first<number>('id');
+    data.subject, data.message, ip, timestamp(now), locale, locale, data.templateSlug,
+    data.email, timestamp(new Date(now.getTime() - 120_000)), data.message]).first<{ id: number; template_id: number | null }>();
+  const id = saved?.id;
   if (id && c.env.EMAIL_NOTIFY_TO) {
     c.executionCtx.waitUntil(sendEmail(c.env, { to: c.env.EMAIL_NOTIFY_TO, subject: 'New Tech Titans inquiry',
       text: 'A new inquiry is available in the Admin Dashboard.', key: 'contact-notification/' + id })
@@ -105,6 +113,6 @@ publicApi.post('/contact', bodyLimit({ maxSize: 150_000 }), async c => {
         [delivery.state, id]).run())
       .catch(() => console.error(JSON.stringify({ event: 'notification_status_failed', requestId: c.get('requestId') }))));
   }
-  return c.json(id ? contactSuccess :
+  return c.json(id ? { ...contactSuccess, ...(data.templateSlug && saved?.template_id == null ? { templateUnavailable: true } : {}) } :
     { success: true, message: "Your message has already been received. We'll be in touch soon!" });
 });
