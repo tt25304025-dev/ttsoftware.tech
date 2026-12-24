@@ -8,6 +8,7 @@
   var NAV_ITEMS = [
     { href: 'index.html', key: 'nav.home', mobileKey: 'nav.mobileHome', label: 'Home', icon: 'home' },
     { href: 'solutions.html', key: 'nav.solutions', mobileKey: 'nav.mobileSolutions', label: 'Solutions', icon: 'solutions' },
+    { href: '/templates', key: 'nav.templates', mobileKey: 'nav.mobileTemplates', label: 'Templates', icon: 'templates' },
     { href: 'process.html', key: 'nav.process', mobileKey: 'nav.mobileProcess', label: 'Process', icon: 'process' },
     { href: 'about.html', key: 'nav.about', mobileKey: 'nav.mobileAbout', label: 'About', icon: 'about' },
     { href: 'contact.html', key: 'nav.contact', mobileKey: 'nav.mobileContact', label: 'Contact', icon: 'contact' }
@@ -26,6 +27,7 @@
   var BOTTOM_ICONS = {
     home: carbonIcon('home', 24),
     solutions: carbonIcon('application', 24),
+    templates: carbonIcon('application', 24),
     process: carbonIcon('flow', 24),
     about: carbonIcon('information', 24),
     contact: carbonIcon('email', 24)
@@ -36,6 +38,7 @@
   }
 
   function currentPageName() {
+    if (/^\/templates(?:\/|$)/.test(window.location.pathname)) return '/templates';
     var p = (window.location.pathname || '').split('/').pop().toLowerCase();
     if (!p || p === '') return 'index.html';
     if (p === 'services.html' || p === 'projects.html') return 'solutions.html';

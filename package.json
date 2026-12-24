@@ -11,11 +11,11 @@
     "setup:dev": "node scripts/setup-dev.mjs",
     "seed:dev": "node scripts/seed-dev.mjs",
     "seed:prod": "node scripts/seed-prod.mjs",
-    "dev": "node scripts/worker-dev.mjs",
+    "dev": "node init && node scripts/worker-dev.mjs",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:reset:local": "node scripts/setup-dev.mjs --reset-db",
     "typecheck": "tsc --noEmit",
-    "build": "wrangler deploy --dry-run --outdir .wrangler/build",
+    "build": "node init && wrangler deploy --dry-run --outdir .wrangler/build",
     "test": "node scripts/test-worker.mjs",
     "test:browser": "node scripts/test-worker.mjs browser",
     "check": "node scripts/check-all.mjs"
@@ -23,6 +23,7 @@
   "dependencies": {
     "hono": "^5.0.3",
     "jose": "^6.3.1",
+    "node-fetch": "^3.3.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

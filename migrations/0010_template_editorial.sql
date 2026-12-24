@@ -1,0 +1,17 @@
+ALTER TABLE website_templates ADD COLUMN overview TEXT;
+ALTER TABLE website_templates ADD COLUMN overview_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN business_types TEXT;
+ALTER TABLE website_templates ADD COLUMN business_types_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN included_pages TEXT;
+ALTER TABLE website_templates ADD COLUMN included_pages_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN features TEXT;
+ALTER TABLE website_templates ADD COLUMN features_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN customization TEXT;
+ALTER TABLE website_templates ADD COLUMN customization_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN seo_title TEXT;
+ALTER TABLE website_templates ADD COLUMN seo_title_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN seo_description TEXT;
+ALTER TABLE website_templates ADD COLUMN seo_description_ja TEXT;
+ALTER TABLE website_templates ADD COLUMN demo_url TEXT;
+ALTER TABLE website_templates ADD COLUMN mobile_video_url TEXT;
+ALTER TABLE website_templates ADD COLUMN updated_at TEXT;

@@ -11,7 +11,7 @@
     "html_handling": "none",
     "run_worker_first": [
       "/", "/*.html", "/api", "/api/*", "/admin", "/admin/*",
-      "/health", "/uploads/*", "/services", "/projects",
+      "/health", "/uploads/*", "/services", "/projects", "/templates", "/templates/*",
       "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt",
       "/new.mp4", "/new.mov", "/last-samu-alpha.webm", "/sl-last.webm"
     ]

@@ -34,6 +34,7 @@ function page(c: AdminContext, title: string, body: Markup, status: 200 | 400 | 
   return c.html(html`<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title} — Tech Titans Admin</title><style nonce="${nonce}">${raw(adminStyle)}${raw(mediaStyle)}
+    .ad-template-thumb{object-fit:cover;vertical-align:middle;margin-right:.65rem;border-radius:.25rem}
     @media(max-width:640px){
       body{display:block}.ad-sidebar{width:100%;min-height:0;position:relative}
       .ad-sidebar-logo,.ad-sidebar-footer{padding:1rem 1.5rem}.ad-nav{display:flex;overflow-x:auto;padding:0}
@@ -141,18 +142,24 @@ async function contentPage(c: AdminContext, key: string, edit?: number) {
   const cursor = parseId(c.req.query('after'));
   const q = (c.req.query('q') ?? '').trim().slice(0, 100);
   const order = config.order ?? 'display_order, id';
+  const status = key === 'templates' && ['DRAFT', 'PUBLISHED', 'ARCHIVED'].includes(c.req.query('status') || '') ? c.req.query('status')! : '';
   const offset = cursor ?? 0;
   const fields = config.fields.split(' ');
-  const searchable = fields.filter(name => /^(title|name|label|question|page|client_name|platform|publication_status)(_ja)?$/.test(name));
+  const searchable = fields.filter(name => /^(title|name|label|question|page|client_name|platform|publication_status)(_ja)?$/.test(name) ||
+    (key === 'templates' && ['category', 'category_ja', 'slug'].includes(name)));
   const flag = fields.includes('enabled') ? 'enabled' : 'active';
-  const where = q ? ' WHERE ' + searchable
-    .map(column => `instr(lower(${column}), lower(?)) > 0`).join(' OR ') +
-    ` OR CASE WHEN ${flag} = 1 THEN 'active' ELSE 'inactive' END = lower(?)` : '';
+  const terms = searchable.map(column => `instr(lower(${column}), lower(?)) > 0`);
+  if (key !== 'templates') terms.push(`CASE WHEN ${flag} = 1 THEN 'active' ELSE 'inactive' END = lower(?)`);
+  const conditions = [q ? '(' + terms.join(' OR ') + ')' : '', status ? 'publication_status = ?' : ''].filter(Boolean);
+  const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+  const pageQuery = (after: number) => '?' + new URLSearchParams({
+    after: String(after), ...(q ? { q } : {}), ...(status ? { status } : {}),
+  });
   const found = await rows(c.env.DB, `SELECT * FROM ${config.table}${where} ORDER BY ${order} LIMIT 101 OFFSET ?`,
-    [...(q ? Array(searchable.length + 1).fill(q) : []), offset]);
+    [...(q ? terms.map(() => q) : []), ...(status ? [status] : []), offset]);
   const refs = key === 'projects' ? await rows(c.env.DB, 'SELECT id, name FROM clients ORDER BY name') :
     key === 'navbar' ? await rows(c.env.DB, 'SELECT id, label FROM navbar_items WHERE parent_id IS NULL AND id != ? ORDER BY display_order, id', [edit ?? 0]) : [];
-  const media = fields.includes('background_video') ?
+  const media = fields.includes('background_video') || key === 'templates' ?
     mediaOptions(await rows(c.env.DB, "SELECT original_name, file_path FROM media_files WHERE mime_type LIKE 'video/%' AND archived_at IS NULL ORDER BY id DESC LIMIT 200")) : '';
   const links = record && key === 'services' ? await rows(c.env.DB, `SELECT p.id, p.title,
     sp.project_id IS NOT NULL AS selected FROM projects p
@@ -164,20 +171,29 @@ async function contentPage(c: AdminContext, key: string, edit?: number) {
     <form method="get" action="/admin/${key}" class="ad-filters">
       <a class="btn btn-outline btn-sm" href="${editMode ? '/admin/' + key : ''}#ad-editor">Add record</a>
       <input type="search" name="q" value="${q}" placeholder="Filter ${config.title.toLowerCase()}..." aria-label="Filter ${config.title}">
+      ${key === 'templates' ? html`<select name="status" aria-label="Publication status">
+        <option value="">All statuses</option>
+        ${['DRAFT', 'PUBLISHED', 'ARCHIVED'].map(value => html`<option value="${value}" ${value === status ? 'selected' : ''}>${value}</option>`)}
+      </select>` : ''}
       <button class="btn btn-outline btn-sm" type="submit">Filter</button>
-      ${q ? html`<a class="btn btn-outline btn-sm" href="/admin/${key}">Clear</a>` : ''}
+      ${q || status ? html`<a class="btn btn-outline btn-sm" href="/admin/${key}">Clear</a>` : ''}
     </form>
     <div class="ad-table-wrap">
-    <table><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+    <table><thead><tr><th scope="col">Name</th><th scope="col">Status</th>${key === 'templates' ? html`<th scope="col">Category</th><th scope="col">Order</th><th scope="col">Updated</th>` : ''}<th scope="col">Actions</th></tr></thead>
     <tbody>${found.length ? found.slice(0, 100).map(row => html`<tr>
-      <td>${row.title ?? row.name ?? row.label ?? row.question ?? row.page ?? row.client_name ?? row.platform ?? row.id}</td>
-      <td>${row[flag] === 0 ? 'Inactive' : row.publication_status ?? 'Active'}</td>
+      <td>${key === 'templates' && publicMediaUrl(row.poster_url) ? html`<img class="ad-template-thumb" src="${publicMediaUrl(row.poster_url)}" alt="" width="64" height="40">` : ''}${row.title ?? row.name ?? row.label ?? row.question ?? row.page ?? row.client_name ?? row.platform ?? row.id}</td>
+      <td>${row[flag] === 0 ? 'Inactive' : row.publication_status ?? 'Active'}${key === 'templates' && row.featured ? ' · Featured' : ''}</td>
+      ${key === 'templates' ? html`<td>${row.category}</td><td>${row.display_order}</td><td>${row.updated_at || '—'}</td>` : ''}
       <td><a class="btn btn-edit btn-sm" href="/admin/${key}/edit/${row.id}">Edit</a>
       ${reorder ? [action(`/admin/${key}/move-up/${row.id}`, 'Move up'), action(`/admin/${key}/move-down/${row.id}`, 'Move down')] : ''}
-      ${action(`/admin/${key}/delete/${row.id}`, 'Delete', 'Delete this record?')}</td></tr>`) :
+      ${key === 'templates' ? html`
+        <a class="btn btn-outline btn-sm" href="${row.publication_status === 'PUBLISHED' ? '/templates/' + row.slug : '/admin/templates/preview/' + row.id}">Preview</a>
+        ${action(`/admin/templates/duplicate/${row.id}`, 'Duplicate as draft')}
+        ${action(`/admin/templates/delete/${row.id}`, row.publication_status === 'ARCHIVED' ? 'Restore as draft' : 'Archive')}` :
+        action(`/admin/${key}/delete/${row.id}`, 'Delete', 'Delete this record?')}</td></tr>`) :
       html`<tr><td colspan="3">${q ? 'No records match the current filter.' : 'No records found.'}</td></tr>`}</tbody></table></div>
-    ${cursor ? html`<a class="btn btn-outline" href="?after=${Math.max(0, offset - 100)}${q ? '&q=' + encodeURIComponent(q) : ''}">Previous page</a>` : ''}
-    ${found.length > 100 ? html`<a class="btn btn-outline" href="?after=${offset + 100}${q ? '&q=' + encodeURIComponent(q) : ''}">Next page</a>` : ''}</div>`;
+    ${cursor ? html`<a class="btn btn-outline" href="${pageQuery(Math.max(0, offset - 100))}">Previous page</a>` : ''}
+    ${found.length > 100 ? html`<a class="btn btn-outline" href="${pageQuery(offset + 100)}">Next page</a>` : ''}</div>`;
   const placement = placementHints[key];
   return page(c, config.title, html`${statusBanner(c)}${placement ? html`<div class="ad-card">${placement}</div>` : ''}${editMode ? '' : list}<div class="ad-card">
     <h2 class="ad-card-title" id="ad-editor">${editMode ? 'Edit record' : 'Add record'}</h2>
@@ -241,7 +257,9 @@ for (const [key, config] of Object.entries(modules)) {
       if (key === 'navbar' && await query(c.env.DB, 'SELECT id FROM navbar_items WHERE parent_id = ?', [id]).first()) {
         return failure(c, 'Move or remove child links before deleting this parent.', 409);
       }
-      const result = await query(c.env.DB, `DELETE FROM ${config.table} WHERE id = ?`, [id]).run();
+      const result = key === 'templates' ? await query(c.env.DB, `UPDATE website_templates SET updated_at = ?,
+        publication_status = CASE WHEN publication_status = 'ARCHIVED' THEN 'DRAFT' ELSE 'ARCHIVED' END WHERE id = ?`, [timestamp(), id]).run() :
+        await query(c.env.DB, `DELETE FROM ${config.table} WHERE id = ?`, [id]).run();
       if (result.meta.changes) return afterWrite(c, '/admin/' + key, 'deleted');
       return failure(c, 'Record not found.', 404);
     } catch (error) {
@@ -260,6 +278,34 @@ for (const [key, config] of Object.entries(modules)) {
     }
   }
 }
+
+pages.get('/templates/preview/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  const row = id && await query(c.env.DB, 'SELECT * FROM website_templates WHERE id = ?', [id]).first<Row>();
+  if (!row) return failure(c, 'Template not found.', 404);
+  return page(c, 'Template preview', html`<div class="ad-card">
+    <a href="/admin/templates/edit/${id}">Back to editor</a>
+    <h2>${row.title} / ${row.title_ja}</h2><p>${row.publication_status}</p>
+    <p>${row.description}</p><p lang="ja">${row.description_ja}</p>
+    ${[row.desktop_url || row.poster_url, row.mobile_url, row.screenshot_1_image_url,
+      row.screenshot_2_image_url, row.screenshot_3_image_url].map(value => {
+      const url = publicMediaUrl(value);
+      return url ? html`<p><a href="${url}" target="_blank" rel="noopener"><img src="${url}" width="320" alt="Template mockup"></a></p>` : '';
+    })}
+  </div>`);
+});
+
+pages.post('/templates/duplicate/:id', async c => {
+  const id = parseId(c.req.param('id'));
+  const config = modules.templates!;
+  const source = id && await query(c.env.DB, 'SELECT * FROM website_templates WHERE id = ?', [id]).first<Row>();
+  if (!source) return failure(c, 'Template not found.', 404);
+  const slug = String(source.slug).slice(0, 58).replace(/-+$/, '') + '-copy-' + crypto.randomUUID().slice(0, 8);
+  const saved = await saveContent(c.env.DB, config, {
+    ...source, slug, featured: 0, publication_status: 'DRAFT',
+  }, null);
+  return saved.record ? afterWrite(c, '/admin/templates/edit/' + saved.record.id, 'saved') : failure(c, saved.error, saved.status);
+});
 
 pages.post('/services/related/:id', async c => {
   const id = parseId(c.req.param('id'));
@@ -413,7 +459,8 @@ pages.get('/messages/:id', async c => {
   const history = await rows(c.env.DB, 'SELECT reply_body, created_at, delivery_state FROM inquiry_replies WHERE message_id = ? ORDER BY created_at DESC LIMIT 100', [id]);
   return page(c, 'Inquiry', html`<div class="ad-card"><h2 class="ad-card-title">${item.subject || 'Customer inquiry'}</h2>
     <p>Notification delivery · ${item.notification_status ?? "Unknown"}</p><p>${item.name} · ${item.email} · ${item.status}</p><p>${item.phone} · ${item.company}</p>
-    <p>${item.project_type} · ${item.budget} · ${item.custom_budget}</p><pre>${item.message}</pre>
+    <p>${item.project_type} · ${item.budget} · ${item.custom_budget}</p>
+    ${item.template_slug ? html`<p>Requested template · <a href="/templates/${item.template_slug}?lang=${item.template_locale}">${item.template_title}</a> · ${item.template_locale}</p>` : ''}<pre>${item.message}</pre>
     ${item.reply_delivery_status ? html`<p>Latest reply: ${item.reply_delivery_status}</p>` : ''}
     ${history.map(attempt => html`<div class="ad-card"><p>${attempt.created_at} · ${attempt.delivery_state}</p><pre>${attempt.reply_body}</pre></div>`)}
     ${item.status === 'NEW' ? action(`/admin/messages/read/${id}`, 'Mark as read') : ''}

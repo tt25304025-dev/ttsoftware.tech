@@ -14,7 +14,8 @@ export const imageChoices: Record<string, readonly string[]> = {
 };
 
 export const isImageField = (key: string) =>
-  /(?:image_url|logo_url|avatar_url|background_image|og_image)$/.test(key);
+  /(?:image_url|logo_url|avatar_url|background_image|og_image)$/.test(key) ||
+  ['poster_url', 'desktop_url', 'mobile_url'].includes(key);
 
 export function imageSettingValue(key: string, value: string) {
   return imageChoices[key]?.includes(value) ? value :

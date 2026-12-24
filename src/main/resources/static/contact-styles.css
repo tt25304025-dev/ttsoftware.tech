@@ -373,3 +373,6 @@ html[lang="ja"] .ct-hero-sub,html[data-lang="ja"] .ct-hero-sub{line-height:1.78}
 #ct-error { color: #ffb7b7; line-height: 1.5; }
 #ct-error:empty { margin: 0; }
 .ct-field :user-invalid { border-color: #ffb7b7; }
+.ct-template-summary { display: flex; gap: .9rem; align-items: center; margin-bottom: 1rem; }
+.ct-template-summary img { object-fit: cover; border-radius: .4rem; flex: none; }
+.ct-template-summary p { margin: 0; }
