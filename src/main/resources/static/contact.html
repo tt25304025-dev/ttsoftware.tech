@@ -414,7 +414,9 @@
       budget: (form.querySelector('#ct-budget') ? form.querySelector('#ct-budget').value : ''),
       customBudget: '',
       subject: '',
-      message: form.querySelector('#ct-message').value
+      message: form.querySelector('#ct-message').value,
+      templateSlug: form.elements.templateSlug?.value || '',
+      templateLocale: isJa ? 'ja' : 'en'
     };
     var customIn = document.getElementById('ct-budget-custom');
     var budgetSel = document.getElementById('ct-budget');
@@ -436,7 +438,9 @@
         var sMsg = isJa ? tFn('contact.successMsg', 'Your message has been received.') : (res.message || tFn('contact.successMsg', 'Your message has been received.'));
         form.innerHTML = '<div style="text-align:center;padding:3rem 2rem"><div style="margin-bottom:1rem"><svg class="tt-icon tt-icon--32 tt-icon--success" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg></div><h3 style="font-size:2.2rem;margin-bottom:1rem;color:#00e5c8">' + sTitle + '</h3><p style="color:rgba(250,250,250,.65)" id="ct-success-text"></p></div>';
         var successText = document.getElementById('ct-success-text');
-        successText.textContent = sMsg;
+        successText.textContent = sMsg + (res.templateUnavailable ? (isJa ?
+          ' テンプレートが利用できなくなったため、通常のご相談として受け付けました。' :
+          ' The template was unavailable, so we received this as a general inquiry.') : '');
         successText.tabIndex = -1;
         successText.focus();
       } else {

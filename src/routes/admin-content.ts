@@ -1,12 +1,18 @@
 import { query, timestamp, type Row } from '../db/repository';
 import { safeUrl } from '../security';
+import { templateSlugPattern } from '../services/template-inquiry';
+import { mediaPath } from '../storage/media-library';
 import { urlFields } from '../services/public-content';
 
 export type Module = { table: string; title: string; fields: string; order?: string };
 const visibility = 'display_order active';
 const publishing = 'seo_title seo_description publication_status featured ' + visibility;
 
+export const templateImages = ['poster_url', 'desktop_url', 'mobile_url', 'screenshot_1_image_url', 'screenshot_2_image_url', 'screenshot_3_image_url'] as const;
+export const templateVideos = ['preview_video_url', 'mobile_video_url'] as const;
 export const modules: Record<string, Module> = {
+  templates: { table: 'website_templates', title: 'Templates', fields:
+    'slug title title_ja category category_ja description description_ja overview overview_ja business_types business_types_ja included_pages included_pages_ja features features_ja customization customization_ja seo_title seo_title_ja seo_description seo_description_ja poster_url desktop_url mobile_url screenshot_1_image_url screenshot_2_image_url screenshot_3_image_url preview_video_url mobile_video_url demo_url featured display_order publication_status' },
   services: { table: 'services', title: 'Services', fields:
     'title title_ja solution_key slug card_summary card_summary_ja description description_ja category_code category_label features customer_problems target_customers business_benefits typical_deliverables image_url icon_svg accent_color solutions_visible ' + publishing },
   projects: { table: 'projects', title: 'Projects', fields:
@@ -35,7 +41,7 @@ export const modules: Record<string, Module> = {
 
 export const booleans = new Set(['is_live', 'featured', 'active', 'public_visible', 'verified', 'enabled', 'solutions_visible']);
 export const numbers = new Set(['parent_id', 'client_id', 'step_number', 'rating', 'display_order', 'min_price', 'max_price']);
-export const multiline = new Set('card_summary card_summary_ja description description_ja seo_description features customer_problems target_customers business_benefits typical_deliverables technologies business_problem our_solution main_features verified_outcomes bio bio_ja content content_ja subtitle subtitle_ja question question_ja answer answer_ja highlights_json highlights_json_ja notes'.split(' '));
+export const multiline = new Set('card_summary card_summary_ja description description_ja seo_description features customer_problems target_customers business_benefits typical_deliverables technologies business_problem our_solution main_features verified_outcomes bio bio_ja content content_ja subtitle subtitle_ja question question_ja answer answer_ja highlights_json highlights_json_ja notes overview overview_ja business_types business_types_ja included_pages included_pages_ja features_ja customization customization_ja seo_description_ja'.split(' '));
 const required = new Set('name title client_name content label question answer stat_value page step_number platform'.split(' '));
 export const options: Record<string, readonly string[]> = {
   publication_status: ['DRAFT', 'PUBLISHED', 'ARCHIVED'], project_type: ['CLIENT', 'INTERNAL_PRODUCT', 'DEMO'],
@@ -61,6 +67,7 @@ export function parseId(raw?: string) {
 }
 
 export function isRequired(module: Module, field: string) {
+  if (module.table === 'website_templates' && ['slug', 'title', 'title_ja', 'category', 'category_ja'].includes(field)) return true;
   return required.has(field) &&
     !(field === 'page' && module.table === 'faq_items') &&
     !(field === 'client_name' && module.table === 'home_success_stories') &&
@@ -158,6 +165,8 @@ export async function saveContent(db: D1Database, module: Module, given: Record<
   if (id && !previous) return { status: 404 as const, error: 'Record not found.' };
   let values: (string | number | null)[];
   let current = '';
+  const mediaGuards: string[] = [];
+  const mediaBindings: string[] = [];
   try {
     values = columns.map(field => {
       current = field;
@@ -172,6 +181,35 @@ export async function saveContent(db: D1Database, module: Module, given: Record<
       }
       return fieldValue(module, field, given[field], previous);
     });
+    if (module.table === 'website_templates') {
+      const slug = String(values[columns.indexOf('slug')]);
+      if (slug.length > 80 || !templateSlugPattern.test(slug) || (previous && slug !== previous.slug)) {
+        return { status: 400 as const, error: 'Use a unique lowercase slug. The slug is fixed after creation.' };
+      }
+      for (const field of ['description', 'description_ja']) {
+        const index = columns.indexOf(field);
+        values[index] ??= '';
+      }
+      const demo = values[columns.indexOf('demo_url')];
+      if (demo && (!safeUrl(demo) || new URL(String(demo)).protocol !== 'https:')) {
+        return { status: 400 as const, error: 'Enter an HTTPS demo URL.' };
+      }
+      for (const field of [...templateImages, ...templateVideos]) {
+        const index = columns.indexOf(field);
+        if (!values[index]) continue;
+        const path = mediaPath(values[index]);
+        const type = (templateVideos as readonly string[]).includes(field) ? 'video/%' : 'image/%';
+        if (!path || !await query(db, `SELECT id FROM media_files
+          WHERE file_path IN (?, ?) AND archived_at IS NULL AND mime_type LIKE ?`, [path, '/' + path, type]).first()) {
+          return { status: 400 as const, error: 'Choose active Media Library files of the matching type.' };
+        }
+        values[index] = '/' + path;
+        mediaGuards.push('EXISTS (SELECT 1 FROM media_files WHERE file_path IN (?, ?) AND archived_at IS NULL AND mime_type LIKE ?)');
+        mediaBindings.push(path, '/' + path, type);
+      }
+      columns.push('updated_at');
+      values.push(timestamp());
+    }
     if (module.table === 'navbar_items') {
       const parent = values[columns.indexOf('parent_id')];
       if (parent && (parent === id || values[columns.indexOf('menu_slot')] ||
@@ -213,11 +251,17 @@ export async function saveContent(db: D1Database, module: Module, given: Record<
   if (!id && module.table === 'clients') { columns.push('created_at'); values.push(timestamp()); }
 
   try {
+    const guard = mediaGuards.join(' AND ');
+    const placeholders = columns.map(() => '?').join(', ');
     const statement = id ?
-      query(db, `UPDATE ${module.table} SET ${columns.map(column => column + ' = ?').join(', ')} WHERE id = ? RETURNING *`, [...values, id]) :
-      query(db, `INSERT INTO ${module.table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')}) RETURNING *`, values);
+      query(db, `UPDATE ${module.table} SET ${columns.map(column => column + ' = ?').join(', ')}
+        WHERE id = ?${guard ? ' AND ' + guard : ''} RETURNING *`, [...values, id, ...mediaBindings]) :
+      query(db, `INSERT INTO ${module.table} (${columns.join(', ')})
+        SELECT ${placeholders}${guard ? ' WHERE ' + guard : ''} RETURNING *`, [...values, ...mediaBindings]);
     const record = await statement.first<Row>();
-    return record ? { status: 200 as const, record } : { status: 404 as const, error: 'Record not found.' };
+    if (record) return { status: 200 as const, record };
+    if (guard) return { status: 409 as const, error: 'A selected media file is no longer available. Reload and choose an active file.' };
+    return { status: 404 as const, error: 'Record not found.' };
   } catch (error) {
     if (String(error).includes('constraint failed')) return { status: 409 as const, error: 'Check duplicate values and record references.' };
     throw error;
