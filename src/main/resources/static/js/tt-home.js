@@ -5,12 +5,19 @@
   if (!hero) return;
   var video = hero.querySelector('.tt-hero-bg-video');
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  var heroVisible = true;
   function syncPlayback() {
     if (!video) return;
-    if (reduced.matches || document.hidden) video.pause();
+    if (reduced.matches || document.hidden || !heroVisible) video.pause();
     else video.play().catch(function () { /* Native poster remains visible. */ });
   }
   syncPlayback();
+  if ('IntersectionObserver' in window && video) {
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries.some(function (entry) { return entry.isIntersecting; });
+      syncPlayback();
+    }, { threshold: 0.05 }).observe(hero);
+  }
   document.addEventListener('visibilitychange', syncPlayback);
   reduced.addEventListener('change', syncPlayback);
   if (!window.gsap || !window.ScrollTrigger) return;

@@ -6,7 +6,7 @@ import { publicList, resolvedSettings } from '../services/public-content';
 import { escapeHtml as e, language } from '../services/sections';
 import { templateSlugPattern } from '../services/template-inquiry';
 import { publicMediaUrl } from '../storage/media-library';
-import type { AppEnv } from '../types';
+import type { AppEnv, Bindings } from '../types';
 
 export const templates = new Hono<AppEnv>();
 const published = "publication_status = 'PUBLISHED'";
@@ -21,39 +21,79 @@ function image(value: unknown, alt: string) {
   return url ? `<img src="${e(url)}" alt="${e(alt)}" loading="lazy" decoding="async">` : '';
 }
 
-function demoLink(value: unknown, ja: boolean) {
+export function resolveDemoUrl(value: unknown, env?: Bindings) {
   const url = safeUrl(value);
-  return url && new URL(url).protocol === 'https:' ?
-    `<a class="secondary" href="${e(url)}" target="_blank" rel="noopener noreferrer">${ja ? 'ライブデモ（新しいタブ）' : 'Live demo (new tab)'}</a>` : '';
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return '';
+    if (env?.APP_ENV === 'local' && env.DEMO_ORIGIN && parsed.hostname === 'demo.ttsoftware.tech') {
+      const override = new URL(env.DEMO_ORIGIN);
+      parsed.protocol = override.protocol;
+      parsed.host = override.host;
+      return parsed.href;
+    }
+    return url;
+  } catch {
+    return '';
+  }
+}
+
+function demoLink(value: unknown, ja: boolean, env?: Bindings) {
+  const url = resolveDemoUrl(value, env);
+  return url ?
+    `<a class="secondary" href="${e(url)}" target="_blank" rel="noopener noreferrer">${ja ? 'ライブデモ ↗' : 'Live demo ↗'}</a>` : '';
 }
 
 function expandLink(value: unknown, ja: boolean) {
   const url = publicMediaUrl(value);
   return url ? `<a href="${e(url)}" target="_blank" rel="noopener">${ja ? '画像を拡大（新しいタブ）' : 'Expand image (new tab)'}</a>` : '';
 }
-function preview(poster: unknown, video: unknown, alt: string, ja: boolean) {
+
+function preview(
+  poster: unknown,
+  video: unknown,
+  alt: string,
+  ja: boolean,
+  linkHref?: string,
+  isExternal = false,
+  mobileVideo?: unknown,
+) {
   const source = publicMediaUrl(video);
+  const mobileSource = publicMediaUrl(mobileVideo);
+  const posterImg = image(poster, alt) ||
+    `<div class="preview-fallback" aria-hidden="true"><span>${e(alt)}</span></div>`;
+  const mediaMarkup = `${posterImg}${source ? `<video muted playsinline loop preload="none" aria-hidden="true" data-source="${e(source)}"${mobileSource ? ` data-source-mobile="${e(mobileSource)}"` : ''}></video>` : ''}`;
+  const wrappedMedia = linkHref
+    ? `<a class="preview-link" href="${e(linkHref)}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${e((isExternal ? (ja ? 'ライブデモを開く: ' : 'Open live demo: ') : (ja ? 'テンプレートを見る: ' : 'Open template: ')) + alt)}">${mediaMarkup}</a>`
+    : mediaMarkup;
+  const toggle = source
+    ? `<button type="button" class="motion-toggle" hidden data-play="${ja ? 'プレビューを再生' : 'Play preview'}"
+      data-pause="${ja ? 'プレビューを停止' : 'Pause preview'}" aria-pressed="false">${ja ? 'プレビューを再生' : 'Play preview'}</button>`
+    : '';
   return `<div class="preview"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="preview-screen">${image(poster, alt)}
-    ${source ? `<video muted playsinline loop preload="none" aria-hidden="true" data-source="${e(source)}"></video>
-    <button type="button" class="motion-toggle" hidden data-play="${ja ? 'プレビューを再生' : 'Play preview'}"
-      data-pause="${ja ? 'プレビューを停止' : 'Pause preview'}">${ja ? 'プレビューを再生' : 'Play preview'}</button>` : ''}
-    </div></div>`;
+    <div class="preview-screen">${wrappedMedia}${toggle}</div></div>`;
 }
 
-function card(row: Row, ja: boolean, locale: string, featured = false) {
+function card(row: Row, ja: boolean, locale: string, env: Bindings, featured = false) {
   const title = String(localize(row, 'title', ja));
   const category = e(localize(row, 'category', ja));
   const description = e(localize(row, 'description', ja));
   const tags = String(localize(row, 'features', ja)).split(/\r?\n/).filter(Boolean).slice(0, 3);
+  const detailHref = `/templates/${e(row.slug)}${locale}`;
+  const demoHref = resolveDemoUrl(row.demo_url, env);
+  const primaryHref = demoHref || detailHref;
+  const isExternal = Boolean(demoHref);
+  const titleLink = `<a href="${e(primaryHref)}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${e(title)}</a>`;
   return `<article class="card${featured ? ' hero-feature' : ''}">
-    ${preview(row.poster_url || row.desktop_url, row.preview_video_url, title, ja)}
+    ${preview(row.poster_url || row.desktop_url, row.preview_video_url, title, ja, primaryHref, isExternal, row.mobile_video_url)}
     <div class="card-body"><p class="eyebrow">${row.featured ? (ja ? 'おすすめ / ' : 'Featured / ') : ''}${category}</p>
-    <h${featured ? 2 : 3}>${e(title)}</h${featured ? 2 : 3}><p>${description}</p>
+    <h${featured ? 2 : 3} class="card-title">${titleLink}</h${featured ? 2 : 3}><p class="card-desc">${description}</p>
     ${tags.length ? `<ul class="tags">${tags.map(tag => `<li>${e(tag)}</li>`).join('')}</ul>` : ''}
     <div class="actions"><a class="button" aria-label="${e((ja ? '詳細を見る: ' : 'View details: ') + title)}"
-      href="/templates/${e(row.slug)}${locale}">${ja ? '詳細を見る' : 'View details'} ↗</a>
-    ${demoLink(row.demo_url, ja)}</div></div></article>`;
+      href="${detailHref}">${ja ? '詳細を見る' : 'View details'} ↗</a>
+    <a class="secondary" href="/contact.html${locale}&amp;template=${e(row.slug)}">${ja ? 'このデザインを相談' : 'Request this design'}</a>
+    ${demoLink(row.demo_url, ja, env)}</div></div></article>`;
 }
 
 async function document(c: Context<AppEnv>, title: string, description: string, path: string, ja: boolean, content: string, poster?: unknown) {
@@ -119,6 +159,7 @@ ${isProductionOrigin(c.env.APP_ORIGIN) ? '' : '<meta name="robots" content="noin
 
 templates.get('/templates', async c => {
   c.header('Vary', 'Cookie, Accept-Language');
+  c.header('Cache-Control', 'no-store');
   const ja = language(c.req.raw) === 'ja';
   const title = ja ? 'ウェブサイトテンプレート' : 'Website templates';
   const intro = ja ? '事業に合うウェブサイトデザインを探しましょう。' : 'Explore website designs for your business.';
@@ -138,8 +179,8 @@ templates.get('/templates', async c => {
   }
 
   const results = await c.env.DB.batch<Row>([
-    query(c.env.DB, `SELECT slug, title, title_ja, category, category_ja, poster_url, featured, description, description_ja,
-      preview_video_url, demo_url, features, features_ja, COUNT(*) OVER() AS total
+    query(c.env.DB, `SELECT slug, title, title_ja, category, category_ja, poster_url, desktop_url, featured, description, description_ja,
+      preview_video_url, mobile_video_url, demo_url, features, features_ja, COUNT(*) OVER() AS total
       FROM website_templates WHERE ${filters.join(' AND ')}
       ORDER BY featured DESC, display_order, id LIMIT ? OFFSET ?`, [...values, pageSize + 1, (page - 1) * pageSize]),
     query(c.env.DB, `SELECT category, MIN(category_ja) AS category_ja FROM website_templates
@@ -154,10 +195,11 @@ templates.get('/templates', async c => {
   const [catalogue, categories, featured] = results;
   const records = catalogue?.results ?? [];
   const locale = ja ? '?lang=ja' : '?lang=en';
-  const options = (categories?.results ?? []).map(row => `<option value="${e(row.category)}"${row.category === category ? ' selected' : ''}>${e(localize(row, 'category', ja))}</option>`).join('');
-  const cards = records.slice(0, pageSize).map(row => card(row, ja, locale)).join('');
+  const categoryList = categories?.results ?? [];
+  const options = categoryList.map(row => `<option value="${e(row.category)}"${row.category === category ? ' selected' : ''}>${e(localize(row, 'category', ja))}</option>`).join('');
+  const cards = records.slice(0, pageSize).map(row => card(row, ja, locale, c.env)).join('');
   const feature = featured?.results[0];
-  const featureCard = feature ? card(feature, ja, locale, true) : '';
+  const featureCard = feature ? card(feature, ja, locale, c.env, true) : '';
   const count = Number(records[0]?.total ?? 0);
   function pageLink(number: number, label: string) {
     const params = new URLSearchParams();
@@ -179,19 +221,20 @@ ${featureCard}</section>
   data-resume="${ja ? '自動再生を再開' : 'Resume autoplay'}">${ja ? '自動再生を停止' : 'Pause autoplay'}</button></div>
 <form id="template-filters" action="/templates" method="get">
 <input type="hidden" name="lang" value="${ja ? 'ja' : 'en'}">
-<label>${ja ? 'テンプレートを検索' : 'Search templates'} <input type="search" name="q" maxlength="100" value="${e(term)}"></label>
+<label>${ja ? 'テンプレートを検索' : 'Search templates'} <input type="search" name="q" maxlength="100" value="${e(term)}" placeholder="${ja ? 'キーワードを入力…' : 'Search designs…'}"></label>
 <label>${ja ? 'カテゴリー' : 'Category'} <select name="category"><option value="">${ja ? 'すべて' : 'All categories'}</option>${options}</select></label>
 <button type="submit">${ja ? '検索' : 'Search'}</button>
 </form>
-<div id="template-results"><p role="status">${ja ? `${count} 件` : `${count} ${count === 1 ? 'design' : 'designs'}`}</p>
-${term || category ? `<a href="/templates${locale}#catalogue">${ja ? '絞り込みを解除' : 'Clear filters'}</a>` : ''}
+<div id="template-results"><div class="results-meta"><p role="status">${ja ? `${count} 件` : `${count} ${count === 1 ? 'design' : 'designs'}`}</p>
+${term || category ? `<a class="clear-filters" href="/templates${locale}#catalogue">${ja ? '絞り込みを解除' : 'Clear filters'}</a>` : ''}</div>
 ${cards ? `<section class="cards" aria-label="${title}">${cards}</section>` : `<div class="empty"><p>${empty}</p><a href="/contact.html${locale}">${ja ? 'デザインをご相談ください' : 'Talk to us about your design'}</a></div>`}
-<nav aria-label="${ja ? 'ページ移動' : 'Catalogue pages'}">${page > 1 ? pageLink(page - 1, ja ? '前へ' : 'Previous') : ''}
+<nav class="pager" aria-label="${ja ? 'ページ移動' : 'Catalogue pages'}">${page > 1 ? pageLink(page - 1, ja ? '前へ' : 'Previous') : ''}
 ${records.length > pageSize && page < 10000 ? pageLink(page + 1, ja ? '次へ' : 'Next') : ''}</nav></div></section>`));
 });
 
 templates.get('/templates/:slug', async c => {
   c.header('Vary', 'Cookie, Accept-Language');
+  c.header('Cache-Control', 'no-store');
   const ja = language(c.req.raw) === 'ja';
   const slug = c.req.param('slug');
   if (slug.length > 80 || !templateSlugPattern.test(slug)) return c.notFound();
@@ -207,7 +250,7 @@ templates.get('/templates/:slug', async c => {
   const desktopLabel = ja ? 'デスクトッププレビュー' : 'Desktop preview';
   const mobileLabel = ja ? 'モバイルプレビュー' : 'Mobile preview';
   const desktop = preview(row.desktop_url || row.poster_url, row.preview_video_url, desktopLabel, ja);
-  const mobile = row.mobile_url || row.mobile_video_url ? preview(row.mobile_url, row.mobile_video_url, mobileLabel, ja) : '';
+  const mobile = row.mobile_url || row.mobile_video_url ? preview(row.mobile_url || row.poster_url, row.mobile_video_url || row.preview_video_url, mobileLabel, ja) : '';
   const related = await rows(c.env.DB, `SELECT * FROM website_templates WHERE ${published}
     AND category = ? AND slug != ? ORDER BY featured DESC, display_order, id LIMIT 3`, [row.category, slug]);
   const sections = [
@@ -236,9 +279,9 @@ ${mobile ? `<div class="device-actions" hidden><button type="button" data-device
 ${mobile ? `<figure id="mobile-preview">${mobile}<figcaption>${expandLink(row.mobile_url, ja)}</figcaption></figure>` : ''}
 </div><div class="detail-info"><div class="actions">
 <a class="button" href="/contact.html${locale}&amp;template=${e(slug)}">${ja ? 'このテンプレートを相談する' : 'Request this template'}</a>
-${demoLink(row.demo_url, ja)}</div>${sections}</div></div>
+${demoLink(row.demo_url, ja, c.env)}</div>${sections}</div></div>
 ${screenshots ? `<section class="related"><h2>${ja ? 'スクリーンショット' : 'Screenshots'}</h2><div class="cards screenshot-gallery">${screenshots}</div></section>` : ''}
-${related.length ? `<section class="related"><h2>${ja ? '関連テンプレート' : 'Related templates'}</h2><div class="cards">${related.map(item => card(item, ja, locale)).join('')}</div></section>` : ''}`, row.poster_url || row.desktop_url));
+${related.length ? `<section class="related"><h2>${ja ? '関連テンプレート' : 'Related templates'}</h2><div class="cards">${related.map(item => card(item, ja, locale, c.env)).join('')}</div></section>` : ''}`, row.poster_url || row.desktop_url));
 });
 
 export async function publishedTemplatePaths(db: D1Database) {

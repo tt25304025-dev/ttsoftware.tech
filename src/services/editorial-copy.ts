@@ -5,12 +5,12 @@ const legacy: Record<string,string> = {
   "Timelines vary by scope. A standard web application takes 4–8 weeks; complex enterprise systems can take 3–6 months. We always provide detailed project plans upfront.": "Timelines vary by scope and requirements. Please discuss milestones with us before work begins.",
   "You'll have a dedicated project manager and direct Slack/WhatsApp access. We hold weekly progress calls and provide live progress dashboards.": "Please agree on communication channels, progress updates and meeting frequency with us before kickoff.",
   "Yes — all projects include a 30-day bug-fix warranty, and we offer ongoing maintenance and support packages.": "Please discuss maintenance options, coverage and duration with us before launch.",
-  "Wireframes and high-fidelity prototypes reviewed and approved before any code is written.": "We share progress in short development cycles and document and test the code.",
-  "Agile sprints with weekly demos. Clean, documented, and test-covered code.": "We use manual and automated testing on the agreed devices and browsers.",
-  "Manual and automated testing across all devices and browsers.": "We plan deployment to your preferred cloud or server.",
-  "Zero-downtime deployment to your preferred cloud or server.": "Discuss monitoring, maintenance, updates and additional features with us.",
-  "30-day warranty plus ongoing monitoring, updates, and feature additions.": "Founder and CEO of Tech Titans Software, focused on web applications, business systems and AI solutions.",
-  "Founder & CEO of Tech Titans Software Solutions. Passionate full stack developer focused on building modern web applications, business systems, AI-powered solutions, and scalable digital experiences with Japanese precision and Sri Lankan creativity.": "Co-founder and CTO of Tech Titans Software, leading system architecture, cloud infrastructure and backend engineering.",
+  "Wireframes and high-fidelity prototypes reviewed and approved before any code is written.": "Wireframes and prototypes are reviewed with you before implementation begins.",
+  "Agile sprints with weekly demos. Clean, documented, and test-covered code.": "We share progress in short development cycles and document and test the code.",
+  "Manual and automated testing across all devices and browsers.": "We use manual and automated testing on the agreed devices and browsers.",
+  "Zero-downtime deployment to your preferred cloud or server.": "We plan deployment to your preferred cloud or server.",
+  "30-day warranty plus ongoing monitoring, updates, and feature additions.": "Discuss monitoring, maintenance, updates and additional features with us.",
+  "Founder & CEO of Tech Titans Software Solutions. Passionate full stack developer focused on building modern web applications, business systems, AI-powered solutions, and scalable digital experiences with Japanese precision and Sri Lankan creativity.": "Founder and CEO of Tech Titans Software, focused on web applications, business systems and AI solutions.",
   "POS System Successfully Delivered Website Launch Coming Soon": "POS system delivered"
 };
 
@@ -60,12 +60,13 @@ const japanese: Record<string,string> = {
   "Timelines vary by scope and requirements. Please discuss milestones with us before work begins.": "開発期間は規模や要件によって異なります。スケジュールは着手前にご相談ください。",
   "Please agree on communication channels, progress updates and meeting frequency with us before kickoff.": "連絡手段や進捗の共有方法、打ち合わせの頻度については、事前にご相談ください。",
   "Please discuss maintenance options, coverage and duration with us before launch.": "保守や運用支援をご希望の場合は、対応範囲と期間について事前にご相談ください。",
-  "We share progress in short development cycles and document and test the code.": "画面構成と試作画面をご確認いただいてから実装に進みます。",
-  "We use manual and automated testing on the agreed devices and browsers.": "短い開発サイクルで進捗を共有し、テストと文書化を進めます。",
-  "We plan deployment to your preferred cloud or server.": "対象の端末やブラウザーで手動テストと自動テストを行います。",
-  "Discuss monitoring, maintenance, updates and additional features with us.": "ご希望のクラウド環境やサーバーへの導入を計画します。",
-  "Founder and CEO of Tech Titans Software, focused on web applications, business systems and AI solutions.": "監視、更新、機能追加などの支援内容は個別にご相談ください。",
-  "Co-founder and CTO of Tech Titans Software, leading system architecture, cloud infrastructure and backend engineering.": "Tech Titans Software の創業者。ウェブアプリ、業務システム、AI を活用したサービスを手がけるフルスタック開発者です。",
+  "Wireframes and prototypes are reviewed with you before implementation begins.": "画面構成と試作画面をご確認いただいてから実装に進みます。",
+  "We share progress in short development cycles and document and test the code.": "短い開発サイクルで進捗を共有し、テストと文書化を進めます。",
+  "We use manual and automated testing on the agreed devices and browsers.": "対象の端末やブラウザーで手動テストと自動テストを行います。",
+  "We plan deployment to your preferred cloud or server.": "ご希望のクラウド環境やサーバーへの導入を計画します。",
+  "Discuss monitoring, maintenance, updates and additional features with us.": "監視、更新、機能追加などの支援内容は個別にご相談ください。",
+  "Founder and CEO of Tech Titans Software, focused on web applications, business systems and AI solutions.": "Tech Titans Software の創業者。ウェブアプリ、業務システム、AI を活用したサービスを手がけるフルスタック開発者です。",
+  "Co-founder and CTO of Tech Titans Software, leading system architecture, cloud infrastructure and backend engineering.": "Tech Titans Software の共同創業者。システム設計、クラウド基盤、拡張性の高いバックエンドの開発を統括しています。",
   "POS system delivered": "POSシステム納品済み"
 };
 

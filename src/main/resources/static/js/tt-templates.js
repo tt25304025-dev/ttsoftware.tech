@@ -18,34 +18,83 @@
   }
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileMq = matchMedia('(max-width: 680px)');
+  const tabletMq = matchMedia('(max-width: 1024px)');
   let entries = [];
   const visibility = new Map();
-  let active;
+  const activeScreens = new Set();
   let autoplayPaused = false;
   const autoplayButton = document.getElementById('catalogue-motion');
+
+  function maxConcurrent() {
+    if (mobileMq.matches) return 1;
+    if (tabletMq.matches) return 2;
+    return 3;
+  }
+
+  function preferredSource(video) {
+    return (mobileMq.matches && video.dataset.sourceMobile) || video.dataset.source || '';
+  }
+
   function stop(screen) {
-    screen.querySelector('video').pause();
-  }
-  function play(screen) {
-    if (active && active !== screen) stop(active);
-    active = screen;
+    activeScreens.delete(screen);
     const video = screen.querySelector('video');
-    if (!video.src) video.src = video.dataset.source;
-    video.play().catch(() => {});
+    if (video && !video.paused) video.pause();
   }
+
+  function release(screen) {
+    stop(screen);
+    const video = screen.querySelector('video');
+    if (video && video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
+    }
+  }
+
+  function play(screen) {
+    const video = screen.querySelector('video');
+    if (!video) return;
+    const src = preferredSource(video);
+    if (!src) return;
+    if (video.getAttribute('src') !== src) video.src = src;
+    activeScreens.add(screen);
+    const promise = video.play();
+    if (promise && typeof promise.catch === 'function') {
+      promise.catch(() => {
+        activeScreens.delete(screen);
+        screen.classList.remove('is-playing');
+      });
+    }
+  }
+
   function autoplay() {
     if (autoplayPaused || document.hidden || motion.matches || navigator.connection?.saveData) {
-      if (active) stop(active);
+      for (const screen of [...activeScreens]) stop(screen);
       return;
     }
-    if (active && visibility.get(active) >= 0.55 && !active.querySelector('video').paused) return;
-    const candidate = entries.find(screen => visibility.get(screen) >= 0.55 && screen.dataset.paused !== 'true');
-    if (candidate) play(candidate);
+    const limit = maxConcurrent();
+    const eligible = entries
+      .filter(screen => {
+        if (screen.closest('[hidden]')) return false;
+        if (screen.dataset.paused === 'true') return false;
+        return (visibility.get(screen) || 0) >= 0.55;
+      })
+      .sort((a, b) => (visibility.get(b) || 0) - (visibility.get(a) || 0));
+
+    const keep = new Set(eligible.slice(0, limit));
+    for (const screen of [...activeScreens]) {
+      if (!keep.has(screen)) stop(screen);
+    }
+    for (const screen of keep) {
+      const video = screen.querySelector('video');
+      if (video && video.paused) play(screen);
+    }
   }
+
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(changes => {
     for (const { target, intersectionRatio } of changes) {
       visibility.set(target, intersectionRatio);
-      if (intersectionRatio < 0.55 && active === target) stop(target);
+      if (intersectionRatio < 0.55 && activeScreens.has(target)) stop(target);
     }
     autoplay();
   }, { threshold: [0, 0.55] }) : null;
@@ -57,11 +106,19 @@
       if (screen.dataset.bound) continue;
       screen.dataset.bound = 'true';
       const video = screen.querySelector('video');
-      const button = screen.querySelector('button');
+      const button = screen.querySelector('button.motion-toggle');
+      if (!video || !button) continue;
       button.hidden = false;
-      button.addEventListener('click', () => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
         if (video.paused) {
           screen.dataset.paused = 'false';
+          const limit = maxConcurrent();
+          if (activeScreens.size >= limit) {
+            const first = activeScreens.values().next().value;
+            if (first && first !== screen) stop(first);
+          }
           play(screen);
         } else {
           screen.dataset.paused = 'true';
@@ -71,18 +128,22 @@
       video.addEventListener('playing', () => {
         screen.classList.add('is-playing');
         button.textContent = button.dataset.pause;
+        button.setAttribute('aria-pressed', 'true');
       });
       video.addEventListener('pause', () => {
         screen.classList.remove('is-playing');
         button.textContent = button.dataset.play;
+        button.setAttribute('aria-pressed', 'false');
       });
       video.addEventListener('error', () => {
+        activeScreens.delete(screen);
         screen.classList.remove('is-playing');
         screen.dataset.paused = 'true';
         button.hidden = true;
       });
       observer?.observe(screen);
     }
+    autoplay();
   }
   bindPreviews();
   autoplayButton?.addEventListener('click', () => {
@@ -111,7 +172,7 @@
         const next = html.getElementById('template-results');
         if (!next || request.signal.aborted) return;
         for (const screen of entries.filter(screen => results.contains(screen))) {
-          stop(screen);
+          release(screen);
           observer?.unobserve(screen);
           visibility.delete(screen);
         }
@@ -136,6 +197,8 @@
   }
   document.addEventListener('visibilitychange', autoplay);
   motion.addEventListener('change', autoplay);
+  mobileMq.addEventListener('change', autoplay);
+  tabletMq.addEventListener('change', autoplay);
 
   const switches = document.querySelectorAll('[data-device]');
   if (switches.length) {
@@ -147,8 +210,14 @@
       for (const other of switches) {
         const selected = other === button;
         other.setAttribute('aria-pressed', String(selected));
-        document.getElementById(other.dataset.device).hidden = !selected;
+        const panel = document.getElementById(other.dataset.device);
+        panel.hidden = !selected;
+        if (!selected) {
+          const screen = panel.querySelector('.preview-screen:has(video)');
+          if (screen) stop(screen);
+        }
       }
+      autoplay();
     });
   }
 })();

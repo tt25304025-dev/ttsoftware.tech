@@ -36,6 +36,7 @@ export async function listMedia(db: D1Database, params: URLSearchParams, imagesO
     binds.push(q, q);
   }
   if (imagesOnly) where.push("mime_type LIKE 'image/%'");
+  else if (params.get('videos') === '1') where.push("mime_type LIKE 'video/%'");
   if (allowedTypes.includes(type)) {
     where.push('mime_type = ?');
     binds.push(type);

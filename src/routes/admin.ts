@@ -35,7 +35,7 @@ function page(c: AdminContext, title: string, body: Markup, status: 200 | 400 | 
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title} — Tech Titans Admin</title><style nonce="${nonce}">${raw(adminStyle)}${raw(mediaStyle)}
     .ad-template-thumb{object-fit:cover;vertical-align:middle;margin-right:.65rem;border-radius:.25rem}
-    @media(max-width:640px){
+    @media(max-width:768px){
       body{display:block}.ad-sidebar{width:100%;min-height:0;position:relative}
       .ad-sidebar-logo,.ad-sidebar-footer{padding:1rem 1.5rem}.ad-nav{display:flex;overflow-x:auto;padding:0}
       .ad-nav a{white-space:nowrap}.ad-main{margin-left:0;min-width:0}
@@ -195,12 +195,29 @@ async function contentPage(c: AdminContext, key: string, edit?: number) {
     ${cursor ? html`<a class="btn btn-outline" href="${pageQuery(Math.max(0, offset - 100))}">Previous page</a>` : ''}
     ${found.length > 100 ? html`<a class="btn btn-outline" href="${pageQuery(offset + 100)}">Next page</a>` : ''}</div>`;
   const placement = placementHints[key];
+  const previewPanel = key === 'templates' ? html`<aside class="ad-template-preview-panel" id="ad-template-preview" aria-label="Live template card preview">
+    <h3 class="ad-card-title">Live card preview</h3>
+    <article class="ad-live-card">
+      <div class="ad-live-browser" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ad-live-screen">
+        <img data-preview-poster alt="Poster preview" hidden>
+        <video data-preview-video muted playsinline loop hidden></video>
+      </div>
+      <div class="ad-live-body">
+        <p class="ad-live-eyebrow" data-preview-category>Category</p>
+        <h4 class="ad-live-title" data-preview-title>Template title</h4>
+        <p class="ad-live-desc" data-preview-desc></p>
+        <p class="ad-live-meta" data-preview-demo></p>
+      </div>
+    </article>
+  </aside>` : '';
   return page(c, config.title, html`${statusBanner(c)}${placement ? html`<div class="ad-card">${placement}</div>` : ''}${editMode ? '' : list}<div class="ad-card">
-    <h2 class="ad-card-title" id="ad-editor">${editMode ? 'Edit record' : 'Add record'}</h2>
+    <h2 class="ad-card-title" id="ad-editor">${editMode ? 'Edit record' : key === 'templates' ? 'New template' : 'Add record'}</h2>
     <form class="ad-form" action="/admin/${key}/save" method="post">
     ${editMode ? html`<input type="hidden" name="id" value="${record?.id}">` : ''}
-    ${media}${editor(config, record, refs)}
-    <div class="ad-save"><button class="btn btn-primary">Save</button>
+    ${media}${editor(config, record, refs)}${previewPanel}
+    <div class="ad-save"><button class="btn btn-primary" type="submit">Save</button>
+    ${key === 'templates' ? html`<button class="btn btn-outline" type="submit" name="quick_publish" value="1">Publish</button>` : ''}
     ${editMode ? html`<a class="btn btn-outline" href="/admin/${key}">Cancel</a>` : ''}</div></form>
     </div>${links ? html`<div class="ad-card">
       <h2 class="ad-card-title">Related projects</h2>
@@ -242,8 +259,11 @@ for (const [key, config] of Object.entries(modules)) {
     const form = await c.req.parseBody();
     const id = typeof form.id === 'string' && form.id ? parseId(form.id) : null;
     if (form.id && !id) return failure(c, 'Record not found.', 404);
+    if (key === 'templates' && form.quick_publish === '1') {
+      form.publication_status = 'PUBLISHED';
+    }
     const origin = c.env.APP_ORIGIN || new URL(c.req.url).origin;
-    for (const item of config.fields.split(' ').filter(name => isImageField(name) || name === 'background_video')) {
+    for (const item of config.fields.split(' ').filter(name => isImageField(name) || ['background_video', 'preview_video_url', 'mobile_video_url'].includes(name))) {
       if (await archivedReference(c.env.DB, form[item], origin)) return failure(c, 'Select an active image or video.', 409);
     }
     const saved = await saveContent(c.env.DB, config, form, id);

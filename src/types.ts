@@ -2,6 +2,7 @@ export type AppEnv = {
   Bindings: {
     APP_ENV: 'local' | 'staging' | 'production';
     APP_ORIGIN?: string;
+    DEMO_ORIGIN?: string;
     ACCESS_TEAM?: string;
     ACCESS_AUDIENCE?: string;
     LOCAL_ADMIN_TOKEN?: string;
