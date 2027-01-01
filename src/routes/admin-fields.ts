@@ -48,7 +48,13 @@ const help: Record<string, string> = {
   features: 'Service capabilities, one per line.', business_benefits: 'One benefit per line.',
   target_customers: 'One need per line. Takes priority over customer problems.',
   page_group: 'Supplementary About statistics. Company counts come from published records.',
+  preview_video_url: 'Main card & desktop preview clip. Max 8 MiB. Recommended: silent H.264 MP4, 8–15s, ~720p (1–3 MB).',
+  mobile_video_url: 'Optional portrait/mobile preview clip (falls back to main clip). Max 8 MiB.',
+  poster_url: 'Card & video poster image. Automatically captured from the preview video when uploaded, or choose/upload a custom image.',
+  demo_url: 'Approved HTTPS live demo URL (e.g. https://demo.ttsoftware.tech/restaurant-01/).',
 };
+const videoAccept = 'video/mp4,video/webm,video/quicktime';
+const isVideoField = (name: string) => ['background_video', 'preview_video_url', 'mobile_video_url'].includes(name);
 const pages = ['home', 'solutions', 'about', 'process', 'contact'];
 
 const titleCase = (key: string) => key.replaceAll('_', ' ').replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
@@ -84,7 +90,8 @@ export function field(name: string, value: string | number | null, module?: Modu
   const select = choices(name, refs, module);
   if (select && selected && !select.some(([option]) => option === selected)) select.push([selected, selected]);
   const picture = isImageField(name);
-  const media = ['background_video', 'preview_video_url', 'mobile_video_url'].includes(name) ? 'videos' : '';
+  const video = isVideoField(name);
+  const media = video ? 'videos' : '';
   const type = numbers.has(name) || name === 'jpy_lkr_rate' ? 'number' :
     name === 'business_start_date' ? 'date' : name === 'contact_email' ? 'email' : 'text';
   const limit = !module ? 4000 : multiline.has(name) || name.startsWith('highlights_lines') ? 16000 : urlFields.has(name) || name === 'profile_url' ? 500 : 300;
@@ -100,8 +107,8 @@ export function field(name: string, value: string | number | null, module?: Modu
       html`<input ${attributes} type="${type}" maxlength="${limit}" value="${value}"
         ${type === 'number' ? html`min="${['rating','step_number'].includes(name) ? 1 : 0}" step="${name === 'jpy_lkr_rate' ? 'any' : 1}"` : ''}
         ${name === 'rating' ? html`max="5"` : ''} ${type === 'date' ? html`max="${new Date().toISOString().slice(0, 10)}"` : ''}
-        ${picture ? html`data-media-url` : ''} ${media ? html`list="${media}"` : ''} ${name === 'solution_key' ? html`pattern="[a-z0-9][a-z0-9\\-]{0,79}"` : ''}>`;
-  return html`<div class="form-group" ${picture ? html`data-media-picker data-media-default="${imageDefaults[name] ?? ''}"` : ''}><label for="${name}">${label}${required ? ' *' : ''}</label>${input}
+        ${picture ? html`data-media-url` : ''} ${video ? html`data-video-url` : ''} ${media ? html`list="${media}"` : ''} ${name === 'solution_key' ? html`pattern="[a-z0-9][a-z0-9\\-]{0,79}"` : ''}>`;
+  return html`<div class="form-group" ${picture ? html`data-media-picker data-media-default="${imageDefaults[name] ?? ''}"` : ''} ${video ? html`data-video-picker data-video-field="${name}"` : ''}><label for="${name}">${label}${required ? ' *' : ''}</label>${input}
     ${picture ? html`<img class="ad-preview" alt="Selected image preview" hidden>
       <div class="ad-media-tools">
         <button type="button" class="btn btn-outline" data-media-library>Media Library</button>
@@ -113,6 +120,21 @@ export function field(name: string, value: string | number | null, module?: Modu
         <button type="button" class="btn btn-primary" data-media-upload>Upload</button>
         <progress max="100" value="0" hidden></progress>
       </details><small aria-live="polite" data-media-status></small>` : ''}
+    ${video ? html`<video class="ad-video-preview" controls muted playsinline preload="auto" hidden></video>
+      <div class="ad-media-tools">
+        <button type="button" class="btn btn-outline" data-video-library>Media Library</button>
+        ${name === 'preview_video_url' ? html`<button type="button" class="btn btn-outline" data-video-capture-poster hidden>Use current frame as poster</button>` : ''}
+        <button type="button" class="btn btn-outline" data-video-reset>Remove video</button>
+      </div>
+      <details class="ad-media-drop"><summary>Upload video</summary>
+        <label>Choose or drop video (max 8 MiB · MP4, WebM, MOV) <input type="file" accept="${videoAccept}"></label>
+        <label>Library title / alt <input type="text" maxlength="300" data-video-alt></label>
+        <div class="ad-media-tools">
+          <button type="button" class="btn btn-primary" data-video-upload>Upload video</button>
+          <button type="button" class="btn btn-outline" data-video-retry hidden>Retry upload</button>
+        </div>
+        <progress max="100" value="0" hidden></progress>
+      </details><small aria-live="polite" data-video-status></small>` : ''}
     ${help[base] ? html`<small>${help[base]}</small>` : ''}</div>`;
 }
 

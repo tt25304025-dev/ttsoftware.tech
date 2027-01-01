@@ -101,7 +101,7 @@ publicApi.post('/contact', bodyLimit({ maxSize: 150_000 }), async c => {
       CASE WHEN ? = 'ja' THEN COALESCE(NULLIF(t.title_ja, ''), t.title) ELSE t.title END,
       CASE WHEN t.id IS NOT NULL THEN ? END
     FROM (SELECT 1) LEFT JOIN website_templates t ON t.slug = ? AND t.publication_status = 'PUBLISHED'
-    WHERE NOT EXISTS (SELECT 1 FROM contact_messages WHERE email = ? AND created_at > ? AND message = ?) RETURNING id, template_id`,
+    WHERE NOT EXISTS (SELECT 1 FROM contact_messages WHERE email = ? AND created_at > ? AND message = ? AND template_id IS t.id) RETURNING id, template_id`,
   [data.name, data.email, data.phone, data.company, data.projectType, data.budget, data.customBudget,
     data.subject, data.message, ip, timestamp(now), locale, locale, data.templateSlug,
     data.email, timestamp(new Date(now.getTime() - 120_000)), data.message]).first<{ id: number; template_id: number | null }>();

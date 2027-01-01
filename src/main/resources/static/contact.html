@@ -431,9 +431,10 @@
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     })
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (res.success) {
+    .then(function(r) { return r.json().then(function(res) { return { status: r.status, res: res }; }); })
+    .then(function(payload) {
+      var res = payload.res;
+      if (res && res.success) {
         var sTitle = tFn('contact.successTitle', 'Message received');
         var sMsg = isJa ? tFn('contact.successMsg', 'Your message has been received.') : (res.message || tFn('contact.successMsg', 'Your message has been received.'));
         form.innerHTML = '<div style="text-align:center;padding:3rem 2rem"><div style="margin-bottom:1rem"><svg class="tt-icon tt-icon--32 tt-icon--success" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/icons/carbon/sprite.svg#carbon-checkmark-outline"></use></svg></div><h3 style="font-size:2.2rem;margin-bottom:1rem;color:#00e5c8">' + sTitle + '</h3><p style="color:rgba(250,250,250,.65)" id="ct-success-text"></p></div>';
@@ -446,8 +447,14 @@
       } else {
         btn.disabled = false;
         btn.innerHTML = origText;
-        error.textContent = tFn('contact.errorGeneric', 'Something went wrong. Please try again.');
-      error.focus();
+        if (payload.status === 429) {
+          error.textContent = isJa
+            ? '送信回数が上限に達しました。数分待ってから再度お試しください。'
+            : ((res && res.message) || 'Too many requests. Please wait a few minutes before trying again.');
+        } else {
+          error.textContent = tFn('contact.errorGeneric', 'Something went wrong. Please try again.');
+        }
+        error.focus();
       }
     })
     .catch(function() {

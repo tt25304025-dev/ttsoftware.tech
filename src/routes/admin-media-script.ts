@@ -42,10 +42,11 @@ export const mediaScript = String.raw`
       callback();
     });
   }
-  function selectMedia(onSelect) {
+  function selectMedia(onSelect, mode = 'image') {
+    const isVideo = mode === 'video';
     const dialog = document.createElement('dialog');
     dialog.className = 'ad-media-dialog';
-    dialog.setAttribute('aria-label', 'Choose an image from the Media Library');
+    dialog.setAttribute('aria-label', isVideo ? 'Choose a video from the Media Library' : 'Choose an image from the Media Library');
     const searchLabel = document.createElement('label');
     searchLabel.textContent = 'Search Media Library ';
     const search = document.createElement('input');
@@ -60,21 +61,34 @@ export const mediaScript = String.raw`
     let version = 0;
     async function load() {
       const current = ++version;
-      status.textContent = 'Loading images…';
+      status.textContent = isVideo ? 'Loading videos…' : 'Loading images…';
       results.replaceChildren();
       previous.disabled = next.disabled = true;
       try {
-        const response = await fetch('/api/admin/media?' + new URLSearchParams({ q: search.value, page, images: '1' }));
+        const queryParams = { q: search.value, page };
+        if (isVideo) queryParams.videos = '1';
+        else queryParams.images = '1';
+        const response = await fetch('/api/admin/media?' + new URLSearchParams(queryParams));
         if (!response.ok) throw new Error('Could not load the Media Library.');
         const data = await response.json();
         if (current !== version || !dialog.open) return;
         for (const item of data.records) {
           const row = document.createElement('div');
-          const image = document.createElement('img');
-          image.loading = 'lazy';
-          image.src = item.url;
-          image.alt = item.alt_text || '';
-          row.append(image, action(item.title || item.original_name, () => {
+          if (isVideo) {
+            const vid = document.createElement('video');
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            vid.src = item.url;
+            row.append(vid);
+          } else {
+            const image = document.createElement('img');
+            image.loading = 'lazy';
+            image.src = item.url;
+            image.alt = item.alt_text || '';
+            row.append(image);
+          }
+          row.append(action(item.title || item.original_name, () => {
             dialog.close();
             onSelect(item);
           }));
@@ -82,7 +96,7 @@ export const mediaScript = String.raw`
         }
         previous.disabled = page <= 1;
         next.disabled = !data.next;
-        status.textContent = data.records.length ? 'Page ' + page : 'No matching images.';
+        status.textContent = data.records.length ? 'Page ' + page : (isVideo ? 'No matching videos.' : 'No matching images.');
       } catch (error) {
         if (current === version) status.textContent = error.message;
       }
@@ -161,6 +175,235 @@ export const mediaScript = String.raw`
       finally { progress.hidden = true; trigger.disabled = false; }
     });
     show(url.value || picker.dataset.mediaDefault);
+  }
+  async function capturePosterFromVideo(videoEl, statusEl) {
+    const posterInput = document.getElementById('poster_url');
+    if (!posterInput || !videoEl || !videoEl.src) return false;
+    const width = videoEl.videoWidth;
+    const height = videoEl.videoHeight;
+    if (!width || !height) {
+      statusEl.textContent = 'Video dimensions unavailable for automatic poster capture. Upload a poster image manually.';
+      return false;
+    }
+    const maxW = Math.min(1280, width);
+    const scale = maxW / width;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    function isBlank() {
+      const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const step = Math.max(4, Math.floor(sample.length / 4096) * 4);
+      let min = 255;
+      let max = 0;
+      for (let i = 0; i < sample.length; i += step) {
+        if (sample[i + 3] < 10) continue;
+        const lum = (sample[i] + sample[i + 1] + sample[i + 2]) / 3;
+        if (lum < min) min = lum;
+        if (lum > max) max = lum;
+      }
+      return max - min < 6;
+    }
+    function drawAndCheck() {
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      return !isBlank();
+    }
+    let usable = drawAndCheck();
+    if (!usable) {
+      const dur = Number.isFinite(videoEl.duration) ? videoEl.duration : 10;
+      const candidates = [0.5, 1.2, Math.min(2.5, dur * 0.35)].filter(t => t > 0 && t < dur);
+      for (const time of candidates) {
+        await new Promise(resolve => {
+          const done = () => resolve();
+          videoEl.addEventListener('seeked', done, { once: true });
+          setTimeout(done, 1500);
+          videoEl.currentTime = time;
+        });
+        if (drawAndCheck()) { usable = true; break; }
+      }
+    }
+    if (!usable) {
+      statusEl.textContent = 'Video frame appeared blank. Seek to a visible frame or upload a poster image manually.';
+      return false;
+    }
+    const blob = await new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/jpeg', 0.86));
+    if (!blob) return false;
+    const slug = (document.getElementById('slug')?.value || 'template').replace(/[^a-z0-9-]/gi, '') || 'template';
+    const file = new File([blob], slug + '-poster.jpg', { type: 'image/jpeg' });
+    const dummyProgress = document.createElement('progress');
+    dummyProgress.max = 100;
+    const saved = await upload(file, (document.getElementById('title')?.value || slug) + ' poster', dummyProgress, false);
+    posterInput.value = '/' + saved.url;
+    posterInput.dispatchEvent(new Event('change', { bubbles: true }));
+    posterInput.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+  for (const picker of document.querySelectorAll('[data-video-picker]')) {
+    const fieldName = picker.dataset.videoField;
+    const url = picker.querySelector('[data-video-url]');
+    const file = picker.querySelector('input[type=file]');
+    const alt = picker.querySelector('[data-video-alt]');
+    const video = picker.querySelector('video.ad-video-preview');
+    const status = picker.querySelector('[data-video-status]');
+    const progress = picker.querySelector('progress');
+    const uploadBtn = picker.querySelector('[data-video-upload]');
+    const retryBtn = picker.querySelector('[data-video-retry]');
+    const captureBtn = picker.querySelector('[data-video-capture-poster]');
+    let lastFailedFile = null;
+    let blobUrl;
+    function showVideo(src) {
+      if (blobUrl && src !== blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = undefined; }
+      video.hidden = true;
+      video.removeAttribute('src');
+      if (captureBtn) captureBtn.hidden = true;
+      if (!src) { video.load(); return; }
+      try {
+        const parsed = new URL(src, location.origin + '/');
+        if (!['http:', 'https:', 'blob:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+        video.src = parsed.href;
+        video.load();
+      } catch {
+        status.textContent = 'Enter a site path or a valid video URL.';
+      }
+    }
+    video.addEventListener('loadeddata', () => {
+      video.hidden = false;
+      if (captureBtn && video.src && !video.src.startsWith('blob:')) captureBtn.hidden = false;
+    });
+    video.addEventListener('error', () => {
+      video.hidden = true;
+      if (captureBtn) captureBtn.hidden = true;
+      if (video.getAttribute('src')) status.textContent = 'Video preview could not load in this browser (unsupported codec or missing file).';
+    });
+    function setVideo(value) {
+      url.value = value;
+      url.dispatchEvent(new Event('input', { bubbles: true }));
+      showVideo(value);
+    }
+    async function maybeAutoPoster() {
+      if (fieldName !== 'preview_video_url') return;
+      const posterInput = document.getElementById('poster_url');
+      if (!posterInput || posterInput.value.trim()) return;
+      status.textContent = 'Video attached. Generating poster from frame…';
+      video.preload = 'auto';
+      if (video.readyState < 2) {
+        await new Promise(resolve => {
+          const done = () => resolve();
+          video.addEventListener('loadeddata', done, { once: true });
+          video.addEventListener('canplay', done, { once: true });
+          video.addEventListener('error', done, { once: true });
+          setTimeout(done, 5000);
+        });
+      }
+      try {
+        const ok = await capturePosterFromVideo(video, status);
+        if (ok) status.textContent = 'Video attached and poster generated automatically. Preview the card below, then Save or Publish.';
+      } catch (err) {
+        status.textContent = 'Video attached, but automatic poster failed: ' + err.message;
+      }
+    }
+    async function runVideoUpload(targetFile) {
+      if (!targetFile) { status.textContent = 'Choose a video file first.'; return; }
+      if (targetFile.size > 8 * 1024 * 1024) {
+        status.textContent = 'File exceeds 8 MiB limit. Compress to silent H.264 MP4 (8–15s, ~720p) and retry.';
+        return;
+      }
+      uploadBtn.disabled = true;
+      if (retryBtn) retryBtn.hidden = true;
+      status.textContent = 'Uploading video…';
+      try {
+        const saved = await upload(targetFile, alt.value, progress, true);
+        lastFailedFile = null;
+        file.value = '';
+        setVideo('/' + saved.url);
+        status.textContent = 'Video uploaded and attached. Save or Publish to apply.';
+        await maybeAutoPoster();
+      } catch (error) {
+        lastFailedFile = targetFile;
+        if (retryBtn) retryBtn.hidden = false;
+        status.textContent = error.message + ' Previous media and draft fields were preserved.';
+      } finally {
+        progress.hidden = true;
+        uploadBtn.disabled = false;
+      }
+    }
+    file.addEventListener('change', () => {
+      const selected = file.files[0];
+      if (!selected) return;
+      if (selected.size > 8 * 1024 * 1024) {
+        status.textContent = selected.name + ' is over 8 MiB. Choose a smaller clip (1–3 MB recommended).';
+        return;
+      }
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = URL.createObjectURL(selected);
+      status.textContent = selected.name + ' selected. Click Upload video to attach.';
+      showVideo(blobUrl);
+    });
+    drop(picker.querySelector('.ad-media-drop'), file, () => file.dispatchEvent(new Event('change')));
+    url.addEventListener('change', () => { status.textContent = ''; showVideo(url.value); });
+    picker.querySelector('[data-video-library]').addEventListener('click', () => selectMedia(async item => {
+      setVideo(item.url);
+      status.textContent = 'Video selected from Media Library.';
+      await maybeAutoPoster();
+    }, 'video'));
+    picker.querySelector('[data-video-reset]').addEventListener('click', () => {
+      setVideo('');
+      status.textContent = 'Video cleared. Save the form to apply.';
+    });
+    uploadBtn.addEventListener('click', () => runVideoUpload(file.files[0]));
+    retryBtn?.addEventListener('click', () => runVideoUpload(lastFailedFile || file.files[0]));
+    captureBtn?.addEventListener('click', async () => {
+      captureBtn.disabled = true;
+      status.textContent = 'Capturing poster frame…';
+      try {
+        const ok = await capturePosterFromVideo(video, status);
+        if (ok) status.textContent = 'Poster updated from current video frame.';
+      } catch (err) {
+        status.textContent = 'Poster capture failed: ' + err.message;
+      } finally {
+        captureBtn.disabled = false;
+      }
+    });
+    showVideo(url.value);
+  }
+  const previewPanel = document.getElementById('ad-template-preview');
+  if (previewPanel) {
+    const posterImg = previewPanel.querySelector('[data-preview-poster]');
+    const previewVid = previewPanel.querySelector('[data-preview-video]');
+    const titleEl = previewPanel.querySelector('[data-preview-title]');
+    const catEl = previewPanel.querySelector('[data-preview-category]');
+    const descEl = previewPanel.querySelector('[data-preview-desc]');
+    const demoEl = previewPanel.querySelector('[data-preview-demo]');
+    function syncPreview() {
+      const title = document.getElementById('title')?.value?.trim() || 'Template title';
+      const cat = document.getElementById('category')?.value?.trim() || 'Category';
+      const desc = document.getElementById('description')?.value?.trim() || '';
+      const poster = document.getElementById('poster_url')?.value?.trim() || document.getElementById('desktop_url')?.value?.trim() || '';
+      const vid = document.getElementById('preview_video_url')?.value?.trim() || '';
+      const demo = document.getElementById('demo_url')?.value?.trim() || '';
+      titleEl.textContent = title;
+      catEl.textContent = cat;
+      descEl.textContent = desc.slice(0, 140);
+      demoEl.textContent = demo ? 'Demo: ' + demo : 'No live demo URL yet (opens detail page)';
+      if (poster) { posterImg.src = poster; posterImg.hidden = false; }
+      else { posterImg.hidden = true; posterImg.removeAttribute('src'); }
+      if (vid) {
+        if (previewVid.getAttribute('src') !== vid) previewVid.src = vid;
+        previewVid.hidden = false;
+        previewVid.play().catch(() => {});
+      } else {
+        previewVid.pause();
+        previewVid.hidden = true;
+        previewVid.removeAttribute('src');
+      }
+    }
+    for (const id of ['title', 'category', 'description', 'poster_url', 'desktop_url', 'preview_video_url', 'demo_url']) {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', syncPreview);
+      el?.addEventListener('change', syncPreview);
+    }
+    syncPreview();
   }
   for (const form of document.querySelectorAll('[data-media-batch]')) {
     const input = form.querySelector('input[type=file]');
